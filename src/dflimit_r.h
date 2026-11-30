@@ -37,5 +37,6 @@ SEXP dfl_r_regmat(SEXP D, SEXP n);
 SEXP dfl_r_det(SEXP what, SEXP D, SEXP x, SEXP args, SEXP opts);
 SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine);
 SEXP dfl_r_check(SEXP model, SEXP c, SEXP c0, SEXP g0, SEXP stat);
+SEXP dfl_r_profile(SEXP y, SEXP D, SEXP lags, SEXP residuals);
 SEXP dfl_r_empty_caches(void);
 #endif

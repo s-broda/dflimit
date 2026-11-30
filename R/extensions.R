@@ -14,7 +14,11 @@
 #'     omega_1^2/(-2 c_1))} (in the scale of `omega`), which needs `c < 0` on the first regime; GLS detrending and the
 #'     statistic that detrends first take the zero start only, as without `vol`. A fixed start (`gamma0 != 0`) is
 #'     refused with more than one regime. `method` `"auto"` or `"paths"` (the inversion on paths of the volatility
-#'     transform). One regime with a scalar `c` is the engine itself.}
+#'     transform). One regime with a scalar `c` is the engine itself. A path may have any number of regimes: from six
+#'     on the engine computes the transform by two sweeps over the regimes, at a cost linear in their number (below six
+#'     by the model with a functional per regime, whose cost grows with the cube of their number), the same values to
+#'     rounding, so that a path with one regime per observation, as [dfl_variance_profile()] estimates it from a series,
+#'     is practical.}
 #'   \item{A normal component}{`rho`: the limit \eqn{\rho \tau_{c_0} + \sqrt{1 - \rho^2} Z}{rho tau_c0 + sqrt(1 - rho^2) Z}
 #'     with \eqn{Z} standard normal and independent of the t-ratio's limit \eqn{\tau_{c_0}}{tau_c0}: the limit of the
 #'     covariate-augmented t-ratio of Hansen (1995) at `c0 = cadf_c0(c, rho, R)` and of the t-ratio of the slope in a
@@ -62,7 +66,7 @@
 #'
 #'   Hylleberg, S., Engle, R. F., Granger, C. W. J. and Yoo, B. S. (1990), "Seasonal Integration and Cointegration",
 #'   Journal of Econometrics 44, 215-238.
-#' @seealso [dist_cdf()], [ltratio_cdf()].
+#' @seealso [dist_cdf()], [ltratio_cdf()], [dfl_variance_profile()].
 #' @examples
 #' V <- dfl_volpath(0.3, c(1, 3))         # the standard deviation triples at 30%
 #' dist_cdf(-2.86, dfl_trend(0), 0, vol = V)
@@ -102,6 +106,74 @@ print.dfl_volpath <- function(x, ...) {
       if (length(x$breaks)) paste(format(x$breaks), collapse = ", ") else "none", "; omega ",
       paste(format(signif(x$om, 6)), collapse = ", "), ")\n", sep = "")
   invisible(x)
+}
+
+#' The variance profile of a series
+#'
+#' The variance profile of the series \eqn{y = (y_1, \dots, y_n)}{y = (y_1, ..., y_n)} estimated with one regime per
+#' observation, for the design `D`: the path `vol` at which [dist_cdf()], [dist_pdf()], [dist_quantile()],
+#' [ltratio_cdf()], ... compute the limit of the t-ratio when the innovation variance changes over the sample in an
+#' unknown way (the estimator of the proposition "An estimated variance path" of the paper "Exact Limiting Distributions
+#' of Unit Root t-Ratios"; with the null hypothesis imposed it is the estimator of Cavaliere and Taylor (2007, Remark
+#' 4.1), for trend functions that may break). `lags` is the number of lagged differences of the regression of the
+#' statistic. The function is `variance_profile` of DFLimit.jl (with the prefix of the package's constructors, as
+#' [dfl_volpath()]), computed by the C engine (`dfl_variance_profile`).
+#'
+#' `residuals = "null"` (the default), the unit root imposed, in two steps:
+#' \enumerate{
+#'   \item the differences \eqn{\Delta y_t}{Delta y_t}, \eqn{t = 2, \dots, n}{t = 2..n}, are regressed on the differenced
+#'     trend functions \eqn{\Delta d_t = d(t/n) - d((t-1)/n)}{Delta d_t = d(t/n) - d((t-1)/n)}, columns that vanish
+#'     dropped and the jumps of \eqn{d} left in (a break in the level is an impulse, which fits its observation);
+#'     residuals \eqn{u_t};
+#'   \item \eqn{u_t} is regressed on its own `lags` lags, without other regressors, \eqn{t = \mathit{lags} + 2, \dots,
+#'     n}{t = lags + 2..n}; residuals \eqn{e_t};
+#'   \item the squared residual of an observation that follows a jump of \eqn{d} is replaced by that of the next
+#'     observation, and those of the first `lags + 1` observations, for which step 2 has none, by the mean of the first
+#'     `lags + 1` it has;
+#'   \item the path has the standard deviation \eqn{|e_t|} on the \eqn{t}-th of \eqn{n} intervals of equal length
+#'     ([dfl_volpath()] scales it).
+#' }
+#'
+#' `residuals = "level"`: the residuals of the one-step regression instead, \eqn{\Delta y_t}{Delta y_t} on the trend
+#' functions \eqn{d(t/n)}, an impulse for each observation that follows a jump of \eqn{d}, the lagged level
+#' \eqn{y_{t-1}} and `lags` lagged differences, \eqn{t = \mathit{lags} + 2, \dots, n}{t = lags + 2..n}, with step 3 as
+#' above. It estimates the same profile, but the test then rejects too often in samples of the usual size (in the paper's
+#' simulation 7.2\% at the nominal 5\% where `"null"` gives 5.5\%); it is there so that the comparison can be reproduced.
+#'
+#' The limit at the estimated profile is computed like that at a known one: from six regimes on the engine computes the
+#' transform under regimes by two sweeps over the regimes, at a cost linear in their number, so that with several
+#' hundred observations a first value takes under a second and each further one a few milliseconds. A residual that
+#' is zero (to rounding) is refused.
+#'
+#' @param y The series, a numeric vector of finite values (at least `2 lags + K + 6` of them, `K` the number of trend
+#'   functions of `D`).
+#' @param D The design of the statistic ([dfl_design]; with [dfl_detrend_first()] the trend functions of its design).
+#' @param lags The number of lagged differences of the regression of the statistic, a non-negative integer.
+#' @param residuals `"null"` (the default; the unit root imposed) or `"level"` (the regression with the lagged level).
+#' @return A volatility path (class `"dfl_volpath"`, as [dfl_volpath()] makes it) with `n` regimes, the break dates
+#'   \eqn{t/n}, \eqn{t = 1, \dots, n - 1}{t = 1..n - 1}, and the scaled standard deviations `om`.
+#' @references Cavaliere, G. and Taylor, A. M. R. (2007), "Testing for Unit Roots in Time Series Models with
+#'   Non-Stationary Volatility", Journal of Econometrics 140, 919-947.
+#' @seealso [dfl_volpath()], [dist_cdf()], [ltratio_cdf()].
+#' @examples
+#' set.seed(1)
+#' y <- cumsum(rnorm(200) * rep(c(1, 3), c(120, 80)))   # the standard deviation triples at 60%
+#' D <- dfl_perron("C", 0.5)
+#' V <- dfl_variance_profile(y, D, lags = 4)
+#' dist_cdf(-4.5, D, 0, vol = V)                        # the p-value of the t-ratio -4.5
+#' @export
+dfl_variance_profile <- function(y, D, lags = 0, residuals = "null") {
+  if (!is.character(residuals) || length(residuals) != 1L || is.na(residuals) || !residuals %in% c("null", "level")) {
+    stop("variance_profile: residuals must be \"null\" (the unit root imposed) or \"level\" (the regression with the lagged level)",
+         call. = FALSE)
+  }
+  if (!is.numeric(y) || (!is.null(dim(y)) && sum(dim(y) > 1L) > 1L)) {
+    stop("variance_profile: the series y must be a numeric vector", call. = FALSE)
+  }
+  dfl_check_design(D)
+  k <- dfl_int(lags, "lags")
+  r <- dfl_call(C_dfl_r_profile, as.double(y), D, k, if (residuals == "null") 0L else 1L)
+  dfl_volpath(r[[1]], r[[2]])
 }
 
 #' @rdname dfl_volpath

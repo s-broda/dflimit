@@ -179,22 +179,20 @@ SEXP dfl_r_regmat(SEXP Ds, SEXP n)
 }
 
 /* the extensions of the limit from v[0..m-1] = c(rho, nreg, breaks (nreg - 1), omega (nreg), c (nreg, or left out)): rho
- * (NaN: 1) and a volatility path (nreg 0: none), held in static buffers until the next call */
-#define R_MAXREG 64
-static double RVB[R_MAXREG], RVO[R_MAXREG], RVC[R_MAXREG];
+ * (NaN: 1) and a volatility path (nreg 0: none) of any number of regimes (a variance profile, dfl_variance_profile, has
+ * one per observation), whose arrays point into v, the options of the call, which R holds until the call returns (the
+ * engine copies what it caches); the path itself in a static until the next call */
 static dfl_vol RVP;
 static void ext_in(const double *v, int m, double *rho, const dfl_vol **vol)
 {
     *rho = 1; *vol = NULL;
     if (m > 0 && !ISNAN(v[0])) *rho = v[0];
     if (m > 1 && v[1] > 0) {
+        if (!(v[1] <= INT_MAX / 4)) Rf_error("the volatility path: too many regimes");
         int nreg = (int) v[1], rest = m - 2 - (2 * nreg - 1);
-        if (nreg != v[1] || nreg > R_MAXREG || !(rest == 0 || rest == nreg)) Rf_error("the volatility path: nreg (at most %d), the break dates, the standard deviations and the c of the regimes", R_MAXREG);
+        if (nreg != v[1] || !(rest == 0 || rest == nreg)) Rf_error("the volatility path: nreg, the break dates, the standard deviations and the c of the regimes");
         const double *q = v + 2;
-        for (int i = 0; i < nreg - 1; i++) RVB[i] = q[i];
-        for (int i = 0; i < nreg; i++) RVO[i] = q[nreg - 1 + i];
-        for (int i = 0; rest && i < nreg; i++) RVC[i] = q[2 * nreg - 1 + i];
-        RVP.nreg = nreg; RVP.breaks = RVB; RVP.omega = RVO; RVP.c = rest ? RVC : NULL;
+        RVP.nreg = nreg; RVP.breaks = q; RVP.omega = q + (nreg - 1); RVP.c = rest ? q + (2 * nreg - 1) : NULL;
         *vol = &RVP;
     }
 }
@@ -435,6 +433,24 @@ SEXP dfl_r_check(SEXP model, SEXP c, SEXP c0, SEXP g0, SEXP stat)
     char err[ERRLEN] = "";
     int rc = dfl_check_args(int1(model, "model"), num1(c, "c"), num1(c0, "c0"), num1(g0, "g0"), int1(stat, "stat") != 0, err, sizeof err);
     return mkstr(rc ? (err[0] ? err : "the classical engine refuses the arguments") : "");
+}
+
+/* .Call("dfl_r_profile", y, D, lags, residuals): the variance profile of the series y for the design D, one regime per
+ * observation (dfl_variance_profile; residuals 0 DFL_PROFILE_NULL, the unit root imposed, 1 DFL_PROFILE_LEVEL): list(the
+ * n - 1 break dates t/n, the n standard deviations scaled as a volatility path has them) */
+SEXP dfl_r_profile(SEXP y, SEXP Ds, SEXP lags, SEXP residuals)
+{
+    dfl_design D; design_in(Ds, &D);
+    int n = len(y, "y"), k = int1(lags, "lags"), res = int1(residuals, "residuals");
+    SEXP br = PROTECT(Rf_allocVector(REALSXP, n > 1 ? n - 1 : 0)), om = PROTECT(Rf_allocVector(REALSXP, n));
+    char err[ERRLEN] = "";
+    clear_warnings();
+    int rc = dfl_variance_profile(n, REAL(y), &D, k, res, REAL(br), REAL(om), err, sizeof err);
+    engine_error(rc, err);
+    SEXP out = PROTECT(Rf_allocVector(VECSXP, 2));
+    SET_VECTOR_ELT(out, 0, br); SET_VECTOR_ELT(out, 1, om);
+    UNPROTECT(3);
+    return out;
 }
 
 /* .Call("dfl_r_empty_caches"): frees the cached prepared designs, paths and refined lines of the general engine */

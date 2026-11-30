@@ -74,7 +74,11 @@ Three extensions of the limit of the Dickey-Fuller t-ratio, computed by the gene
     omega_1^2/(-2 c_1))} (in the scale of `omega`), which needs `c < 0` on the first regime; GLS detrending and the
     statistic that detrends first take the zero start only, as without `vol`. A fixed start (`gamma0 != 0`) is
     refused with more than one regime. `method` `"auto"` or `"paths"` (the inversion on paths of the volatility
-    transform). One regime with a scalar `c` is the engine itself.}
+    transform). One regime with a scalar `c` is the engine itself. A path may have any number of regimes: from six
+    on the engine computes the transform by two sweeps over the regimes, at a cost linear in their number (below six
+    by the model with a functional per regime, whose cost grows with the cube of their number), the same values to
+    rounding, so that a path with one regime per observation, as [dfl_variance_profile()] estimates it from a series,
+    is practical.}
   \item{A normal component}{`rho`: the limit \eqn{\rho \tau_{c_0} + \sqrt{1 - \rho^2} Z}{rho tau_c0 + sqrt(1 - rho^2) Z}
     with \eqn{Z} standard normal and independent of the t-ratio's limit \eqn{\tau_{c_0}}{tau_c0}: the limit of the
     covariate-augmented t-ratio of Hansen (1995) at `c0 = cadf_c0(c, rho, R)` and of the t-ratio of the slope in a
@@ -117,5 +121,5 @@ Hansen, B. E. (1995), "Rethinking the Univariate Approach to Unit Root Testing: 
   Journal of Econometrics 44, 215-238.
 }
 \seealso{
-[dist_cdf()], [ltratio_cdf()].
+[dist_cdf()], [ltratio_cdf()], [dfl_variance_profile()].
 }

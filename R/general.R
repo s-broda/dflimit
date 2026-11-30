@@ -81,7 +81,8 @@
 #' @param vol `NULL` (the default) or a volatility path ([dfl_volpath()]): volatility and persistence regimes (with
 #'   `c` a vector of one value per regime); every `c` in \[-480, 0\], with `gls`, the statistic that detrends first and
 #'   the stationary start (that of the first regime, which needs `c < 0` on it) as without it, a fixed start refused
-#'   with more than one regime; `method` `"auto"` or `"paths"`. See [dfl_volpath()].
+#'   with more than one regime; `method` `"auto"` or `"paths"`; any number of regimes (a variance profile,
+#'   [dfl_variance_profile()], has one per observation). See [dfl_volpath()].
 #' @param rho A normal component: the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau + sqrt(1 - rho^2) Z} with
 #'   \eqn{Z} standard normal and independent (the covariate-augmented t-ratio at `c0 = cadf_c0(c, rho, R)`, the
 #'   predictive regression at `c0 = predictive_c0(c, rho, b)`); `rho` in \[-1, 1\], 1 (the default) the t-ratio itself;

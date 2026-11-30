@@ -159,6 +159,7 @@ static const R_CallMethodDef call_methods[] = {
     {"dfl_r_det", (DL_FUNC) &dfl_r_det, 5},
     {"dfl_r_route", (DL_FUNC) &dfl_r_route, 5},
     {"dfl_r_check", (DL_FUNC) &dfl_r_check, 5},
+    {"dfl_r_profile", (DL_FUNC) &dfl_r_profile, 4},
     {"dfl_r_empty_caches", (DL_FUNC) &dfl_r_empty_caches, 0},
     {NULL, NULL, 0}
 };

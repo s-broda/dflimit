@@ -185,8 +185,9 @@ function of both engines ends with a check of its values: outside [0, 1] by more
 
 ## The extensions of the limit
 
-Three extensions of the limit, ported from DFLimit.jl to the C engine, with the same names and arguments as in Julia,
-MATLAB and Python (the help page `?dfl_volpath`):
+Three extensions of the limit and the variance profile of a series, ported from DFLimit.jl to the C engine, with the
+same names and arguments as in Julia,
+MATLAB and Python (the help pages `?dfl_volpath` and `?dfl_variance_profile`):
 
 - **Volatility and persistence regimes**: `dfl_volpath(breaks, omega)` and the argument `vol` of `dist_cdf()`,
   `dist_pdf()`, `dist_quantile()`, `ltratio_cdf()`, `ltratio_pdf()`, `ltratio_icdf()`: the limit of the t-ratio when
@@ -195,7 +196,23 @@ MATLAB and Python (the help page `?dfl_volpath`):
   on paths of the volatility transform), with GLS detrending (`gls`), the statistic that detrends first
   (`dfl_detrend_first()`) and the stationary start, that of the first regime, J(0) ~ N(0, omega_1^2/(-2 c_1)), which
   needs `c < 0` on the first regime; GLS detrending and the statistic that detrends first take the zero start, as
-  without `vol`, and a fixed start (`gamma0 != 0`) is refused with more than one regime.
+  without `vol`, and a fixed start (`gamma0 != 0`) is refused with more than one regime. A path may have any number of
+  regimes: from six on the engine computes the transform by two sweeps over the regimes, the linear system of the lead
+  paper's section on the joint moment generating function (its differential equation) solved backward and forward by
+  the 2 x 2 transfer matrix of each regime, at a cost linear in their number and with the same values to rounding (the
+  C engine's `dfl_det_step.c`; the model `StepModel` of DFLimit.jl), so that a path with one regime per observation is
+  practical.
+- **The variance profile of a series**: `dfl_variance_profile(y, D, lags, residuals)` (`variance_profile` of
+  DFLimit.jl, with the prefix of the package's constructors) estimates the variance path of the series `y` for the
+  design `D` with one regime per observation, the estimator of the lead paper's proposition "An estimated variance
+  path": the squared residuals of the differences on the differenced trend functions, with the jumps of the trend
+  functions left in, and then on their own `lags` lags (`residuals = "null"`, the default, the unit root imposed;
+  `"level"` the residuals of the regression with the lagged level, which estimate the same profile but make the test
+  reject too often), the observation after a jump taking the next one's value and the first `lags + 1` the mean of the
+  first that exist. At it the functions with `vol` give the p-value of the t-ratio when the innovation variance changes
+  in an unknown way. At the Treasury bill rate of the paper's illustration (681 observations, one regime each, 19
+  lags; the four statistics of the illustration) the profile takes 0.2 ms, a first p-value 0.14 to 0.27 s and each
+  further one 3 to 8 ms (ten threads, warm; November 30, 2026).
 - **A normal component**: the argument `rho` of the same functions, the limit rho tau_c0 + sqrt(1 - rho^2) Z of the
   covariate-augmented t-ratio of Hansen (1995) at `c0 = cadf_c0(c, rho, R)` and of the t-ratio of the slope in a
   predictive regression with a regressor local to unity at `c0 = predictive_c0(c, rho, b)` (`method` `"auto"`,
@@ -213,6 +230,8 @@ dist_quantile(0.05, dfl_trend(1), 0, gls = -13.5, vol = V)   # DF-GLS: -2.9967, 
 dist_cdf(-2.86, dfl_trend(0), c(-10, -5), start = "stationary", vol = dfl_volpath(0.5))
 ltratio_cdf(1.645, "DU", 0, rho = -0.95, c0 = predictive_c0(0, -0.95))   # the predictive regression
 hegy_t3_quantile(0.05, dfl_trend(0))            # the 5% critical value with seasonal dummies
+D <- dfl_perron("C", 0.5); V <- dfl_variance_profile(y, D, lags = 4)   # the variance profile of a series y
+dist_cdf(tau, D, 0, vol = V)                    # the p-value of the t-ratio tau at it
 ```
 
 ## The devices of Bao and Kan

@@ -24,7 +24,10 @@
 #'     power envelope, the LM statistic, MZ_alpha and MSB;}
 #'   \item{[dfl_volpath()], [cadf_c0()], [predictive_c0()], [hegy_t3_cdf()]}{the extensions of the limit: volatility and
 #'     persistence regimes (the argument `vol`), a normal component (`rho`: the covariate-augmented t-ratio, the
-#'     predictive regression) and the first seasonal t-ratio of Hylleberg, Engle, Granger and Yoo.}
+#'     predictive regression) and the first seasonal t-ratio of Hylleberg, Engle, Granger and Yoo;}
+#'   \item{[dfl_variance_profile()]}{the variance profile of a series, a volatility path with one regime per observation,
+#'     at which the functions with `vol` give the p-value of the t-ratio when the innovation variance changes in an
+#'     unknown way.}
 #' }
 #'
 #' @references Bao, Y., Broda, S. A. and Kan, R., "Exact Limiting Distributions of Unit Root t-Ratios", working paper,
