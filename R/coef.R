@@ -27,7 +27,7 @@
 #' -/+ twice the scale of the ratio (`err = TRUE`: the estimate of the distribution function at the quantile divided by
 #' the density there), otherwise on the engines' distribution function from a bracket grown from `[-40, 10]`.
 #'
-#' @inheritParams ltratio_cdf
+#' @inheritParams ltratio_cdf_old
 #' @param y Numeric vector or array of points. `-Inf`, `Inf` and `NaN` give 0, 1 and `NaN`.
 #' @param c0 The local null value \eqn{c_0}{c0} of the statistic \eqn{n(\hat\phi - \phi_0)}{n(phi^ - phi0)}.
 #' @param method `"auto"` (the default), `"inversion"` (the single inversion of Bao and Kan), `"engine"` (the engines'
@@ -40,7 +40,7 @@
 #'   attributes of `p`; `coef_mom()`: the moments \eqn{E[\{(U - c_0 V)/V\}^j]}{E[{(U - c0 V)/V}^j]}, \eqn{j = 1..p};
 #'   with `err = TRUE` a list (`value`, `err`).
 #' @inheritSection ltratio_cdf Cases
-#' @inheritSection ltratio_cdf Engines
+#' @inheritSection ltratio_cdf_old Engines
 #' @seealso [ltratio_cdf()], [coef_pdf()], [coef_quantile()].
 #' @examples
 #' coef_cdf(-14.0936, "DU", -10)    # power of the 5% coefficient test of rho_mu at c = -10
@@ -84,7 +84,7 @@ coef_cdf_ <- function(y, cas, c, c0, g0, method, verified) {
     if (is.nan(yk) || is.na(yk)) NaN
     else if (yk == Inf) 1
     else if (yk == -Inf) 0
-    else ltratio_cdf(0, cas, c, c0 = c0 + yk, g0 = g0, method = method, verified = verified, engine = "classical")
+    else ltratio_cdf_old(0, cas, c, c0 = c0 + yk, g0 = g0, method = method, verified = verified, engine = "classical")
   }, 0)
   dfl_shape(F, y)
 }

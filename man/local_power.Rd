@@ -35,7 +35,11 @@ local_power(
 \item{gls}{`NULL` (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS detrending at
 \eqn{1 + \bar c/n}{1 + cbar/n}.}
 
-\item{verified}{`FALSE` (the default): one evaluation; `TRUE`: the checked computation (see Details).}
+\item{verified}{`FALSE` (the default): one evaluation; `TRUE`: a check. For `dist_cdf()`, `dist_pdf()` and
+`dist_quantile()` a second evaluation by the old checked engines, with a warning where the two differ (see
+Details); for the general engine's other functions its checked computation (a second evaluation by other rules on a
+steeper path, and a third with doubled rules where the two differ by more than 1e-9, with a warning where the last
+two still differ).}
 }
 \value{
 The power, with the attributes of `c`.

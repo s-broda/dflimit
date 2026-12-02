@@ -74,9 +74,9 @@ det_eval_val <- function(v, D) {
   fm <- strsplit(fr[1], "@", fixed = TRUE)[[1]]
   me <- if (length(fm) > 1L) fm[2] else "auto"
   switch(fm[1],
-    cdf = dist_cdf(x, d, v$c, v$c0, st, v$g0, gl, v$ver, method = me, rule = ru),
-    pdf = dist_pdf(x, d, v$c, v$c0, st, v$g0, gl, v$ver, method = me, rule = ru),
-    quant = dist_quantile(x, d, v$c, v$c0, st, v$g0, gl, x0 = v$par, tol = 1e-9, method = me, rule = ru),
+    cdf = dist_cdf_old(x, d, v$c, v$c0, st, v$g0, gl, v$ver, method = me, rule = ru),
+    pdf = dist_pdf_old(x, d, v$c, v$c0, st, v$g0, gl, v$ver, method = me, rule = ru),
+    quant = dist_quantile_old(x, d, v$c, v$c0, st, v$g0, gl, x0 = v$par, tol = 1e-9, method = me, rule = ru),
     coefcdf = coef_cdf(x, d, v$c, v$c0, v$g0, verified = v$ver, engine = "general", start = st, gls = gl),
     coefpdf = coef_pdf(x, d, v$c, v$c0, st, v$g0, gl, v$ver),
     coefq = coef_quantile(x, d, v$c, v$c0, st, v$g0, gl, y0 = v$par, tol = 1e-9),
@@ -150,9 +150,9 @@ det_eval_route <- function(r, D) {
   fm <- strsplit(r$fn, "@", fixed = TRUE)[[1]]
   me <- if (length(fm) > 1L) c("line", "conditional", "contour", "paths")[as.integer(fm[2])] else "auto"
   switch(fm[1],
-    cdf = ltratio_cdf(x, cas, r$c, r$c0, r$g0, method = me, engine = e, start = st, gls = gl),
-    pdf = ltratio_pdf(x, cas, r$c, r$c0, r$g0, method = me, engine = e, start = st, gls = gl),
-    icdf = ltratio_icdf(x, cas, r$c, r$c0, r$g0, engine = e),
+    cdf = ltratio_cdf_old(x, cas, r$c, r$c0, r$g0, method = me, engine = e, start = st, gls = gl),
+    pdf = ltratio_pdf_old(x, cas, r$c, r$c0, r$g0, method = me, engine = e, start = st, gls = gl),
+    icdf = ltratio_icdf_old(x, cas, r$c, r$c0, r$g0, engine = e),
     mom = ltratio_mom(as.integer(x), cas, r$c, r$c0, r$g0, engine = e),
     coef = coef_cdf(x, cas, r$c, r$c0, r$g0, engine = e),
     coefq = coef_icdf(x, cas, r$c, r$c0, r$g0, engine = e),

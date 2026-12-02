@@ -1,9 +1,11 @@
 #' dflimit: Exact limiting distribution of the Dickey-Fuller t-ratio
 #'
 #' The distribution function, density, quantiles and moments of the limits of the Dickey-Fuller t-ratios under
-#' local alternatives, by the exact representations of Bao, Broda and Kan: the inversion formula on paths and the limit
-#' for any piecewise smooth deterministic terms of the lead paper (the general engine) and, for the classical cases,
-#' the line and the conditional integral of its companion paper (the classical engine); computed by their C engine (a
+#' local alternatives, by the exact representations of Bao, Broda and Kan: the t-ratio's distribution function,
+#' density and quantiles by the form along parabolas of the lead paper's inversion formula, one method for every case and
+#' design (see [ltratio_cdf()]); the other functions by the inversion formula on paths and the limit for any piecewise
+#' smooth deterministic terms of the lead paper (the general engine) and, for the classical cases, the line and the
+#' conditional integral of its companion paper (the classical engine); computed by their C engine (a
 #' port of the Julia reference implementation; the same functions, with the same names and arguments, exist in MATLAB,
 #' Julia and Python).
 #'
@@ -17,7 +19,7 @@
 #'   \item{[power_envelope()]}{the asymptotic power envelope of Elliott, Rothenberg and Stock (1996);}
 #'   \item{[ltratio_threads()]}{the number of worker threads;}
 #'   \item{[dfl_design]}{the designs of the general engine (any deterministic terms), which the functions above take in
-#'     place of the case code (with the argument `engine`; see the section Engines of [ltratio_cdf()]);}
+#'     place of the case code (see the section Designs of [ltratio_cdf()]);}
 #'   \item{[dist_cdf()], [coef_pdf()], [lin_cdf()], [local_power()], [adfmax_quantile()]}{the general engine's own
 #'     functions;}
 #'   \item{[pt_cdf()], [lm_cdf()], [mza_cdf()]}{the companions for any design: the point-optimal statistic and the

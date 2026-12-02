@@ -1,7 +1,7 @@
 Package: dflimit
 Type: Package
 Title: Exact Limiting Distribution of the Dickey-Fuller t-Ratio
-Version: 0.5.0
+Version: 0.6.0
 Authors@R: c(
     person("Yong", "Bao", role = c("aut", "cph")),
     person("Simon A.", "Broda", email = "simon.broda@hslu.ch", role = c("aut", "cre", "cph")),
@@ -24,7 +24,9 @@ Description: The distribution function, density, quantiles and moments of the
     computes the same limits for any piecewise smooth deterministic terms
     (polynomial trends of any order, breaks in level and slope at known
     dates, GLS detrending).
-    The values come from the exact representations of Bao, Broda and Kan
+    The t-ratio's distribution comes from the form along parabolas of the
+    inversion formula of Bao, Broda and Kan, one method for every case and
+    design; the other values from the exact representations of Bao, Broda and Kan
     (2026) <https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7745921>,
     "Exact Limiting Distributions of Unit Root t-Ratios", and, for the classical cases, of their companion
     paper (2026) <https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7725619>,

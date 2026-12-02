@@ -51,10 +51,10 @@ regime_check <- function(cran) {
     r <- as.numeric(w[(j + 3L):length(w)])
     if (w[1] == "sval") {
       nx <- r[2]; x <- r[2 + seq_len(nx)]; ref <- r[3 + nx + seq_len(nx)]; tol <- r[length(r)]
-      f <- if (w[2] == "cdf") dist_cdf else dist_pdf
+      f <- if (w[2] == "cdf") dist_cdf_old else dist_pdf_old
       got <- f(x, D, cc, c0 = r[1], start = st, gls = gls, vol = V)
     } else {
-      got <- dist_quantile(r[2], D, cc, c0 = r[1], start = st, gls = gls, vol = V, x0 = r[3], tol = 1e-10)
+      got <- dist_quantile_old(r[2], D, cc, c0 = r[1], start = st, gls = gls, vol = V, x0 = r[3], tol = 1e-10)
       ref <- r[4]; tol <- r[5]
     }
     expect_lt(max(abs(got - ref)), tol, label = substr(l, 1, 60))

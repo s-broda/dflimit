@@ -29,9 +29,9 @@ arguments, exist in MATLAB, Julia and Python.
 
 | function | computes |
 |---|---|
-| `ltratio_cdf(x, cas, c, c0, g0, method)` | distribution function P[t <= x] of the limit |
-| `ltratio_pdf(x, cas, c, c0, g0, method)` | its density |
-| `ltratio_icdf(p, cas, c, c0, g0, method, tol)` | quantiles (asymptotic critical values) |
+| `ltratio_cdf(x, cas, c, c0, g0)` | distribution function P[t <= x] of the limit |
+| `ltratio_pdf(x, cas, c, c0, g0)` | its density |
+| `ltratio_icdf(p, cas, c, c0, g0, tol)` | quantiles (asymptotic critical values) |
 | `ltratio_mom(p, cas, c, c0, g0)` | moments E[t^j], j = 1..p |
 | `coef_cdf(y, cas, c, c0, g0, method)`, `coef_icdf(p, ...)`, `coef_pdf(y, cas, ...)`, `coef_mom(p, cas, ...)` | the coefficient statistic n(phi^ - phi0) |
 | `adfmax_cdf`, `adfmax_pdf`, `adfmax_icdf` | the ADFmax statistic (cases DU, DT, SU, ST) |
@@ -42,7 +42,9 @@ arguments, exist in MATLAB, Julia and Python.
 
 The case `cas` is a two-letter code: `D` (fixed start, `g0`, default 0) or `S` (stationary start, c <= -1e-4),
 followed by `K` (no deterministic terms, tau), `U` (intercept, tau_mu) or `T` (intercept and trend, tau_tau);
-`"DG"` is the GLS-detrended trend case (DF-GLS, cbar = -13.5). `method` is `"auto"` (at each point the fastest
+`"DG"` is the GLS-detrended trend case (DF-GLS, cbar = -13.5). The t-ratio's distribution function, density and
+quantiles are computed by one method and take no `method` (see "One method for the t-ratio's distribution" below).
+For the coefficient statistic, and for the t-ratio with a normal component (`rho != 1`), `method` is `"auto"` (at each point the fastest
 representation that one evaluation gives to well below 1e-5), `"single"` (the line integral representation of the
 companion paper), `"double"` (its conditional integral representation) or `"contour"` (the contour integral
 representation, the inversion formula on paths of the lead paper, a fixed start in cases DU, DT only). Every
@@ -85,7 +87,41 @@ power_envelope(c(-5, -10), "DG")               # the power envelope of the trend
 The engine uses all processors by default; `ltratio_threads(n)` or `options(dflimit.threads = n)` (before the
 package is loaded) changes that.
 
+## One method for the t-ratio's distribution
+
+`ltratio_cdf()`, `ltratio_pdf()`, `ltratio_icdf()` (case codes and designs), `dist_cdf()`, `dist_pdf()`,
+`dist_quantile()` and, through them, `local_power()` compute by one method, the form along parabolas of the inversion formula of the lead paper (the C engine's
+`dfl_par.c`, a port of `src/DFPar.jl` of DFLimit.jl): for every case code and every design, a local null value c0 on
+both sides, a zero, a fixed and a stationary start, GLS detrending, the statistic that detrends first, and variance
+paths with one c or one c for each regime. For a law (a design with its c, c0, start and so on) the characteristic
+function integrated along parabolas is tabulated once, and a value of the distribution function or of the density is
+then one integral of a fixed kernel. These functions take no `method` or `engine`: passing one is an error that names it.
+
+The distribution function at 1,000 arguments takes 12 to 17 ms from scratch on one thread and 4 to 9 ms on four (cases
+DK, DU, DT and a break in level and slope; an Apple M4 on mains power, 2 December 2026); a single value from scratch 2
+to 8 ms, and a further value of the same law about ten microseconds. On the side on which the parabola turns back
+(c0 > 0 with x < 0, c0 < 0 with x > 0) the first value takes about 115 ms on one thread and 33 ms on four, which is
+more than the previous engines needed for a single value. The last eight laws are kept, so that a loop of scalar calls
+does not rebuild the table (`dfl_empty_caches()` frees them). The quantiles are found by a safeguarded Newton search from
+`x0 = -1.5` to `tol = 1e-11`.
+
+Values come from the previous engines in three situations only. A normal component (`rho != 1`) and the other
+functions of the package (the moments, the coefficient statistic, the ADFmax statistic, the regions, the linear form,
+the power envelope, the point-optimal, LM and M statistics) are computed as before, and for them the sections below
+still apply. `verified = TRUE` adds a second evaluation by the previous checked engines and warns where the two differ by more
+than 1e-9; it is an error where those engines refuse the case. And where the table of a law is not resolved (some fixed
+starts with a large |c g0|, and no deterministic terms above the unit root with c0 near c), the
+value is taken from those engines with a warning that names the case. Above c = 12 the six functions stop with an
+error: the transform is not resolved in double precision there. With a fixed start (`g0`, `gamma0` not zero) they stop above c = 3: there the table is left unresolved for a start of order
+one, and the previous engines are documented to 3e-6 only and refuse some of the cases. The previous functions remain, unexported, as `dflimit:::ltratio_cdf_old()`, `ltratio_pdf_old()`,
+`ltratio_icdf_old()`, `dist_cdf_old()`, `dist_pdf_old()` and `dist_quantile_old()`.
+
 ## The general engine: any deterministic terms
+
+> **The t-ratio's distribution no longer uses the choice of engine and method described here.** `ltratio_cdf()`, `ltratio_pdf()`, `ltratio_icdf()`, `dist_cdf()`, `dist_pdf()` and `dist_quantile()` compute by one
+> method (see "One method for the t-ratio's distribution" above) and take no `method` or `engine`. What follows describes the two
+> engines of the versions up to 0.5.0, which now serve the other functions, a normal component (`rho != 1`),
+> `verified = TRUE` and the few laws that the form along parabolas hands on.
 
 A second engine computes the same limits for any piecewise smooth deterministic design: polynomial trends of any order,
 breaks in the level and the slope at several known dates (Perron's models), regressors given by a function of r = t/n
@@ -146,7 +182,7 @@ ltratio_icdf(c(0.01, 0.05, 0.10), D)           # its critical values
 #> [1] -5.287359 -4.750570 -4.468876
 ltratio_cdf(-4, D, -10, start = "stationary")  # power at c = -10 with a stationary start
 #> [1] 0.3873863
-ltratio_cdf(-2.86157, "DU", -5, engine = "general")   # a classical case by the general engine
+ltratio_cdf(-2.86157, dfl_trend(0), -5)        # a classical case as a design (case DU)
 #> [1] 0.1165136
 local_power(c(-5, -10, -20), dfl_perron("C", 0.5))    # the power of the 5% test
 #> [1] 0.06689364 0.11488561 0.34595669

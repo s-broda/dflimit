@@ -214,7 +214,9 @@ static dfl_det_opts opts_in(SEXP o)
 }
 
 /* .Call("dfl_r_det", what, D, x, args, opts): a function of the general engine; list(value, extra, warning):
- *   "cdf" "pdf" x | args c                       "quantile" p | c x0 tol
+ *   "cdf" "pdf" x | args c                       "quantile" p | c x0 tol      (the formula along parabolas, dfl_det_dist,
+ *   dfl_det_quantile: x0 NaN -1.5, tol NaN 1e-11; "cdf_old" "pdf_old" "quantile_old" the old functions dfl_det_dist_old,
+ *   dfl_det_quantile_old, for the tests of the old engines and the normal component)
  *   "coefcdf" "coefpdf" y | c                    "coefquantile" p | c y0 tol         "coefgp" y | c N umax method tol
  *   (extra: the error estimates of the single inversion of Bao and Kan, NaN on the fixed grid)
  *   "moments" (x unused) | c pmax (extra: the error estimates)
@@ -252,6 +254,8 @@ SEXP dfl_r_det(SEXP what, SEXP Ds, SEXP x, SEXP args, SEXP opts)
     clear_warnings();
     if (!strcmp(w, "cdf") || !strcmp(w, "pdf")) { NEED(1); rc = dfl_det_dist(w[0] == 'c' ? 2 : 1, &D, n, xv, a[0], &o, v, err, sizeof err); }
     else if (!strcmp(w, "quantile")) { NEED(3); rc = dfl_det_quantile(&D, n, xv, a[0], a[1], a[2], &o, v, err, sizeof err); }
+    else if (!strcmp(w, "cdf_old") || !strcmp(w, "pdf_old")) { NEED(1); rc = dfl_det_dist_old(w[0] == 'c' ? 2 : 1, &D, n, xv, a[0], &o, v, err, sizeof err); }
+    else if (!strcmp(w, "quantile_old")) { NEED(3); rc = dfl_det_quantile_old(&D, n, xv, a[0], a[1], a[2], &o, v, err, sizeof err); }
     else if (!strcmp(w, "coefcdf") || !strcmp(w, "coefpdf")) { NEED(1); rc = dfl_det_coef(w[4] == 'c' ? 2 : 1, &D, n, xv, a[0], &o, v, err, sizeof err); }
     else if (!strcmp(w, "coefquantile")) { NEED(3); rc = dfl_det_coef_quantile(&D, n, xv, a[0], a[1], a[2], &o, v, err, sizeof err); }
     else if (!strcmp(w, "coefgp")) { NEED(5); rc = dfl_det_coef_cdf_gp_x(&D, n, xv, a[0], &o, (int) a[3], (int) a[1], a[2], a[4], v, e, err, sizeof err); }
@@ -319,6 +323,10 @@ static void spec_in(SEXP s, dfl_spec *S, dfl_design *D)
  *   "cdfx" "pdfx" x | c c0 method verified rho nreg breaks omega c, "icdfx" p | c c0 tol method rho nreg breaks omega c:
  *   with the extensions of the limit (dfl_engine_dist_ext, dfl_engine_icdf_ext; method 0 auto, 1 line, 2 double, 3
  *   contour, 4 paths, 8 lines, 9 mixture)
+ *   (these are the formula along parabolas with rho = 1, where engine and method must be 0; the names with the suffix
+ *   "_old", "cdf_old" ... "icdfx_old", call the old functions dfl_engine_dist_old ... dfl_engine_icdf_ext_old, the router's
+ *   choice of engine and method as before, for the R functions ltratio_cdf_old ... of the tests of the old engines and
+ *   for the normal component)
  *   "mom" (x unused) | c c0 pmax [imethod tol verified]           "coefmom" (x unused) | c c0 pmax imethod tol
  *   "coef" y | c c0 [imethod tol verified]       "coefq" p | c c0 tol [imethod verified]     "coefpdf" y | c c0 imethod tol verified
  *   "lin" b | a model c cbar [imethod tol verified] (spec unused)   "lind" b | a c imethod tol verified (the design of spec)
@@ -334,7 +342,11 @@ static void spec_in(SEXP s, dfl_spec *S, dfl_design *D)
 SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine)
 {
     if (!Rf_isString(what) || XLENGTH(what) != 1) Rf_error("what must be a string");
-    const char *w = CHAR(STRING_ELT(what, 0));
+    char wb[32]; snprintf(wb, sizeof wb, "%s", CHAR(STRING_ELT(what, 0)));
+    /* (the old functions: the suffix "_old") */
+    int old = 0; size_t wl = strlen(wb);
+    if (wl > 4 && !strcmp(wb + wl - 4, "_old")) { old = 1; wb[wl - 4] = 0; }
+    const char *w = wb;
     dfl_spec S; dfl_design D; spec_in(spec, &S, &D);
     int n = len(x, "x"), na = len(args, "args"), eng = int1(engine, "engine");
     const double *a = REAL(args), *xv = REAL(x);
@@ -356,8 +368,8 @@ SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine)
     clear_warnings();
     if (!strcmp(w, "cdf") || !strcmp(w, "pdf")) {
         NEED(4); int kind = w[0] == 'c' ? 2 : 1, me = (int) a[2], ve = a[3] != 0;
-        rc = dfl_engine_dist(kind, n, xv, &S, a[0], a[1], eng, me, ve, v, err, sizeof err);
-        if (!rc && cls && me == 0 && !ve) {
+        rc = (old ? dfl_engine_dist_old : dfl_engine_dist)(kind, n, xv, &S, a[0], a[1], eng, me, ve, v, err, sizeof err);
+        if (!rc && old && cls && me == 0 && !ve) {
             /* (the points of the classical engine, as merged_dist of dfl_det_route.c chooses them) */
             int any = 0;
             for (int k = 0; k < n && !any; k++) {
@@ -369,14 +381,14 @@ SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine)
         }
     } else if (!strcmp(w, "cdfx") || !strcmp(w, "pdfx")) {
         NEED(4); double rho; const dfl_vol *vol; ext_in(a + 4, na - 4, &rho, &vol);
-        rc = dfl_engine_dist_ext(w[0] == 'c' ? 2 : 1, n, xv, &S, a[0], a[1], eng, (int) a[2], a[3] != 0, vol, rho, v, err, sizeof err);
+        rc = (old ? dfl_engine_dist_ext_old : dfl_engine_dist_ext)(w[0] == 'c' ? 2 : 1, n, xv, &S, a[0], a[1], eng, (int) a[2], a[3] != 0, vol, rho, v, err, sizeof err);
     } else if (!strcmp(w, "icdfx")) {
         NEED(4); double rho; const dfl_vol *vol; ext_in(a + 4, na - 4, &rho, &vol);
-        rc = dfl_engine_icdf_ext(n, xv, &S, a[0], a[1], eng, (int) a[3], a[2], vol, rho, v, err, sizeof err);
+        rc = (old ? dfl_engine_icdf_ext_old : dfl_engine_icdf_ext)(n, xv, &S, a[0], a[1], eng, (int) a[3], a[2], vol, rho, v, err, sizeof err);
     } else if (!strcmp(w, "icdf")) {
         NEED(4);
-        rc = dfl_engine_icdf(n, xv, &S, a[0], a[1], eng, (int) a[3], a[2], v, err, sizeof err);
-        if (!rc && cls && a[3] == 0 && dfl_autoengine(DFL_F_ICDF, S.model, stat, g0, gls, a[0], a[1], 0.0) == DFL_ENGINE_CLASSICAL) {
+        rc = (old ? dfl_engine_icdf_old : dfl_engine_icdf)(n, xv, &S, a[0], a[1], eng, (int) a[3], a[2], v, err, sizeof err);
+        if (!rc && old && cls && a[3] == 0 && dfl_autoengine(DFL_F_ICDF, S.model, stat, g0, gls, a[0], a[1], 0.0) == DFL_ENGINE_CLASSICAL) {
             bm[nb] = dfl_brittle(2, S.model, a[0], a[1], g0, stat, 0); nb += bm[nb] != NULL;
         }
     } else if (!strcmp(w, "mom")) { IOPTS(3); rc = dfl_engine_mom_x(nout, &S, a[0], a[1], eng, &io, v, ev, err, sizeof err); }

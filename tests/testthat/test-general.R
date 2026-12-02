@@ -186,14 +186,14 @@ test_that("the rules of one evaluation of the paths (rule; November 2026)", {
   # the thin rule within the criterion of the rule of before (7.6e-10 in F and 4e-9 of the peak in f on a dense grid; the
   # values of every rule against DFLimit.jl are lines of ref/det_ref.txt, 'cdf#thin' and so on)
   D <- dfl_trend(1); x <- c(-3.5, -2.3, -0.7, 0.4)
-  expect_lt(max(abs(dist_cdf(x, D, -5, c0 = 2) - dist_cdf(x, D, -5, c0 = 2, rule = "present"))), 1e-9)
-  expect_lt(max(abs(dist_pdf(x, D, -5, c0 = 2) - dist_pdf(x, D, -5, c0 = 2, rule = "present"))), 1e-8)
-  expect_lt(abs(dist_quantile(0.05, D, -5, c0 = 2) - dist_quantile(0.05, D, -5, c0 = 2, rule = "present")), 1e-8)
+  expect_lt(max(abs(dist_cdf(x, D, -5, c0 = 2) - dist_cdf_old(x, D, -5, c0 = 2, rule = "present"))), 1e-9)
+  expect_lt(max(abs(dist_pdf(x, D, -5, c0 = 2) - dist_pdf_old(x, D, -5, c0 = 2, rule = "present"))), 1e-8)
+  expect_lt(abs(dist_quantile(0.05, D, -5, c0 = 2) - dist_quantile_old(0.05, D, -5, c0 = 2, rule = "present")), 1e-8)
   # the fixed start of case DK near the unit root in the upper tail (the placement of the paths at every c)
   expect_lt(max(abs(dist_cdf(c(9.732, 12, 20), dfl_trend(-1), 0, start = "fixed", gamma0 = 1) - 1)), 1e-10)
   expect_equal(ltratio_cdf(45.11, "DK", 0.5, c0 = -10, g0 = 1), 0.99981515720, tolerance = 1e-10)
-  expect_error(dist_cdf(0, D, rule = "finest"), "rule must be")
-  expect_error(dist_quantile(0.05, D, rule = 1), "rule must be")
+  expect_error(dist_cdf_old(0, D, rule = "finest"), "rule must be")
+  expect_error(dist_quantile_old(0.05, D, rule = 1), "rule must be")
 })
 
 test_that("the starts, GLS detrending and the options are checked", {
@@ -209,9 +209,9 @@ test_that("the starts, GLS detrending and the options are checked", {
   expect_error(pt_cdf(2, D, cbar = 1), "cbar must be negative")
   expect_error(region_prob(list(type = "wap", k = 1, omega = 1), D), "line\" or \"parabola")
   expect_error(ltratio_cdf(0, "DU", start = "stationary"), "apply to a design")
-  expect_error(ltratio_cdf(0, "DU", engine = "fast"), "engine must be")
-  expect_error(ltratio_cdf(0, dfl_perron("A", 0.5), engine = "classical"), "engine = \"classical\"")
-  expect_error(ltratio_cdf(0, "DU", method = "double", engine = "general"), "representation of the classical engine")
+  expect_error(ltratio_cdf_old(0, "DU", engine = "fast"), "engine must be")
+  expect_error(ltratio_cdf_old(0, dfl_perron("A", 0.5), engine = "classical"), "engine = \"classical\"")
+  expect_error(ltratio_cdf_old(0, "DU", method = "double", engine = "general"), "representation of the classical engine")
   expect_error(adfmax_cdf(0, dfl_perron("A", 0.5), engine = "classical"), "ADFmax of the classical engine")
   expect_error(ltratio_lincdf(0, 1, dfl_perron("A", 0.5), engine = "classical"), "cases DK and DG only")
   expect_error(ltratio_region(list(type = "line", a = 1, b = 0), dfl_trend(0), engine = "classical"), "case DK only")
@@ -236,10 +236,10 @@ test_that("engine = classical gives the classical values; the default (auto) agr
   expect_identical <- function(a, b) expect_equal(a, b, tolerance = 1e-14)
   expect_close <- function(a, b) expect_lt(max(abs(a - b)), 1e-9)
   x <- c(-3, -2, -1)
-  F <- ltratio_cdf(x, "DU", -5, engine = "classical")
-  expect_identical(ltratio_cdf(x, dfl_trend(0), -5, engine = "classical"), F)
-  expect_identical(ltratio_pdf(x, dfl_trend(1), -5, start = "stationary", engine = "classical"), ltratio_pdf(x, "ST", -5, engine = "classical"))
-  expect_identical(ltratio_cdf(x, dfl_trend(1), -5, gls = -13.5, engine = "classical"), ltratio_cdf(x, "DG", -5, engine = "classical"))
+  F <- ltratio_cdf_old(x, "DU", -5, engine = "classical")
+  expect_identical(ltratio_cdf_old(x, dfl_trend(0), -5, engine = "classical"), F)
+  expect_identical(ltratio_pdf_old(x, dfl_trend(1), -5, start = "stationary", engine = "classical"), ltratio_pdf_old(x, "ST", -5, engine = "classical"))
+  expect_identical(ltratio_cdf_old(x, dfl_trend(1), -5, gls = -13.5, engine = "classical"), ltratio_cdf_old(x, "DG", -5, engine = "classical"))
   expect_identical(ltratio_mom(2, dfl_trend(-1), -5, g0 = 1, engine = "classical"), ltratio_mom(2, "DK", -5, g0 = 1, engine = "classical"))
   expect_identical(coef_cdf(-10, dfl_trend(0), engine = "classical"), coef_cdf(-10, "DU", engine = "classical"))
   expect_identical(ltratio_lincdf(-0.2639, -3.5, dfl_trend(-1), -7, engine = "classical"),
@@ -247,22 +247,22 @@ test_that("engine = classical gives the classical values; the default (auto) agr
   expect_identical(power_envelope(-7, dfl_trend(0), engine = "classical"), power_envelope(-7, "DK", engine = "classical"))
   # (ii) on the same calls the default agrees with the classical engine
   expect_close(ltratio_cdf(x, "DU", -5), F)
-  expect_close(ltratio_pdf(x, "ST", -5), ltratio_pdf(x, "ST", -5, engine = "classical"))
-  expect_close(ltratio_cdf(x, "DG", -5), ltratio_cdf(x, "DG", -5, engine = "classical"))
+  expect_close(ltratio_pdf(x, "ST", -5), ltratio_pdf_old(x, "ST", -5, engine = "classical"))
+  expect_close(ltratio_cdf(x, "DG", -5), ltratio_cdf_old(x, "DG", -5, engine = "classical"))
   expect_close(ltratio_mom(2, "DK", -5, g0 = 1) / ltratio_mom(2, "DK", -5, g0 = 1, engine = "classical"), 1)
   expect_close(coef_cdf(-10, "DU"), coef_cdf(-10, "DU", engine = "classical"))
   expect_close(ltratio_lincdf(-0.2639, -3.5, "DK", -7), ltratio_lincdf(-0.2639, -3.5, "DK", -7, engine = "classical"))
   expect_close(power_envelope(-7, "DK"), power_envelope(-7, "DK", engine = "classical"))
-  expect_close(ltratio_icdf(c(0.05, 0.5), "DT"), ltratio_icdf(c(0.05, 0.5), "DT", engine = "classical"))
+  expect_close(ltratio_icdf(c(0.05, 0.5), "DT"), ltratio_icdf_old(c(0.05, 0.5), "DT", engine = "classical"))
   expect_close(adfmax_cdf(-2.5, "DU", -5), adfmax_cdf(-2.5, "DU", -5, engine = "classical"))
   # the default for a case code is engine = "auto", as for a design
-  expect_identical(ltratio_cdf(x, "DU", -5), ltratio_cdf(x, "DU", -5, engine = "auto"))
+  expect_identical(ltratio_cdf_old(x, "DU", -5), ltratio_cdf_old(x, "DU", -5, engine = "auto"))
   # a design that is a classical case takes the router's rule, as the case code with engine = "auto"
-  expect_identical(ltratio_cdf(x, dfl_trend(0), -5), ltratio_cdf(x, "DU", -5, engine = "auto"))
-  expect_identical(ltratio_cdf(x, dfl_trend(0), -5, c0 = 2), ltratio_cdf(x, "DU", -5, c0 = 2, engine = "auto"))
+  expect_identical(ltratio_cdf_old(x, dfl_trend(0), -5), ltratio_cdf_old(x, "DU", -5, engine = "auto"))
+  expect_identical(ltratio_cdf_old(x, dfl_trend(0), -5, c0 = 2), ltratio_cdf_old(x, "DU", -5, c0 = 2, engine = "auto"))
   # the general engine, through the router and on its own
-  expect_identical(ltratio_cdf(x, "DT", -5, engine = "general"), dist_cdf(x, dfl_trend(1), -5))
-  expect_equal(ltratio_cdf(x, "DT", -5, engine = "general"), ltratio_cdf(x, "DT", -5), tolerance = 1e-9)
+  expect_identical(ltratio_cdf_old(x, "DT", -5, engine = "general"), dist_cdf_old(x, dfl_trend(1), -5))
+  expect_equal(ltratio_cdf_old(x, "DT", -5, engine = "general"), ltratio_cdf(x, "DT", -5), tolerance = 1e-9)
   # the moments of a design of case DG: the general engine (the classical engine has none)
   expect_error(ltratio_mom(2, "DG"), "not available")
   expect_equal(ltratio_mom(2, dfl_trend(1), gls = -13.5), dist_moments(2, dfl_trend(1), gls = -13.5))
@@ -332,7 +332,7 @@ test_that("the refusals of the general engine are R errors", {
   expect_error(lm_power(-5, D, level = 1), "level must lie in (0, 1)", fixed = TRUE)
   expect_error(power_envelope(-5, dfl_perron("A", 0.5), alpha = 1.5), "must lie in (0, 1)", fixed = TRUE)
   expect_error(power_envelope(-5, "DK", alpha = 1.5, engine = "auto"), "must lie in (0, 1)", fixed = TRUE)
-  expect_error(ltratio_cdf(-2, "DU", gls = -7, engine = "auto"), "apply to a design")
+  expect_error(ltratio_cdf_old(-2, "DU", gls = -7, engine = "auto"), "apply to a design")
   # the law of V is 0 at b <= 0
   expect_identical(v_cdf(c(-0.1, 0, -Inf), D), c(0, 0, 0))
   expect_identical(v_pdf(c(-0.1, 0), D), c(0, 0))
@@ -347,7 +347,7 @@ test_that("the guard on the nodes of the paths around the roots stops a design w
   # (no tight wall-clock bound, which fails on a loaded machine: the guard refuses before any inner integral, which the
   # test of the shared C engine, c/dfl_test_det.c of dflimit-matlab, checks by its memory, under 100 MB against 1.2 GB
   # without the guard; here a hang protection only)
-  t <- system.time(expect_error(dist_cdf(-2, D, 1), "the U-shapes of the zero start"))[["elapsed"]]
+  t <- system.time(expect_error(dist_cdf_old(-2, D, 1), "the U-shapes of the zero start"))[["elapsed"]]
   expect_lt(t, 60)
 })
 
@@ -385,37 +385,37 @@ test_that("the shapes of the inputs are kept and non-finite points have their li
 
 test_that("warnings of the engines become R warnings, once, and are not given again by a later call", {
   # (the general engine on the vertical line with GLS detrending at small |cbar|: a warning of the engine)
-  expect_warning(dist_cdf(-2.5, dfl_trend(1), -5, gls = -2), "vertical line")
-  expect_silent(ltratio_cdf(-2.86157, "DU", -5, engine = "general"))
+  expect_warning(dist_cdf_old(-2.5, dfl_trend(1), -5, gls = -2), "vertical line")
+  expect_silent(ltratio_cdf_old(-2.86157, "DU", -5, engine = "general"))
   # (a brittle regime of the classical engine's one evaluation, through the router)
-  expect_warning(ltratio_cdf(-2, "DU", -20, c0 = 1, g0 = 1, engine = "auto"), "c0 > 0 far from the unit root")
+  expect_warning(ltratio_cdf_old(-2, "DU", -20, c0 = 1, g0 = 1, engine = "auto"), "c0 > 0 far from the unit root")
 })
 
 test_that("a classical warning is not given again by a call of the general engine (not on CRAN)", {
   skip_on_cran()
-  expect_warning(ltratio_cdf(0.05, "SK", -1e-3, c0 = -1e-3, engine = "auto"), "flags some of them", fixed = TRUE)
-  expect_silent(ltratio_cdf(-2, "SK", -5, engine = "general"))
+  expect_warning(ltratio_cdf_old(0.05, "SK", -1e-3, c0 = -1e-3, engine = "auto"), "flags some of them", fixed = TRUE)
+  expect_silent(ltratio_cdf_old(-2, "SK", -5, engine = "general"))
 })
 
 test_that("the line integral with the explicit kernel for designs of rank one or two (method)", {
   D <- dfl_trend(2)
   x <- c(-4, -3.2, -2.5, -1.8)
-  Fl <- dist_cdf(x, D, -5, method = "line")
-  Fp <- dist_cdf(x, D, -5, method = "paths")
+  Fl <- dist_cdf_old(x, D, -5, method = "line")
+  Fp <- dist_cdf_old(x, D, -5, method = "paths")
   expect_lt(max(abs(Fl - Fp)), 1e-10)
-  expect_identical(dist_cdf(x, D, -5), Fl)                         # auto: the line integral at c0 = 0, c >= -20
-  expect_identical(dist_cdf(x, D, -50), dist_cdf(x, D, -50, method = "paths"))
-  expect_identical(dist_pdf(x, D, -5, c0 = -3), dist_pdf(x, D, -5, c0 = -3, method = "paths"))
-  expect_lt(abs(dist_quantile(0.05, D, -5, method = "line") - dist_quantile(0.05, D, -5, method = "paths")), 1e-9)
-  expect_error(dist_cdf(x, D, -5, gls = -13.5, method = "line"), "GLS detrending is not covered")
-  expect_error(dist_cdf(x, dfl_perron("A", 0.5), 0, method = "line"), "a jump")
-  expect_error(dist_cdf(x, D, -5, method = "single"), "method must be")
+  expect_identical(dist_cdf_old(x, D, -5), Fl)                         # auto: the line integral at c0 = 0, c >= -20
+  expect_identical(dist_cdf_old(x, D, -50), dist_cdf_old(x, D, -50, method = "paths"))
+  expect_identical(dist_pdf_old(x, D, -5, c0 = -3), dist_pdf_old(x, D, -5, c0 = -3, method = "paths"))
+  expect_lt(abs(dist_quantile_old(0.05, D, -5, method = "line") - dist_quantile_old(0.05, D, -5, method = "paths")), 1e-9)
+  expect_error(dist_cdf_old(x, D, -5, gls = -13.5, method = "line"), "GLS detrending is not covered")
+  expect_error(dist_cdf_old(x, dfl_perron("A", 0.5), 0, method = "line"), "a jump")
+  expect_error(dist_cdf_old(x, D, -5, method = "single"), "method must be")
   # through ltratio_cdf: "line" and "paths" for a design the classical engine does not have, "paths" for a classical design
-  expect_identical(ltratio_cdf(x, D, -5, method = "paths"), Fp)
-  expect_identical(ltratio_cdf(x, D, -5, method = "line"), Fl)
-  expect_identical(ltratio_cdf(x, dfl_trend(0), -5, method = "paths"), dist_cdf(x, dfl_trend(0), -5, method = "paths"))
-  expect_identical(ltratio_cdf(x, dfl_trend(0), -5, method = "line"), ltratio_cdf(x, "DU", -5, method = "single"))
-  expect_error(ltratio_cdf(x, "DU", -5, method = "paths"))
+  expect_identical(ltratio_cdf_old(x, D, -5, method = "paths"), Fp)
+  expect_identical(ltratio_cdf_old(x, D, -5, method = "line"), Fl)
+  expect_identical(ltratio_cdf_old(x, dfl_trend(0), -5, method = "paths"), dist_cdf_old(x, dfl_trend(0), -5, method = "paths"))
+  expect_identical(ltratio_cdf_old(x, dfl_trend(0), -5, method = "line"), ltratio_cdf_old(x, "DU", -5, method = "single"))
+  expect_error(ltratio_cdf_old(x, "DU", -5, method = "paths"))
 })
 
 test_that("above the unit root: the coefficient statistic, the moments, Gil-Pelaez and the range of c", {
@@ -433,7 +433,7 @@ test_that("above the unit root: the coefficient statistic, the moments, Gil-Pela
   expect_error(coef_cdf_gp(11.999892584561692, dfl_trend(-1), 12), "needs N >=")
   # the range of c: 16 with deterministic terms, 20 without; the default route takes the classical engine above it
   expect_error(coef_cdf(17, dfl_trend(0), 17, engine = "general"), "up to c = 16")
-  expect_error(dist_cdf(0, dfl_perron("A", 0.5), 18, c0 = 2), "the t-ratio \\(dist_cdf\\) at c = 18")
+  expect_error(dist_cdf_old(0, dfl_perron("A", 0.5), 18, c0 = 2), "the t-ratio \\(dist_cdf\\) at c = 18")
   expect_error(dist_moments(2, dfl_trend(-1), 21), "up to c = 20")
   expect_equal(ltratio_mom(2, "DU", 18), ltratio_mom(2, "DU", 18, engine = "classical"))
 })

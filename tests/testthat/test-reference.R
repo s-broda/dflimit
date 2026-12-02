@@ -3,7 +3,7 @@ test_that("the line integral at c0 = 0 reproduces the Julia values", {
   for (i in seq_len(nrow(d))) {
     r <- d[i, ]
     cas <- case_code(r$m, r$st)
-    expect_close_Ff(ltratio_cdf(r$x, cas, r$c, method = "single"), ltratio_pdf(r$x, cas, r$c, method = "single"),
+    expect_close_Ff(ltratio_cdf_old(r$x, cas, r$c, method = "single"), ltratio_pdf_old(r$x, cas, r$c, method = "single"),
                     r$F, r$f, 1e-11, 1e-9, 1e-11, sprintf("%s c = %g x = %g", cas, r$c, r$x))
   }
 })
@@ -13,8 +13,8 @@ test_that("the line integral with c0 != 0 reproduces the Julia values", {
   for (i in seq_len(nrow(d))) {
     r <- d[i, ]
     cas <- case_code(r$m, r$st)
-    expect_close_Ff(ltratio_cdf(r$x, cas, r$c, r$c0, method = "single"),
-                    ltratio_pdf(r$x, cas, r$c, r$c0, method = "single"),
+    expect_close_Ff(ltratio_cdf_old(r$x, cas, r$c, r$c0, method = "single"),
+                    ltratio_pdf_old(r$x, cas, r$c, r$c0, method = "single"),
                     r$F, r$f, 1e-11, 1e-9, 1e-11, sprintf("%s c = %g c0 = %g x = %g", cas, r$c, r$c0, r$x))
   }
 })
@@ -24,8 +24,8 @@ test_that("the line integral with a fixed start reproduces the Julia values", {
   for (i in seq_len(nrow(d))) {
     r <- d[i, ]
     cas <- case_code(r$m, r$st)
-    expect_close_Ff(ltratio_cdf(r$x, cas, r$c, r$c0, r$g0, method = "single"),
-                    ltratio_pdf(r$x, cas, r$c, r$c0, r$g0, method = "single"),
+    expect_close_Ff(ltratio_cdf_old(r$x, cas, r$c, r$c0, r$g0, method = "single"),
+                    ltratio_pdf_old(r$x, cas, r$c, r$c0, r$g0, method = "single"),
                     r$F, r$f, 1e-11, 1e-9, 1e-11, sprintf("%s c = %g c0 = %g g0 = %g x = %g", cas, r$c, r$c0, r$g0, r$x))
   }
 })
@@ -37,15 +37,15 @@ test_that("the conditional integral reproduces the Julia values", {
     cas <- case_code(r$m, r$st)
     lab <- sprintf("%s c = %g c0 = %g g0 = %g x = %g", cas, r$c, r$c0, r$g0, r$x)
     # verified: the checked computation at the tolerances of the C engine's tests, without a warning
-    expect_no_warning(Fc <- ltratio_cdf(r$x, cas, r$c, r$c0, r$g0, method = "double", verified = TRUE))
-    expect_no_warning(fc <- ltratio_pdf(r$x, cas, r$c, r$c0, r$g0, method = "double", verified = TRUE))
+    expect_no_warning(Fc <- ltratio_cdf_old(r$x, cas, r$c, r$c0, r$g0, method = "double", verified = TRUE))
+    expect_no_warning(fc <- ltratio_pdf_old(r$x, cas, r$c, r$c0, r$g0, method = "double", verified = TRUE))
     expect_close_Ff(Fc, fc, r$F, r$f, 1e-10, 1e-8, 1e-10, lab)
     # the default, one evaluation: at the tolerance it meets (5e-7 in F, 1e-6 relative or 1e-5 absolute in f), with
     # the warning of a brittle regime where it lies in one
     w <- NULL
-    F1 <- withCallingHandlers(ltratio_cdf(r$x, cas, r$c, r$c0, r$g0, method = "double"),
+    F1 <- withCallingHandlers(ltratio_cdf_old(r$x, cas, r$c, r$c0, r$g0, method = "double"),
                               warning = function(e) { w <<- conditionMessage(e); invokeRestart("muffleWarning") })
-    f1 <- suppressWarnings(ltratio_pdf(r$x, cas, r$c, r$c0, r$g0, method = "double"))
+    f1 <- suppressWarnings(ltratio_pdf_old(r$x, cas, r$c, r$c0, r$g0, method = "double"))
     if (is.null(w)) expect_close_Ff(F1, f1, r$F, r$f, 5e-7, 1e-6, 1e-5, paste(lab, "(one evaluation)"))
   }
 })
@@ -105,38 +105,38 @@ test_that("the contour integral with a fixed start in cases DU, DT reproduces th
     r <- d[i, ]
     cas <- case_code(r$m, FALSE)
     # verified: the stored values, without a warning; method "auto" takes the contour integral there
-    expect_no_warning(Fc <- ltratio_cdf(r$x, cas, r$c, r$c0, r$g0, method = "contour", verified = TRUE))
-    expect_no_warning(fc <- ltratio_pdf(r$x, cas, r$c, r$c0, r$g0, method = "contour", verified = TRUE))
+    expect_no_warning(Fc <- ltratio_cdf_old(r$x, cas, r$c, r$c0, r$g0, method = "contour", verified = TRUE))
+    expect_no_warning(fc <- ltratio_pdf_old(r$x, cas, r$c, r$c0, r$g0, method = "contour", verified = TRUE))
     lab <- sprintf("%s c = %g c0 = %g g0 = %g x = %g", cas, r$c, r$c0, r$g0, r$x)
     expect_close_Ff(Fc, fc, r$F, r$f, max(1e-12, r$eF), 1e-9, max(1e-12, r$ef), lab)
     # (equal to rounding, not identical: with threads the order of summation in the engine can differ by one ulp)
-    if (Fc >= 1e-3 && fc >= 1e-3) expect_equal(ltratio_cdf(r$x, cas, r$c, r$c0, r$g0, verified = TRUE), Fc, tolerance = 1e-13, label = lab)
+    if (Fc >= 1e-3 && fc >= 1e-3) expect_equal(ltratio_cdf_old(r$x, cas, r$c, r$c0, r$g0, verified = TRUE), Fc, tolerance = 1e-13, label = lab)
     # the default, one evaluation (with the warning of a brittle regime where it lies in one, c0 > 0 at c < -15)
-    F1 <- suppressWarnings(ltratio_cdf(r$x, cas, r$c, r$c0, r$g0, method = "contour"))
-    f1 <- suppressWarnings(ltratio_pdf(r$x, cas, r$c, r$c0, r$g0, method = "contour"))
-    expect_equal(suppressWarnings(ltratio_cdf(r$x, cas, r$c, r$c0, r$g0)), F1, tolerance = 1e-13, label = lab)
+    F1 <- suppressWarnings(ltratio_cdf_old(r$x, cas, r$c, r$c0, r$g0, method = "contour"))
+    f1 <- suppressWarnings(ltratio_pdf_old(r$x, cas, r$c, r$c0, r$g0, method = "contour"))
+    expect_equal(suppressWarnings(ltratio_cdf_old(r$x, cas, r$c, r$c0, r$g0)), F1, tolerance = 1e-13, label = lab)
     expect_close_Ff(F1, f1, r$F, r$f, 5e-9, 1e-8, 5e-9, paste(lab, "(one evaluation)"))
   }
-  expect_error(ltratio_cdf(-2, "DK", -5, g0 = 1, method = "contour"), "applies to a fixed start")
-  expect_error(ltratio_cdf(-2, "DU", -5, method = "contour"), "applies to a fixed start")
+  expect_error(ltratio_cdf_old(-2, "DK", -5, g0 = 1, method = "contour"), "applies to a fixed start")
+  expect_error(ltratio_cdf_old(-2, "DU", -5, method = "contour"), "applies to a fixed start")
 })
 
 test_that("the warnings of the brittle regimes fire where they should and not elsewhere", {
-  expect_warning(ltratio_cdf(-3, "DU", -5, c0 = 2, method = "double"), "one evaluation")
-  expect_warning(ltratio_cdf(c(-3, 1), "DK", 2, c0 = -5, method = "double"), "one evaluation")
-  expect_warning(ltratio_cdf(-5, "DU", -20, c0 = 2, g0 = 0.5), "one evaluation")
-  expect_warning(ltratio_cdf(-2, "SK", -0.1, c0 = 1, method = "double"), "one evaluation")
-  expect_no_warning(ltratio_cdf(-3, "DU", -5, c0 = 2))
-  expect_no_warning(ltratio_cdf(-2, "DU", -5))
-  expect_no_warning(ltratio_cdf(-2, "DU", -5, g0 = 1.5))
-  expect_no_warning(ltratio_cdf(-3, "DU", -5, c0 = 2, method = "double", verified = TRUE))
+  expect_warning(ltratio_cdf_old(-3, "DU", -5, c0 = 2, method = "double"), "one evaluation")
+  expect_warning(ltratio_cdf_old(c(-3, 1), "DK", 2, c0 = -5, method = "double"), "one evaluation")
+  expect_warning(ltratio_cdf_old(-5, "DU", -20, c0 = 2, g0 = 0.5), "one evaluation")
+  expect_warning(ltratio_cdf_old(-2, "SK", -0.1, c0 = 1, method = "double"), "one evaluation")
+  expect_no_warning(ltratio_cdf_old(-3, "DU", -5, c0 = 2))
+  expect_no_warning(ltratio_cdf_old(-2, "DU", -5))
+  expect_no_warning(ltratio_cdf_old(-2, "DU", -5, g0 = 1.5))
+  expect_no_warning(ltratio_cdf_old(-3, "DU", -5, c0 = 2, method = "double", verified = TRUE))
   # (the failing contour integral gives 1.2e44 here: since the C engine of dflimit-matlab 9484fb7 the error of its final
   # check, in place of the value and the warning of the brittle regime, which the wrapper gives after a successful call)
-  expect_error(ltratio_cdf(-8.4, "DU", 2, c0 = 5, g0 = 1.5, method = "contour"), "outside [0, 1] by more than 1e-08",
+  expect_error(ltratio_cdf_old(-8.4, "DU", 2, c0 = 5, g0 = 1.5, method = "contour"), "outside [0, 1] by more than 1e-08",
                fixed = TRUE)
   # case DU with a fixed start, c0 > 3 at c > 1.5: the contour integral fails there, "auto" takes the conditional integral
-  expect_no_warning(Fa <- ltratio_cdf(-8.4075, "DU", 2, c0 = 5, g0 = 1.5))
-  expect_lt(abs(Fa - ltratio_cdf(-8.4075, "DU", 2, c0 = 5, g0 = 1.5, method = "double", verified = TRUE)), 1e-9)
+  expect_no_warning(Fa <- ltratio_cdf_old(-8.4075, "DU", 2, c0 = 5, g0 = 1.5))
+  expect_lt(abs(Fa - ltratio_cdf_old(-8.4075, "DU", 2, c0 = 5, g0 = 1.5, method = "double", verified = TRUE)), 1e-9)
   # once per call of the functions that evaluate the distribution many times
   w <- character(0)
   withCallingHandlers(coef_cdf(c(5, 10), "DU", -10, method = "double"),
@@ -145,7 +145,7 @@ test_that("the warnings of the brittle regimes fire where they should and not el
   # (the quantiles below take about 3 s on two threads, a fifth of the suite: not on CRAN)
   skip_on_cran()
   w <- character(0)
-  withCallingHandlers(ltratio_icdf(c(0.05, 0.5), "DU", -20, c0 = 2, g0 = 0.5),
+  withCallingHandlers(ltratio_icdf_old(c(0.05, 0.5), "DU", -20, c0 = 2, g0 = 0.5),
                       warning = function(e) { w <<- c(w, conditionMessage(e)); invokeRestart("muffleWarning") })
   expect_equal(length(w), 1L)
 })
@@ -157,8 +157,8 @@ test_that("verified = TRUE reproduces the checked computation", {
              list("SU", -5, -5, 0, -1, 0.44272919976045844, 0.4264723317698583),
              list("DU", -5, 0, 0, -4.5, 0.0005234905959262681, 0.0022074999304135296))
   for (v in vr) {
-    expect_lt(abs(ltratio_cdf(v[[5]], v[[1]], v[[2]], v[[3]], v[[4]], verified = TRUE) - v[[6]]), 1e-12)
-    expect_lt(abs(ltratio_pdf(v[[5]], v[[1]], v[[2]], v[[3]], v[[4]], verified = TRUE) - v[[7]]), 1e-12)
+    expect_lt(abs(ltratio_cdf_old(v[[5]], v[[1]], v[[2]], v[[3]], v[[4]], verified = TRUE) - v[[6]]), 1e-12)
+    expect_lt(abs(ltratio_pdf_old(v[[5]], v[[1]], v[[2]], v[[3]], v[[4]], verified = TRUE) - v[[7]]), 1e-12)
     expect_lt(abs(ltratio_cdf(v[[5]], v[[1]], v[[2]], v[[3]], v[[4]]) - v[[6]]), 1e-9)
   }
 })

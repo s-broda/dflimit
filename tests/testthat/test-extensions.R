@@ -48,9 +48,9 @@ ext_check <- function(cran) {
       cc <- num(w[k0 + 2 + seq_len(nc)]); r <- num(w[(k0 + 3 + nc):length(w)])
       if (tag == "vval") {
         nx <- r[2]; x <- r[2 + seq_len(nx)]; ref <- r[3 + nx + seq_len(nx)]; tol <- r[length(r)]
-        got <- if (w[2] == "cdf") dist_cdf(x, d, cc, c0 = r[1], vol = v) else dist_pdf(x, d, cc, c0 = r[1], vol = v)
+        got <- if (w[2] == "cdf") dist_cdf_old(x, d, cc, c0 = r[1], vol = v) else dist_pdf_old(x, d, cc, c0 = r[1], vol = v)
       } else {
-        got <- dist_quantile(r[2], d, cc, c0 = r[1], vol = v); ref <- r[3]; tol <- r[4]
+        got <- dist_quantile_old(r[2], d, cc, c0 = r[1], vol = v); ref <- r[3]; tol <- r[4]
       }
       expect_lt(max(abs(got - ref)), tol, label = l)
       n <- n + 1L
@@ -58,13 +58,13 @@ ext_check <- function(cran) {
       d <- D[[as.integer(w[3])]]; st <- c("zero", "fixed", "stationary")[as.integer(w[4]) + 1L]
       g0 <- num(w[5]); cc <- num(w[6]); c0 <- num(w[7]); rho <- num(w[8]); m <- if (rho == 0) "auto" else w[9]
       r <- num(w[10:length(w)]); nx <- r[1]; x <- r[1 + seq_len(nx)]; ref <- r[2 + nx + seq_len(nx)]; tol <- r[length(r)]
-      f <- if (w[2] == "cdf") dist_cdf else dist_pdf
+      f <- if (w[2] == "cdf") dist_cdf_old else dist_pdf_old
       got <- f(x, d, cc, c0 = c0, start = st, gamma0 = g0, rho = rho, method = m)
       expect_lt(max(abs(got - ref)), tol, label = l)
       n <- n + 1L
     } else if (tag == "cquant") {
       d <- D[[as.integer(w[2])]]; r <- num(w[5:10])      # (c, c0, rho, p, x, tol)
-      expect_lt(abs(dist_quantile(r[4], d, r[1], c0 = r[2], rho = r[3]) - r[5]), r[6], label = l)
+      expect_lt(abs(dist_quantile_old(r[4], d, r[1], c0 = r[2], rho = r[3]) - r[5]), r[6], label = l)
       n <- n + 1L
     } else if (tag == "sval" && startsWith(w[2], "t3")) {
       d <- D[[as.integer(w[3])]]; cc <- num(w[4]); c0 <- num(w[5]); vid <- as.integer(w[6])
@@ -80,26 +80,26 @@ ext_check <- function(cran) {
     } else if (tag == "rval") {
       a <- rvar(w, 3L); r <- num(w[a$k:length(w)])     # (c0, n, x.., n, v.., tol)
       nx <- r[2]; x <- r[2 + seq_len(nx)]; ref <- r[3 + nx + seq_len(nx)]; tol <- r[length(r)]
-      f <- if (w[2] == "cdf") dist_cdf else dist_pdf
+      f <- if (w[2] == "cdf") dist_cdf_old else dist_pdf_old
       got <- f(x, a$D, a$c, c0 = r[1], start = a$start, gls = a$gls, vol = a$v)
       expect_lt(max(abs(got - ref)), tol, label = l)
       n <- n + 1L
     } else if (tag == "rquant") {
       a <- rvar(w, 2L); r <- num(w[a$k:length(w)])     # (c0, p, x, tol)
-      got <- dist_quantile(r[2], a$D, a$c, c0 = r[1], start = a$start, gls = a$gls, vol = a$v)
+      got <- dist_quantile_old(r[2], a$D, a$c, c0 = r[1], start = a$start, gls = a$gls, vol = a$v)
       expect_lt(abs(got - r[3]), r[4], label = l)
       n <- n + 1L
     } else if (tag == "rcase") {
       v <- V[[as.integer(w[4])]]; nc <- as.integer(w[5]); cc <- num(w[5 + seq_len(nc)])
       r <- num(w[(6 + nc):length(w)]); nx <- r[2]; x <- r[2 + seq_len(nx)]; ref <- r[3 + nx + seq_len(nx)]; tol <- r[length(r)]
-      got <- switch(w[2], cdf = ltratio_cdf(x, w[3], cc, c0 = r[1], vol = v), pdf = ltratio_pdf(x, w[3], cc, c0 = r[1], vol = v),
-                    icdf = ltratio_icdf(x, w[3], cc, c0 = r[1], vol = v))
+      got <- switch(w[2], cdf = ltratio_cdf_old(x, w[3], cc, c0 = r[1], vol = v), pdf = ltratio_pdf_old(x, w[3], cc, c0 = r[1], vol = v),
+                    icdf = ltratio_icdf_old(x, w[3], cc, c0 = r[1], vol = v))
       expect_lt(max(abs(got - ref)), tol, label = l)
       n <- n + 1L
     } else if (tag == "rwarn") {
       p <- strsplit(l, " | ", fixed = TRUE)[[1]]; w <- strsplit(p[1], " ", fixed = TRUE)[[1]]
       a <- rvar(w, 2L); r <- num(w[a$k:length(w)])     # (c0, x, v, tol)
-      expect_warning(got <- dist_cdf(r[2], a$D, a$c, c0 = r[1], start = a$start, gls = a$gls, vol = a$v), p[2], fixed = TRUE)
+      expect_warning(got <- dist_cdf_old(r[2], a$D, a$c, c0 = r[1], start = a$start, gls = a$gls, vol = a$v), p[2], fixed = TRUE)
       expect_lt(abs(got - r[3]), r[4], label = l)
       n <- n + 1L
     }
@@ -137,20 +137,20 @@ test_that("the argument errors of the extensions", {
   expect_error(dist_cdf(-2, T0, -5, rho = 1.5), "rho must lie in \\[-1, 1\\]")
   expect_error(dist_cdf(-2, T1, -5, rho = 0.5, gls = -13.5), "GLS detrending")
   expect_error(dist_cdf(-2, T0, -5, rho = 0.5, gamma0 = 1, method = "lines"), "zero or a stationary start")
-  expect_error(dist_cdf(-2, T0, -5, vol = V2, method = "line"), "method must be 'auto' or 'paths'")
+  expect_error(dist_cdf_old(-2, T0, -5, vol = V2, method = "line"), "method must be 'auto' or 'paths'")
   # (the methods of rho without it: the refusal and the message of DFLimit.jl, November 26, 2026)
   lmsg <- "method must be 'auto', 'line' (the line integral with the explicit kernel) or 'paths' (the inversion on paths around the roots)"
   for (m in c("lines", "mixture")) {
-    expect_error(dist_cdf(-2, T0, -5, method = m), lmsg, fixed = TRUE)
-    expect_error(dist_pdf(-2, T0, -5, method = m), lmsg, fixed = TRUE)
-    expect_error(dist_quantile(0.05, T0, -5, method = m), lmsg, fixed = TRUE)
+    expect_error(dist_cdf_old(-2, T0, -5, method = m), lmsg, fixed = TRUE)
+    expect_error(dist_pdf_old(-2, T0, -5, method = m), lmsg, fixed = TRUE)
+    expect_error(dist_quantile_old(0.05, T0, -5, method = m), lmsg, fixed = TRUE)
   }
   expect_error(dist_cdf(-2, T0, -5, vol = list(1)), "must be a volatility path")
   expect_error(cadf_c0(-5, 0), "not be 0")
   expect_error(predictive_c0(-5, 1.5), "not be 0")
   expect_error(hegy_t3_cdf(1, T0, 1), "must be at most 0")
   expect_error(hegy_t3_quantile(1.5, T0), "p must lie in")
-  expect_error(ltratio_cdf(-2, "DU", 0, vol = V2, engine = "classical"), "engine classical")
+  expect_error(ltratio_cdf_old(-2, "DU", 0, vol = V2, engine = "classical"), "engine classical")
   expect_error(ltratio_cdf(-2, "DU", c(0, -1)), "needs a volatility path")
   # (the refusals of the regime variants through the case codes and the quantiles)
   expect_error(ltratio_cdf(-2, "DU", -5, g0 = 1, vol = V2), "fixed start (gamma0 != 0) is not computed", fixed = TRUE)
@@ -165,26 +165,26 @@ test_that("the limiting cases of the extensions", {
   expect_identical(dist_cdf(xs, T0, -10, vol = dfl_volpath()), dist_cdf(xs, T0, -10))
   expect_identical(dist_quantile(0.05, dfl_trend(1), 0, vol = dfl_volpath()), dist_quantile(0.05, dfl_trend(1), 0))
   for (cc in c(0, -10)) {
-    expect_lt(max(abs(dist_cdf(xs, T0, cc, vol = dfl_volpath(0.4)) - dist_cdf(xs, T0, cc, method = "paths"))), 1e-12)
-    expect_lt(max(abs(dist_pdf(xs, T0, cc, vol = dfl_volpath(0.4)) - dist_pdf(xs, T0, cc, method = "paths"))), 1e-12)
+    expect_lt(max(abs(dist_cdf_old(xs, T0, cc, vol = dfl_volpath(0.4)) - dist_cdf_old(xs, T0, cc, method = "paths"))), 1e-12)
+    expect_lt(max(abs(dist_pdf_old(xs, T0, cc, vol = dfl_volpath(0.4)) - dist_pdf_old(xs, T0, cc, method = "paths"))), 1e-12)
   }
   # the regime variants at a dummy boundary, constant variance and persistence: the engine with the same detrending,
   # design and start (GLS detrending, the statistic that detrends first, the stationary start; about 1e-15)
   V1 <- dfl_volpath(0.4, c(1, 1)); T1 <- dfl_trend(1); F1 <- dfl_detrend_first(T1)
   for (cc in c(0, -10)) {
-    expect_lt(max(abs(dist_cdf(xs, T1, c(cc, cc), gls = -13.5, vol = V1) - dist_cdf(xs, T1, cc, gls = -13.5, method = "paths"))), 1e-10)
-    expect_lt(max(abs(dist_pdf(xs, T1, c(cc, cc), gls = -13.5, vol = V1) - dist_pdf(xs, T1, cc, gls = -13.5, method = "paths"))), 1e-10)
-    expect_lt(max(abs(dist_cdf(xs, F1, c(cc, cc), vol = V1) - dist_cdf(xs, F1, cc, method = "paths"))), 1e-10)
-    expect_lt(max(abs(dist_pdf(xs, F1, c(cc, cc), vol = V1) - dist_pdf(xs, F1, cc, method = "paths"))), 1e-10)
+    expect_lt(max(abs(dist_cdf(xs, T1, c(cc, cc), gls = -13.5, vol = V1) - dist_cdf_old(xs, T1, cc, gls = -13.5, method = "paths"))), 1e-10)
+    expect_lt(max(abs(dist_pdf(xs, T1, c(cc, cc), gls = -13.5, vol = V1) - dist_pdf_old(xs, T1, cc, gls = -13.5, method = "paths"))), 1e-10)
+    expect_lt(max(abs(dist_cdf(xs, F1, c(cc, cc), vol = V1) - dist_cdf_old(xs, F1, cc, method = "paths"))), 1e-10)
+    expect_lt(max(abs(dist_pdf(xs, F1, c(cc, cc), vol = V1) - dist_pdf_old(xs, F1, cc, method = "paths"))), 1e-10)
   }
   for (cc in c(-5, -10)) {
-    expect_lt(max(abs(dist_cdf(xs, T0, c(cc, cc), start = "stationary", vol = V1) - dist_cdf(xs, T0, cc, start = "stationary", method = "paths"))), 1e-10)
-    expect_lt(max(abs(dist_pdf(xs, T0, c(cc, cc), start = "stationary", vol = V1) - dist_pdf(xs, T0, cc, start = "stationary", method = "paths"))), 1e-10)
+    expect_lt(max(abs(dist_cdf(xs, T0, c(cc, cc), start = "stationary", vol = V1) - dist_cdf_old(xs, T0, cc, start = "stationary", method = "paths"))), 1e-10)
+    expect_lt(max(abs(dist_pdf(xs, T0, c(cc, cc), start = "stationary", vol = V1) - dist_pdf_old(xs, T0, cc, start = "stationary", method = "paths"))), 1e-10)
   }
   # the endpoints and the reflection of rho
   x4 <- c(-3, -1, 0.5, 2)
   expect_lt(max(abs(dist_cdf(x4, T0, -5, rho = 0) - pnorm(x4))), 1e-15)
-  expect_lt(max(abs(dist_cdf(x4, T0, -5, rho = -1) - (1 - dist_cdf(-x4, T0, -5)))), 1e-15)
+  expect_lt(max(abs(dist_cdf(x4, T0, -5, rho = -1) - (1 - dist_cdf_old(-x4, T0, -5)))), 1e-15)
   expect_lt(max(abs(dist_cdf(x4, T0, -5, rho = -0.7, method = "lines") - (1 - dist_cdf(-x4, T0, -5, rho = 0.7, method = "lines")))), 1e-15)
   expect_equal(cadf_c0(-5, sqrt(0.5)), 5)
   expect_equal(predictive_c0(-5, -0.95, 1), -5 + 1 / 0.95)

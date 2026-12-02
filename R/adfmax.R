@@ -20,7 +20,7 @@
 #' `engine = "classical"` is then an error). ADFmax is computed with least-squares detrending and at the null value
 #' \eqn{\phi = 1}{phi = 1} only.
 #'
-#' @inheritParams ltratio_cdf
+#' @inheritParams ltratio_cdf_old
 #' @param cas The case, one of `"DU"`, `"DT"`, `"SU"`, `"ST"`, or a design ([dfl_design]).
 #' @param start With a design: `"zero"`, `"fixed"` (with `g0`) or `"stationary"`; `NULL` (the default) is `"fixed"`
 #'   where `g0` is not 0 and `"zero"` otherwise.

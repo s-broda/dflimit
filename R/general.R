@@ -1,10 +1,10 @@
-#' The t-ratio by the general engine
+#' The t-ratio for any design
 #'
 #' The distribution function, density, quantiles and moments of the limit of the Dickey-Fuller t-ratio for any design
-#' of deterministic terms ([dfl_design]), computed by the general engine: the joint moment generating function of
-#' \eqn{(U, V)} as a small determinant and the inversion formula on paths around its singularities in the first
-#' argument (the inversion on paths around the roots), the same representation for every design; and, for the designs
-#' whose numerator has rank one or two, the line integral with the explicit kernel (see `method`).
+#' of deterministic terms ([dfl_design]). The distribution function, density and quantiles are computed by the formula
+#' along parabolas, one method for every design, start, `c` and `c0` (see [ltratio_cdf()], the section Method: the same
+#' computation for a case code or a design); the moments by the general engine: the joint moment generating function
+#' of \eqn{(U, V)} as a small determinant.
 #'
 #' The statistic is the t-ratio of the hypothesis \eqn{\phi = \phi_0 = 1 + c_0/n}{phi = phi0 = 1 + c0/n} in the
 #' regression of \eqn{y_t} on the regressors \eqn{d(t/n)} of the design and \eqn{y_{t-1}}, under
@@ -19,26 +19,18 @@
 #' computation where the classical engine does not take it (see its section Engines); the functions here always use
 #' the general engine.
 #'
-#' By default (`verified = FALSE`) every value is one evaluation; `verified = TRUE` evaluates it a second time with
-#' other rules on a steeper path, and a third time with doubled rules where the two differ by more than 1e-9, with a
-#' warning where the last two still differ. One evaluation of the inversion on paths takes the rule of `rule`: by
-#' default (`"auto"`) the outer hyperbola with 1.5 times the step and the paths around the roots with 16 nodes per panel
-#' and 32 on the tails of their rays (24 and 40 before November 2026; 32 and 48 for 48 and 64 with a fixed start) where
-#' that holds, about half the time, and by regions of the start, the deterministic terms, `c` and `c0` the rule of before
-#' or a finer one (near the unit root with `c0 < 0`; the rules and regions of DFLimit.jl, within 7.6e-10 of the rule of
-#' before in the distribution function and 4e-9 of the peak in the density on a dense grid); `verified = TRUE` takes the
-#' rule of before. The points of one call share the paths of the inversion, so a vector of
-#' points is much cheaper in one call than point by point. The engine is checked for `c` from -480 to 10 (above the
-#' unit root the coefficient statistic, the moments and the t-ratio centred at `c0 = c` up to 16 with deterministic terms,
-#' 10 with them and a fixed start, and 20 without them; beyond those bounds every function stops with an error); designs
-#' whose roots run far out on the vertical line (above the unit root, and some unusual designs) can need several
-#' gigabytes of memory; where the paths around the roots of one node of the outer contour would need more than a million
-#' nodes the engine stops with an error (for instance the design \eqn{(1 + r, 1\{r \le 0.4\})}{(1 + r, 1{r <= 0.4})},
-#' without a proper intercept, at every `c`). The engine warns where its estimate of the rounding error of a value is
-#' large.
+#' `c` must be at most 12 (every `c` of a volatility path) and at least -550; beyond 12 the transform is not resolved in
+#' double precision, and the functions raise an error. With a fixed start (`gamma0 != 0`) every `c` must be at most 3
+#' (beyond, the method's table is not resolved for `gamma0` of order one and the old engines are not reliable there; see
+#' [ltratio_cdf()]). There is no choice of method: the argument `method` of versions
+#' up to 0.5.0 was removed and gives an error (except with a normal component, `rho != 1`, computed by the old general
+#' engine as before). `verified = TRUE` computes every value a second time by the old checked engines (the classical
+#' engine for a classical case, the general engine's checked inversion on paths with the rule `rule` otherwise) and
+#' warns where the two differ by more than 1e-9 (see [ltratio_cdf()]). The laws built are kept in a cache
+#' ([dfl_empty_caches()]), and a vector of points is spread over the threads.
 #'
-#' `dist_quantile()` finds each quantile by Newton's method from `x0` (the safeguarded search where it does not
-#' converge); [ltratio_icdf()] with a design starts it at the normal approximation from the moments. `dist_moments()`
+#' `dist_quantile()` finds each quantile by a bracket of doubling steps from `x0` and Newton's method safeguarded by
+#' bisection, to `|dx| < tol`, as [ltratio_icdf()]. `dist_moments()`
 #' gives \eqn{E[\tau^j]}{E[tau^j]}, \eqn{j = 1, \dots, p}{j = 1..p}, by the trapezoidal rule in the logarithm of the
 #' argument of an integral of the moment generating function (not for the statistic that detrends first).
 #'
@@ -53,42 +45,27 @@
 #' @param gamma0 The fixed start \eqn{J(0) = \gamma_0}{J(0) = gamma0}.
 #' @param gls `NULL` (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS detrending at
 #'   \eqn{1 + \bar c/n}{1 + cbar/n}.
-#' @param verified `FALSE` (the default): one evaluation; `TRUE`: the checked computation (see Details).
-#' @param method `"auto"` (the default), `"line"` or `"paths"`: the line integral with the explicit kernel (the
-#'   classical engine's line integral with \eqn{P(t)} and the two roots supplied by the general engine's transform) or
-#'   the inversion on paths around the roots. The line integral covers the designs whose numerator has rank one or
-#'   two: no deterministic terms, continuous designs that do not vanish at the origin and whose span is closed under
-#'   differentiation (polynomial trends of any order, an intercept with sines and cosines), and [dfl_detrend_first()]
-#'   of a continuous design that does not vanish at the origin, with a zero or a stationary start and least squares
-#'   detrending. `"auto"` takes it at `c0 = 0` for `c >= -20`, where it is 1.0 to 1.6 times faster than the paths per
-#'   value for `-20 <= c <= 0`, except just above the unit root with deterministic terms (`0 < c <= 0.5`, where the paths
-#'   are 1.5 to 2.3 times faster), and with `c0 > 0` at the points `x < 0` where the outer contour of the paths is the
-#'   vertical line (there the paths do not resolve the two roots of the parabola of such a point; the quantiles keep the
-#'   paths); C engine, November 2026; the paths otherwise.
-#'   Above `c = 5.5` the paths warn for a design beyond the classical cases and a fixed start with deterministic terms,
-#'   where one evaluation may be off by more than 1e-5 in the upper tail. `"line"` stops with the reason where it does not
-#'   cover the design, the start or the options (GLS detrending, a fixed start, a jump).
-#'   With `rho` the methods are `"auto"`, `"lines"` and `"mixture"`, with `vol` `"auto"` and `"paths"` (see
-#'   [dfl_volpath()]).
-#' @param rule The rule of one evaluation of the inversion on paths: `"auto"` (the default, by regions), `"present"`
-#'   (the rule before November 2026, also taken by `verified = TRUE`), `"thin"` (1.5 times the outer step, 16 and 32
-#'   nodes), `"inner"` (the thin nodes on the present step), `"outer"` (the present nodes on the longer step), `"fine"`
-#'   (the thin nodes on half the present step) or `"finestep"` (a fixed start without deterministic terms: the present
-#'   nodes on the step min(1/2, 2.5/(gamma0 |c0|)) times the present one where the outer hyperbola is flatter than 70
-#'   degrees). The line integral (see `method`) is not affected.
-#'   Under regimes (`vol`) the outer hyperbola starts at 70 degrees, where the engine's designs start at 45, and
-#'   `"thin"` and `"outer"` take twice the step of that hyperbola.
+#' @param verified `FALSE` (the default): one evaluation; `TRUE`: a check. For `dist_cdf()`, `dist_pdf()` and
+#'   `dist_quantile()` a second evaluation by the old checked engines, with a warning where the two differ (see
+#'   Details); for the general engine's other functions its checked computation (a second evaluation by other rules on a
+#'   steeper path, and a third with doubled rules where the two differ by more than 1e-9, with a warning where the last
+#'   two still differ).
+#' @param rule With `verified = TRUE` only (an error otherwise): the rule of the old general engine's checked inversion on
+#'   paths, `"auto"` (the default), `"present"`, `"thin"`, `"inner"`, `"outer"`, `"fine"` or `"finestep"`.
 #' @param vol `NULL` (the default) or a volatility path ([dfl_volpath()]): volatility and persistence regimes (with
 #'   `c` a vector of one value per regime); every `c` in \[-480, 0\], with `gls`, the statistic that detrends first and
 #'   the stationary start (that of the first regime, which needs `c < 0` on it) as without it, a fixed start refused
-#'   with more than one regime; `method` `"auto"` or `"paths"`; any number of regimes (a variance profile,
-#'   [dfl_variance_profile()], has one per observation). See [dfl_volpath()].
+#'   with more than one regime; any number of regimes (a variance profile, [dfl_variance_profile()], has one per
+#'   observation). See [dfl_volpath()].
 #' @param rho A normal component: the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau + sqrt(1 - rho^2) Z} with
 #'   \eqn{Z} standard normal and independent (the covariate-augmented t-ratio at `c0 = cadf_c0(c, rho, R)`, the
 #'   predictive regression at `c0 = predictive_c0(c, rho, b)`); `rho` in \[-1, 1\], 1 (the default) the t-ratio itself;
-#'   `method` then `"auto"`, `"lines"` or `"mixture"`. See [dfl_volpath()].
-#' @param x0 The starting point of the search.
-#' @param tol The tolerance of the search.
+#'   computed by the old general engine as before, with `method` `"auto"`, `"lines"` or `"mixture"` in `...`. See
+#'   [dfl_volpath()].
+#' @param ... With `rho != 1` only: `method` of the old general engine. Without a normal component it was removed, and
+#'   giving it is an error.
+#' @param x0 The starting point of the search (-1.5).
+#' @param tol The tolerance of the search (1e-11).
 #' @param info `dist_moments()`: if `TRUE`, a list with the moments `m` and the differences `err` to the rule of
 #'   twice the step.
 #' @return `dist_cdf()`, `dist_pdf()`, `dist_quantile()`: a numeric vector with the attributes of `x` or `p`;
@@ -99,32 +76,40 @@
 #' @examples
 #' D <- dfl_perron("C", 0.5)               # a break in level and slope at mid-sample
 #' dist_cdf(c(-5, -4.5, -4), D)            # the left tail at the unit root
-#' dist_quantile(0.05, D, x0 = -4.5)       # the 5% critical value
+#' dist_quantile(0.05, D)                 # the 5% critical value
 #' dist_cdf(-4, D, -10, start = "stationary")
 #' dist_moments(2, dfl_trend(1), -5)
 #' @export
-dist_cdf <- function(x, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, verified = FALSE,
-                     method = c("auto", "line", "paths", "lines", "mixture"), rule = "auto", vol = NULL, rho = 1) {
-  e <- dfl_ext(vol, rho, c)
-  dfl_det_finite("cdf", D, x, e$c, dfl_opts(c0, start, gamma0, gls, verified, method[1], rule, ext = e$v))
+dist_cdf <- function(x, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, verified = FALSE, rule = "auto", vol = NULL,
+                     rho = 1, ...) {
+  a <- dfl_removed("dist_cdf", rho, ..., .with_engine = FALSE)
+  if (rho != 1) return(dist_cdf_old(x, D, c, c0, start, gamma0, gls, verified, a$method, rule, vol, rho))
+  e <- dfl_ext(vol, 1, c)
+  dfl_det_finite("cdf", D, x, e$c, dfl_opts(c0, start, gamma0, gls, verified, "auto", rule, ext = e$v))
 }
 
 #' @rdname dist_cdf
 #' @export
-dist_pdf <- function(x, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, verified = FALSE,
-                     method = c("auto", "line", "paths", "lines", "mixture"), rule = "auto", vol = NULL, rho = 1) {
-  e <- dfl_ext(vol, rho, c)
-  dfl_det_finite("pdf", D, x, e$c, dfl_opts(c0, start, gamma0, gls, verified, method[1], rule, ext = e$v), hi = 0)
+dist_pdf <- function(x, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, verified = FALSE, rule = "auto", vol = NULL,
+                     rho = 1, ...) {
+  a <- dfl_removed("dist_pdf", rho, ..., .with_engine = FALSE)
+  if (rho != 1) return(dist_pdf_old(x, D, c, c0, start, gamma0, gls, verified, a$method, rule, vol, rho))
+  e <- dfl_ext(vol, 1, c)
+  dfl_det_finite("pdf", D, x, e$c, dfl_opts(c0, start, gamma0, gls, verified, "auto", rule, ext = e$v), hi = 0)
 }
 
 #' @rdname dist_cdf
 #' @export
-dist_quantile <- function(p, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, x0 = -2, tol = 1e-9,
-                          method = c("auto", "line", "paths", "lines", "mixture"), rule = "auto", vol = NULL, rho = 1) {
+dist_quantile <- function(p, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, x0 = -1.5, tol = 1e-11, verified = FALSE,
+                          rule = "auto", vol = NULL, rho = 1, ...) {
+  a <- dfl_removed("dist_quantile", rho, ..., .with_engine = FALSE)
+  # (a normal component: the old function with the arguments given, its own defaults otherwise)
+  if (rho != 1) return(dist_quantile_old(p, D, c, c0, start, gamma0, gls, if (missing(x0)) -2 else x0, if (missing(tol)) 1e-9 else tol,
+                                         a$method, rule, vol, rho))
   pv <- dfl_prob(p)
-  e <- dfl_ext(vol, rho, c)
+  e <- dfl_ext(vol, 1, c)
   dfl_shape(dfl_det_call("quantile", D, pv, c(e$c, dfl_num(x0, "x0"), dfl_num(tol, "tol")),
-                         dfl_opts(c0, start, gamma0, gls, method = method[1], rule = rule, ext = e$v))[[1]], p)
+                         dfl_opts(c0, start, gamma0, gls, verified, "auto", rule, ext = e$v))[[1]], p)
 }
 
 #' @rdname dist_cdf

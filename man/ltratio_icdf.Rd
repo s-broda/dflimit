@@ -10,43 +10,36 @@ ltratio_icdf(
   c = 0,
   c0 = 0,
   g0 = 0,
-  method = "auto",
-  tol = 1e-10,
+  tol = 1e-11,
   info = FALSE,
   verified = FALSE,
-  engine = c("auto", "classical", "general"),
   start = NULL,
   gls = NULL,
   vol = NULL,
-  rho = 1
+  rho = 1,
+  ...
 )
 }
 \arguments{
 \item{p}{Numeric vector or array of probabilities in (0, 1).}
 
 \item{cas}{The case, one of `"DK"`, `"DU"`, `"DT"`, `"SK"`, `"SU"`, `"ST"`, `"DG"` (see the section Cases), or a
-design of the general engine ([dfl_design]; see the section Engines).}
+design ([dfl_design]; see the section Designs).}
 
-\item{c}{The local-to-unity parameter \eqn{c}, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}.}
+\item{c}{The local-to-unity parameter \eqn{c}, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}; at most 12, and at most 3
+with a fixed start (`g0 != 0`).}
 
 \item{c0}{The local null value \eqn{c_0}{c0}, \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n}.}
 
-\item{g0}{The fixed start, \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)} (cases DK, DU, DT).}
+\item{g0}{The fixed start, \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)} (cases DK, DU, DT, or a design).}
 
-\item{method}{`"auto"`, `"single"` (or `"line"`), `"double"` (or `"conditional"`) or `"contour"` (a fixed start
-in cases DU, DT only); see the section Methods and ranges. With a design, or `engine = "general"`, [ltratio_cdf()],
-[ltratio_pdf()] and [ltratio_icdf()] also take `"paths"` (the general engine's inversion on paths; see the section
-Engines).}
+\item{tol}{The tolerance on the quantile (1e-11).}
 
-\item{tol}{The tolerance on the quantile.}
+\item{info}{If `TRUE`, return a list with the quantiles `q`, the distribution function `F` at `q`, and `iter` and
+`conv` (`NA`: the search does not report them).}
 
-\item{info}{If `TRUE`, return a list with the quantiles `q`, the distribution function `F` at `q`, the number
-of iterations `iter` and the convergence flags `conv`.}
-
-\item{verified}{`FALSE` (the default): one evaluation by one method; `TRUE`: the checked computation (see the
-section Methods and ranges; with the general engine, a second evaluation by other rules, see [dist_cdf()]).}
-
-\item{engine}{`"auto"` (the default), `"classical"` or `"general"` (see the section Engines).}
+\item{verified}{`TRUE`: the distribution function at each quantile a second time by the old checked engines, with a
+warning where it differs from `p` by more than 1e-9 (see [ltratio_cdf()]).}
 
 \item{start}{With a design: the start, `"zero"`, `"fixed"` (with `g0`) or `"stationary"`; `NULL` (the default) is
 `"fixed"` where `g0` is not 0 and `"zero"` otherwise. With a case code it must be `NULL` (the code names the
@@ -56,24 +49,25 @@ start).}
 detrending at \eqn{1 + \bar c/n}{1 + cbar/n}. With a case code it must be `NULL`.}
 
 \item{vol}{`NULL` (the default) or a volatility path ([dfl_volpath()]): volatility and persistence regimes (`c` may
-then be a vector of one value per regime), computed by the general engine for the case or the design with its
-start and detrending (cases SU, ST: the stationary start of the first regime, which needs `c < 0` on it; case DG:
-GLS detrending at -13.5; a fixed start `g0 != 0` is refused with more than one regime; `engine = "classical"`
-refuses `vol`; `method` `"auto"` or `"paths"`). See [dfl_volpath()].}
+then be a vector of one value per regime, each at most 0), for the case or the design with its start and
+detrending (cases SU, ST: the stationary start of the first regime, which needs `c < 0` on it; case DG: GLS
+detrending at -13.5; a fixed start `g0 != 0` is refused with more than one regime). See [dfl_volpath()].}
 
 \item{rho}{A normal component (1, the default: none): the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau +
 sqrt(1 - rho^2) Z} of the covariate-augmented t-ratio ([cadf_c0()]) and of the predictive regression
-([predictive_c0()]), computed by the general engine (`method` `"auto"`, `"lines"` or `"mixture"`). See
-[dfl_volpath()].}
+([predictive_c0()]), computed by the old general engine as before (`method` `"auto"`, `"lines"` or `"mixture"`
+in `...`). See [dfl_volpath()].}
+
+\item{...}{With `rho != 1` only: `method` and `engine` of the old engines (see [dfl_volpath()]). Without a normal
+component they were removed, and giving either is an error.}
 }
 \value{
-The quantiles, with the attributes of `p` (or the list described under `info`; where the router computes,
-  `F` is the distribution function at `q` by the same engine and `iter` and `conv` are `NA`). A warning is given if
-  Newton's method did not converge at some points.
+The quantiles, with the attributes of `p` (or the list described under `info`).
 }
 \description{
-The p-quantiles of the limit of [ltratio_cdf()], by Newton's method with [ltratio_pdf()] as the derivative,
-safeguarded by bisection, started at the normal approximation from the first two moments ([ltratio_mom()]).
+The p-quantiles of the limit of [ltratio_cdf()], by the formula along parabolas: a bracket by doubling steps from
+-1.5, then Newton's method on [ltratio_cdf()] with [ltratio_pdf()] as the derivative, safeguarded by bisection, to
+`|dx| < tol`.
 }
 \section{Cases}{
 
@@ -87,42 +81,23 @@ too large for the quadrature, and the functions raise an error) followed by the 
     (`g0`, default 0);}
   \item{`"SK"`, `"SU"`, `"ST"`}{the same regressions with a stationary start;}
   \item{`"DG"`}{the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996), detrended at
-    \eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start, the line integral only, no moments.}
+    \eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start.}
 }
 }
 
-\section{Engines}{
+\section{Designs}{
 
-The package holds two engines. The classical engine computes the cases above by the line, conditional and contour
-integral representations. The general engine computes the same limits for any piecewise smooth deterministic design
-(polynomial trends of any order, breaks in level and slope at several dates, regressors given by a function or by the
-regressor matrix of a sample, GLS detrending, the statistic that detrends first; see [dfl_design]) by the inversion
-formula on paths around the singularities of the moment generating function in its first argument, the inversion on
-paths around the roots. In place of the case code `cas` a design may be given, with the start by `g0` (a fixed start)
-or `start = "stationary"`, and GLS detrending by `gls`; a design that is a classical case is that case:
-`dfl_trend(0)` is case DU, with `start = "stationary"` case SU, and `dfl_trend(1)` with `gls = -13.5` is case DG.
-
-`engine = "auto"` takes, for a computation that the classical engine accepts (a case code, or a design that is a
-classical case within the classical engine's checks of the arguments), the faster of the two engines at the same
-accuracy, or the more accurate where they differ, by a rule measured on the two engines (for the t-ratio point by
-point: the general engine for instance with a stationary start and `c0 != 0`, with a zero start and `c0 > 0` near the
-unit root, and far below it; the values below 1e-3 of the general engine go back to the classical conditional
-integral, whose error is relative), and the general engine for every other design. `"classical"` forces the classical
-engine (an error for a design it does not have) and `"general"` the general one (without the classical engine's
-checks; `method` then names the general engine's own: `"auto"`, `"line"`, the line integral with the explicit kernel,
-or `"paths"`, the inversion on paths around the roots, see [dist_cdf()]). With `engine = "auto"`, a `method` other than
-`"auto"` and `verified = TRUE` keep the classical engine for a classical case; for a design the classical engine does
-not have, `method = "line"` or `"paths"` forces the general engine's line integral or its paths, and for a design that
-is a classical case `"line"` is the classical line integral and `"paths"` the general engine's paths. `"auto"` is the default, for a case code as for a design: where it takes
-the general engine for a case code the two engines agree to about 1e-9 (the values move in the tenth digit or below
-against the earlier versions of the package), and `engine = "classical"` gives the values of the classical engine, those
-of the earlier versions. The functions of the general engine itself, with all its options, are [dist_cdf()] and the others
-listed there.
+In place of the case code `cas` a design of deterministic terms may be given ([dfl_design]: polynomial trends of any
+order, breaks in level and slope at several dates, regressors given by a function or by the regressor matrix of a
+sample, the statistic that detrends first), with the start by `g0` (a fixed start) or `start = "stationary"`, and GLS
+detrending by `gls`. A design that is a classical case is that case and gives the same values: `dfl_trend(0)` is
+case DU, with `start = "stationary"` case SU, and `dfl_trend(1)` with `gls = -13.5` is case DG. [dist_cdf()],
+[dist_pdf()] and [dist_quantile()] are the same computation with the options of the general engine's interface.
 }
 
 \examples{
 ltratio_icdf(c(0.01, 0.05, 0.10), "DU")   # asymptotic critical values of tau_mu
-ltratio_icdf(0.05, dfl_trend(2))          # the quadratic trend (the general engine)
+ltratio_icdf(0.05, dfl_trend(2))          # the quadratic trend
 }
 \seealso{
 [ltratio_cdf()], [dist_quantile()].

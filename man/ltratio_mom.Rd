@@ -85,7 +85,7 @@ too large for the quadrature, and the functions raise an error) followed by the 
     (`g0`, default 0);}
   \item{`"SK"`, `"SU"`, `"ST"`}{the same regressions with a stationary start;}
   \item{`"DG"`}{the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996), detrended at
-    \eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start, the line integral only, no moments.}
+    \eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start.}
 }
 }
 

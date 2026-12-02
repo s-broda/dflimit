@@ -16,7 +16,7 @@ test_that("the power at c = -5 is the distribution function at the critical valu
 
 test_that("the quantiles invert the distribution function", {
   # (the convergence flags are those of the classical search; the router's search, the default, reports F at q only)
-  r <- ltratio_icdf(c(0.1, 0.9), "ST", -10, info = TRUE, engine = "classical")
+  r <- ltratio_icdf_old(c(0.1, 0.9), "ST", -10, info = TRUE, engine = "classical")
   expect_true(all(r$conv))
   expect_equal(r$F, c(0.1, 0.9), tolerance = 1e-9)
   r <- ltratio_icdf(c(0.1, 0.9), "ST", -10, info = TRUE)
@@ -27,7 +27,7 @@ test_that("the quantiles invert the distribution function", {
 
 test_that("the two representations agree", {
   x <- c(-3, -1.5, 0.5)
-  expect_equal(ltratio_cdf(x, "DU", -2, method = "line"), ltratio_cdf(x, "DU", -2, method = "conditional"),
+  expect_equal(ltratio_cdf_old(x, "DU", -2, method = "line"), ltratio_cdf_old(x, "DU", -2, method = "conditional"),
                tolerance = 1e-10)
   expect_equal(ltratio_cdf(-1, "DK", 2, c0 = 2), ltratio_region(list(type = "parabola", x = -1, c0 = 2), "DK", 2),
                tolerance = 1e-10)

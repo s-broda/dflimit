@@ -98,7 +98,7 @@ test_that("the defaults of the half-plane statistics (a few values for CRAN)", {
 test_that("method = \"engine\" reproduces the engines' values; the defaults agree with them", {
   y <- c(-12, -5, 0.5)
   Fe <- coef_cdf(y, "DU", -5, method = "engine")
-  expect_identical(Fe, vapply(y, function(x) ltratio_cdf(0, "DU", -5, c0 = x), 0))
+  expect_identical(Fe, vapply(y, function(x) ltratio_cdf_old(0, "DU", -5, c0 = x), 0))
   expect_lt(max(abs(coef_cdf(y, "DU", -5) - Fe)), 1e-9)
   expect_identical(coef_cdf(y, "DU", -5, engine = "classical"), coef_cdf(y, "DU", -5, method = "engine", engine = "classical"))
   b <- c(-0.2639, 0.3)
