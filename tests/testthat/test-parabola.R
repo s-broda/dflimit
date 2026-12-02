@@ -49,6 +49,11 @@ test_that("the formula along parabolas reproduces the values of DFLimit.jl", {
   vals <- which(R$type %in% c("F", "f", "Q"))
   vid <- vapply(R$sp[vals], `[`, "", 2L)
   worst <- c(F = 0, f = 0, Q = 0)
+  # (the laws on which the guard hands values to the old engines, N > 0 in the reference: those values differ between
+  # platforms by more than 1e-10, 1.5e-10 for an intercept with c = -150, gamma0 = 1 on Linux and on Intel; they are held
+  # to the tolerances of the old engines' tests, 1e-8 and 1e-6 for the quantiles)
+  nl <- which(R$type == "N")
+  guard <- vapply(R$sp[nl], `[`, "", 2L)[as.integer(vapply(R$sp[nl], `[`, "", 3L)) > 0L]
   for (k in seq_along(ic)) {
     r <- par_case(R$sp[[ic[k]]])
     for (kind in c("F", "f", "Q")) {
@@ -62,6 +67,7 @@ test_that("the formula along parabolas reproduces the values of DFLimit.jl", {
       # (the density in the gap |x| < 0.1 of a fixed start with |c gamma0| >= 25: noise of order 1e-8 in both engines,
       # for a true density of 1e-40; the C test lists it)
       if (kind == "f" && !r$K && r$start == "fixed" && abs(r$c * r$gamma0) >= 25) tol[abs(x) < 0.1] <- 1e-9
+      if (ids[k] %in% guard) tol[] <- if (kind == "Q") 1e-6 else 1e-8
       worst[kind] <- max(worst[kind], d[tol < 1e-9])
       bad <- which(!(d <= tol))
       expect(length(bad) == 0L, sprintf("case %s (c = %s, c0 = %g): %s at %s differs by %s", ids[k], paste(r$c, collapse = ","), r$c0,
