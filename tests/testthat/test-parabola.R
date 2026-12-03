@@ -68,6 +68,10 @@ test_that("the formula along parabolas reproduces the values of DFLimit.jl", {
       # for a true density of 1e-40; the C test lists it)
       if (kind == "f" && !r$K && r$start == "fixed" && abs(r$c * r$gamma0) >= 25) tol[abs(x) < 0.1] <- 1e-9
       if (ids[k] %in% guard) tol[] <- if (kind == "Q") 1e-6 else 1e-8
+      # (a fixed start with |c gamma0| >= 750: the rounding of the transform is amplified by a factor of order 1e7, and
+      # where the density is zero to that accuracy the values are noise of order 1e-9 that differs with the platform's
+      # library, by up to 1.5e-9 with the compiler of Windows in the C and Python builds; the same tolerances)
+      if (!r$K && r$start == "fixed" && abs(r$c[1] * r$gamma0) >= 750) tol[] <- if (kind == "Q") 1e-6 else 1e-8
       worst[kind] <- max(worst[kind], d[tol < 1e-9])
       bad <- which(!(d <= tol))
       expect(length(bad) == 0L, sprintf("case %s (c = %s, c0 = %g): %s at %s differs by %s", ids[k], paste(r$c, collapse = ","), r$c0,
