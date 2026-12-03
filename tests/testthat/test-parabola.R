@@ -102,16 +102,16 @@ test_that("c above 12 is refused, and the arguments method and engine were remov
                    ltratio_cdf_old(c(-2, 0.5), "DU", -5, rho = 0.5, method = "mixture"))
 })
 
-test_that("a fixed start above c = 3 is refused; c = 3, and gamma0 = 0 above it, are computed", {
-  msg <- "with a fixed start the distribution is computed for c <= 3"
-  expect_error(dist_cdf(-2, dfl_trend(0), 3.5, start = "fixed", gamma0 = 0.5), msg, fixed = TRUE)
+test_that("a fixed start above c = 4 is refused; c = 4, and gamma0 = 0 above it, are computed", {
+  msg <- "with a fixed start the distribution is computed for c <= 4"
+  expect_error(dist_cdf(-2, dfl_trend(0), 4.5, start = "fixed", gamma0 = 0.5), msg, fixed = TRUE)
   expect_error(dist_pdf(0, dfl_trend(1), 9, start = "fixed", gamma0 = -1), msg, fixed = TRUE)
-  expect_error(dist_quantile(0.5, dfl_trend(-1), 4, start = "fixed", gamma0 = 2), msg, fixed = TRUE)
+  expect_error(dist_quantile(0.5, dfl_trend(-1), 4.5, start = "fixed", gamma0 = 2), msg, fixed = TRUE)
   expect_error(ltratio_cdf(0, "DK", 5, g0 = 1), msg, fixed = TRUE)
   expect_error(ltratio_pdf(0, dfl_perron("C", 0.5), 6, g0 = 0.3), msg, fixed = TRUE)
-  expect_error(ltratio_icdf(0.05, "DT", 3.01, g0 = 1.5), msg, fixed = TRUE)
-  expect_error(dist_cdf(-2, dfl_trend(0), c(-2, 4), start = "fixed", gamma0 = 1, vol = dfl_volpath(0.5, c(1, 2))), msg, fixed = TRUE)
-  expect_true(is.finite(ltratio_cdf(0.5, "DU", 3, g0 = 1.5)))
+  expect_error(ltratio_icdf(0.05, "DT", 4.01, g0 = 1.5), msg, fixed = TRUE)
+  expect_error(dist_cdf(-2, dfl_trend(0), c(-2, 5), start = "fixed", gamma0 = 1, vol = dfl_volpath(0.5, c(1, 2))), msg, fixed = TRUE)
+  expect_true(is.finite(ltratio_cdf(0.5, "DU", 4, g0 = 1.5)))
   expect_identical(dist_cdf(c(-2, 0.5), dfl_trend(0), 9, start = "fixed", gamma0 = 0), dist_cdf(c(-2, 0.5), dfl_trend(0), 9))
   # (the old functions keep their range; the old engine's own warning that it may be off by 1e-5 there is expected)
   expect_true(is.finite(suppressWarnings(dist_cdf_old(-2, dfl_trend(0), 5, start = "fixed", gamma0 = 1))))

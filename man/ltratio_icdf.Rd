@@ -26,7 +26,7 @@ ltratio_icdf(
 \item{cas}{The case, one of `"DK"`, `"DU"`, `"DT"`, `"SK"`, `"SU"`, `"ST"`, `"DG"` (see the section Cases), or a
 design ([dfl_design]; see the section Designs).}
 
-\item{c}{The local-to-unity parameter \eqn{c}, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}; at most 12, and at most 3
+\item{c}{The local-to-unity parameter \eqn{c}, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}; at most 12, and at most 4
 with a fixed start (`g0 != 0`).}
 
 \item{c0}{The local null value \eqn{c_0}{c0}, \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n}.}

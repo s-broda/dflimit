@@ -39,7 +39,7 @@ ltratio_pdf(
 \item{cas}{The case, one of `"DK"`, `"DU"`, `"DT"`, `"SK"`, `"SU"`, `"ST"`, `"DG"` (see the section Cases), or a
 design ([dfl_design]; see the section Designs).}
 
-\item{c}{The local-to-unity parameter \eqn{c}, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}; at most 12, and at most 3
+\item{c}{The local-to-unity parameter \eqn{c}, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}; at most 12, and at most 4
 with a fixed start (`g0 != 0`).}
 
 \item{c0}{The local null value \eqn{c_0}{c0}, \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n}.}
@@ -118,10 +118,9 @@ eight ([dfl_empty_caches()] empties it), and a vector of 16 points or more is sp
 
 `c` must be at most 12 (every `c` of a volatility path): beyond, the transform is no longer resolved in double
 precision, and the functions raise an error that says so. `c` must be at least -550; with a stationary start
-`c <= -1e-4`; with a fixed start (`g0 != 0`) at most 3: beyond, the method's table is not resolved for `g0` of order
-one (at `c = 4` from `g0 = 1` with a linear trend, from `g0 = 2` with an intercept or none; at `c = 5` from
-`g0 = 1`), and the old engines, to which such values would be handed, are documented to 3e-6 only there and refuse
-some of the cases, so an error is raised; at `c <= 3` the tables are resolved for `|g0| <= 2`. A fixed start with
+`c <= -1e-4`; with a fixed start (`g0 != 0`) at most 4: beyond, the tables of some designs fail (from `c = 4.5` with breaks,
+from `c = 6` with an intercept), and the old engines, to which such values would be handed, are documented to 3e-6
+only there and refuse some of the cases, so an error is raised. A fixed start with
 `g0 = 0` is the zero start.
 
 `verified = TRUE` computes every value a second time by the old checked engines (the classical engine's checked

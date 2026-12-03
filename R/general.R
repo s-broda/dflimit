@@ -20,8 +20,8 @@
 #' the general engine.
 #'
 #' `c` must be at most 12 (every `c` of a volatility path) and at least -550; beyond 12 the transform is not resolved in
-#' double precision, and the functions raise an error. With a fixed start (`gamma0 != 0`) every `c` must be at most 3
-#' (beyond, the method's table is not resolved for `gamma0` of order one and the old engines are not reliable there; see
+#' double precision, and the functions raise an error. With a fixed start (`gamma0 != 0`) every `c` must be at most 4
+#' (beyond, the tables of some designs fail and the old engines are not reliable there; see
 #' [ltratio_cdf()]). There is no choice of method: the argument `method` of versions
 #' up to 0.5.0 was removed and gives an error (except with a normal component, `rho != 1`, computed by the old general
 #' engine as before). `verified = TRUE` computes every value a second time by the old checked engines (the classical
