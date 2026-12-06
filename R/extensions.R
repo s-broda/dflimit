@@ -24,10 +24,18 @@
 #'     covariate-augmented t-ratio of Hansen (1995) at `c0 = cadf_c0(c, rho, R)` and of the t-ratio of the slope in a
 #'     predictive regression with a regressor local to unity at `c0 = predictive_c0(c, rho, b)`. `rho` in \[-1, 1\]
 #'     (1, the default, is the t-ratio itself, 0 the standard normal law, a negative `rho` by the reflection); `method`
-#'     `"auto"`, `"lines"` (the inversion on two lines with the normal component in the kernel: a zero or stationary
-#'     start, `c <= 0`) or `"mixture"` (the normal average of the t-ratio's distribution function); `"auto"` takes the
-#'     lines for \eqn{0.1 \le \rho^2 \le 0.99}{0.1 <= rho^2 <= 0.99} with a zero or stationary start at `c <= 0` and the
-#'     mixture otherwise. Least squares detrending and the one-step regression; not together with `vol`.}
+#'     `"auto"`, `"shift"` (the formula along parabolas with the shift of the argument: the parabolic transform of the
+#'     limit is that of \eqn{\tau_{c_0}}{tau_c0} at \eqn{(\omega + i (1 - \rho^2)/2)/\rho^2}{(omega + i (1 - rho^2)/2)/rho^2}
+#'     up to a real constant, so the value at `x` is the formula along parabolas at `x/rho` with the transform on the
+#'     line \eqn{Im\,\omega = (1 - \rho^2)/(2 \rho^2)}{Im omega = (1 - rho^2)/(2 rho^2)}, on which it is the Poisson average
+#'     of the real-axis table that the law of \eqn{\tau_{c_0}}{tau_c0} holds; a first value costs the law's tables, a
+#'     further one microseconds), `"lines"` (the inversion on two lines with the normal component in the kernel: a zero
+#'     or stationary start, `c <= 0`) or `"mixture"` (the normal average of the t-ratio's distribution function on the
+#'     old engines); `"auto"` takes the shift of the argument wherever the formula along parabolas covers the law
+#'     (`c` from -550 to 12, to 4 with a fixed start, to -1e-4 with a stationary start; every `rho`, `c0` and start),
+#'     and outside that range and with `verified = TRUE` the rule of before: the lines for
+#'     \eqn{0.1 \le \rho^2 \le 0.99}{0.1 <= rho^2 <= 0.99} with a zero or stationary start at `c <= 0`, the mixture
+#'     otherwise. Least squares detrending and the one-step regression; not together with `vol`.}
 #'   \item{The first seasonal t-ratio}{`hegy_t3_cdf()`, `hegy_t3_pdf()`, `hegy_t3_quantile()`: the t-ratio
 #'     \eqn{t_3 = (R - c_0 V)/\sqrt{V}}{t3 = (R - c0 V)/sqrt(V)} of the regression of Hylleberg, Engle, Granger and Yoo
 #'     at a harmonic frequency (\eqn{\pi/2}{pi/2} for quarterly data, the coefficient of \eqn{y_{3,t-2}}{y_{3,t-2}}; each
@@ -240,11 +248,11 @@ dfl_ext <- function(vol, rho, c) {
   list(c = as.double(c[1L]), v = c(rho, k, vol$breaks, vol$omega, if (length(c) > 1L) as.double(c)))
 }
 # the router's method with the extensions: 0 "auto", 1 "single" ("line"), 2 "double" ("conditional"), 3 "contour",
-# 4 "paths", 8 "lines", 9 "mixture"
+# 4 "paths", 8 "lines", 9 "mixture", 10 "shift"
 dfl_ext_method <- function(method) {
-  msg <- "with vol or rho the method must be \"auto\", \"paths\" (vol), \"lines\" or \"mixture\" (rho)"
+  msg <- "with vol or rho the method must be \"auto\", \"paths\" (vol), \"shift\", \"lines\" or \"mixture\" (rho)"
   if (!is.character(method) || length(method) != 1L) stop(msg, call. = FALSE)
-  m <- match(tolower(method), c("auto", "single", "line", "double", "conditional", "contour", "paths", "lines", "mixture"))
+  m <- match(tolower(method), c("auto", "single", "line", "double", "conditional", "contour", "paths", "lines", "mixture", "shift"))
   if (is.na(m)) stop(msg, call. = FALSE)
-  c(0L, 1L, 1L, 2L, 2L, 3L, 4L, 8L, 9L)[m]
+  c(0L, 1L, 1L, 2L, 2L, 3L, 4L, 8L, 9L, 10L)[m]
 }

@@ -175,12 +175,12 @@ dfl_grule <- function(rule) {
 }
 # the method of the general engine's t-ratio (dist_cdf, dist_pdf, dist_quantile): 0 "auto", 1 "line" (the line integral
 # with the explicit kernel), 2 "paths" (the inversion on paths around the roots), with rho 3 "lines" (the inversion on two
-# lines) and 4 "mixture" (the normal average)
+# lines), 4 "mixture" (the normal average) and 5 "shift" (the formula along parabolas with the shift of the argument)
 dfl_gmethod <- function(method) {
   msg <- paste0("method must be \"auto\", \"line\" (the line integral with the explicit kernel) or \"paths\" (the inversion on paths ",
-                "around the roots), with rho \"lines\" or \"mixture\"")
+                "around the roots), with rho \"shift\", \"lines\" or \"mixture\"")
   if (!is.character(method) || length(method) != 1L) stop(msg, call. = FALSE)
-  m <- match(tolower(method), c("auto", "line", "paths", "lines", "mixture"))
+  m <- match(tolower(method), c("auto", "line", "paths", "lines", "mixture", "shift"))
   if (is.na(m)) stop(msg, call. = FALSE)
   m - 1L
 }

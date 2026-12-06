@@ -100,7 +100,8 @@ observation). See [dfl_volpath()].}
 \item{rho}{A normal component: the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau + sqrt(1 - rho^2) Z} with
 \eqn{Z} standard normal and independent (the covariate-augmented t-ratio at `c0 = cadf_c0(c, rho, R)`, the
 predictive regression at `c0 = predictive_c0(c, rho, b)`); `rho` in \[-1, 1\], 1 (the default) the t-ratio itself;
-computed by the old general engine as before, with `method` `"auto"`, `"lines"` or `"mixture"` in `...`. See
+through the old general engine's functions, whose `method` `"auto"` (in `...`) takes the formula along parabolas
+with the shift of the argument wherever it covers the law (`"shift"`, `"lines"` or `"mixture"` by name). See
 [dfl_volpath()].}
 
 \item{...}{With `rho != 1` only: `method` of the old general engine. Without a normal component it was removed, and

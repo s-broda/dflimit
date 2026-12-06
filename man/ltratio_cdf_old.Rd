@@ -90,7 +90,8 @@ refuses `vol`; `method` `"auto"` or `"paths"`). See [dfl_volpath()].}
 
 \item{rho}{A normal component (1, the default: none): the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau +
 sqrt(1 - rho^2) Z} of the covariate-augmented t-ratio ([cadf_c0()]) and of the predictive regression
-([predictive_c0()]), computed by the general engine (`method` `"auto"`, `"lines"` or `"mixture"`). See
+([predictive_c0()]), computed by the general engine (`method` `"auto"`, `"shift"`, `"lines"` or `"mixture"`;
+`"auto"` takes the shift of the argument wherever the formula along parabolas covers the law). See
 [dfl_volpath()].}
 
 \item{p}{Numeric vector or array of probabilities in (0, 1).}

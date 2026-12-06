@@ -135,7 +135,8 @@
 #'   refuses `vol`; `method` `"auto"` or `"paths"`). See [dfl_volpath()].
 #' @param rho A normal component (1, the default: none): the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau +
 #'   sqrt(1 - rho^2) Z} of the covariate-augmented t-ratio ([cadf_c0()]) and of the predictive regression
-#'   ([predictive_c0()]), computed by the general engine (`method` `"auto"`, `"lines"` or `"mixture"`). See
+#'   ([predictive_c0()]), computed by the general engine (`method` `"auto"`, `"shift"`, `"lines"` or `"mixture"`;
+#'   `"auto"` takes the shift of the argument wherever the formula along parabolas covers the law). See
 #'   [dfl_volpath()].
 #' @return A numeric vector with the attributes (`dim`, `dimnames`, `names`) of `x`. A warning is given in a regime
 #'   in which one evaluation is known to be brittle, where points that the line integral refuses get flagged values
@@ -248,19 +249,19 @@ ltratio_icdf_old <- function(p, cas, c = 0, c0 = 0, g0 = 0, method = "auto", tol
 # the general engine's dist_cdf, dist_pdf, dist_quantile of versions up to 0.5.0 (the line integral or the inversion on
 # paths by method and rule; internal)
 dist_cdf_old <- function(x, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, verified = FALSE,
-                     method = c("auto", "line", "paths", "lines", "mixture"), rule = "auto", vol = NULL, rho = 1) {
+                     method = c("auto", "line", "paths", "lines", "mixture", "shift"), rule = "auto", vol = NULL, rho = 1) {
   e <- dfl_ext(vol, rho, c)
   dfl_det_finite("cdf_old", D, x, e$c, dfl_opts(c0, start, gamma0, gls, verified, method[1], rule, ext = e$v))
 }
 
 dist_pdf_old <- function(x, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, verified = FALSE,
-                     method = c("auto", "line", "paths", "lines", "mixture"), rule = "auto", vol = NULL, rho = 1) {
+                     method = c("auto", "line", "paths", "lines", "mixture", "shift"), rule = "auto", vol = NULL, rho = 1) {
   e <- dfl_ext(vol, rho, c)
   dfl_det_finite("pdf_old", D, x, e$c, dfl_opts(c0, start, gamma0, gls, verified, method[1], rule, ext = e$v), hi = 0)
 }
 
 dist_quantile_old <- function(p, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, x0 = -2, tol = 1e-9,
-                          method = c("auto", "line", "paths", "lines", "mixture"), rule = "auto", vol = NULL, rho = 1) {
+                          method = c("auto", "line", "paths", "lines", "mixture", "shift"), rule = "auto", vol = NULL, rho = 1) {
   pv <- dfl_prob(p)
   e <- dfl_ext(vol, rho, c)
   dfl_shape(dfl_det_call("quantile_old", D, pv, c(e$c, dfl_num(x0, "x0"), dfl_num(tol, "tol")),

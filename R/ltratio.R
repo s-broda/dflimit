@@ -85,8 +85,9 @@
 #'   detrending at -13.5; a fixed start `g0 != 0` is refused with more than one regime). See [dfl_volpath()].
 #' @param rho A normal component (1, the default: none): the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau +
 #'   sqrt(1 - rho^2) Z} of the covariate-augmented t-ratio ([cadf_c0()]) and of the predictive regression
-#'   ([predictive_c0()]), computed by the old general engine as before (`method` `"auto"`, `"lines"` or `"mixture"`
-#'   in `...`). See [dfl_volpath()].
+#'   ([predictive_c0()]), through the old general engine's functions, whose `method` `"auto"` (in `...`) takes the
+#'   formula along parabolas with the shift of the argument wherever it covers the law (`"shift"`, `"lines"` or
+#'   `"mixture"` by name). See [dfl_volpath()].
 #' @param ... With `rho != 1` only: `method` and `engine` of the old engines (see [dfl_volpath()]). Without a normal
 #'   component they were removed, and giving either is an error.
 #' @return A numeric vector with the attributes (`dim`, `dimnames`, `names`) of `x`. A warning is given where the

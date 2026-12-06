@@ -32,8 +32,10 @@
 #' @param cas The case: `"DK"` only (with `g0` a fixed start), or a design ([dfl_design]).
 #' @param engine `"auto"` (the default: the rule of the C engine's router, `dfl_autoengine`: for case DK with a zero
 #'   start the classical engine, except the parabola at `c0 = 0` for \eqn{-20 \le c \le 0}{-20 <= c <= 0}, which the
-#'   general engine's line integral computes 3.5 to 45 times faster; `v0` and `brks` take the classical engine),
-#'   `"classical"` or `"general"`. With the general engine `info` gives `err` and `status` as `NA`.
+#'   general engine computes faster; `v0` and `brks` take the classical engine), `"classical"` or `"general"`. The
+#'   general engine computes the parabola, the t-ratio's region, by the formula along parabolas (as [dist_cdf()], with
+#'   its range of `c`; by the inversion on paths or the line integral before December 2026), and the line by its
+#'   contour integral. With the general engine `info` gives `err` and `status` as `NA`.
 #' @param start,g0,gls With a design: its start (`"zero"`, `"fixed"` with the fixed start `g0`, `"stationary"`) and
 #'   GLS detrending (`NULL`: least squares); see [ltratio_cdf()].
 #' @param c The local-to-unity parameter.

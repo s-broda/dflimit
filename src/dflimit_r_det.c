@@ -198,7 +198,8 @@ static void ext_in(const double *v, int m, double *rho, const dfl_vol **vol)
 }
 /* the options of the general engine from c(c0, start, gamma0, gls, verified), c(c0, start, gamma0, gls, verified, method)
  * or c(c0, start, gamma0, gls, verified, method, rule) (gls NaN: least squares; method 0 auto, 1 the line integral with
- * the explicit kernel, 2 the inversion on paths, 3 the inversion on two lines and 4 the normal average with rho; rule the
+ * the explicit kernel, 2 the inversion on paths, 3 the inversion on two lines, 4 the normal average and 5 the shift of the
+ * argument with rho; rule the
  * rule of one evaluation of the paths, DFL_RULE_*), followed by the extensions of the limit (ext_in) */
 static dfl_det_opts opts_in(SEXP o)
 {
@@ -322,7 +323,7 @@ static void spec_in(SEXP s, dfl_spec *S, dfl_design *D)
  *   "cdf" "pdf" x | args c c0 method verified          "icdf" p | c c0 tol method
  *   "cdfx" "pdfx" x | c c0 method verified rho nreg breaks omega c, "icdfx" p | c c0 tol method rho nreg breaks omega c:
  *   with the extensions of the limit (dfl_engine_dist_ext, dfl_engine_icdf_ext; method 0 auto, 1 line, 2 double, 3
- *   contour, 4 paths, 8 lines, 9 mixture)
+ *   contour, 4 paths, 8 lines, 9 mixture, 10 shift)
  *   (these are the formula along parabolas with rho = 1, where engine and method must be 0; the names with the suffix
  *   "_old", "cdf_old" ... "icdfx_old", call the old functions dfl_engine_dist_old ... dfl_engine_icdf_ext_old, the router's
  *   choice of engine and method as before, for the R functions ltratio_cdf_old ... of the tests of the old engines and
