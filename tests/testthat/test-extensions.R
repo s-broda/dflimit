@@ -140,7 +140,7 @@ test_that("the argument errors of the extensions", {
   expect_error(dist_cdf_old(-2, T0, -5, vol = V2, method = "line"), "method must be 'auto' or 'paths'")
   # (the methods of rho without it: the refusal and the message of DFLimit.jl, November 26, 2026)
   lmsg <- "method must be 'auto', 'line' (the line integral with the explicit kernel) or 'paths' (the inversion on paths around the roots)"
-  for (m in c("lines", "mixture")) {
+  for (m in c("lines", "mixture", "shift")) {
     expect_error(dist_cdf_old(-2, T0, -5, method = m), lmsg, fixed = TRUE)
     expect_error(dist_pdf_old(-2, T0, -5, method = m), lmsg, fixed = TRUE)
     expect_error(dist_quantile_old(0.05, T0, -5, method = m), lmsg, fixed = TRUE)

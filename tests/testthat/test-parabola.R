@@ -81,6 +81,69 @@ test_that("the formula along parabolas reproduces the values of DFLimit.jl", {
   expect_lt(worst[["F"]], 1e-10)
 })
 
+test_that("a normal component by the shift of the argument reproduces the values of DFLimit.jl", {
+  # (ref/shift_ref.txt: 30 laws of rho tau_c0 + sqrt(1 - rho^2) Z, F and f on 14 points and four quantiles; dist_* with
+  # rho, whose method "auto" takes the shift of the argument on every one of them, and ltratio_* with the design;
+  # F within 1e-10, f within 1e-10 max(1, |f|), the quantiles within 1e-9 max(1, |q|))
+  L <- readLines(test_path("ref", "shift_ref.txt")); L <- L[!startsWith(L, "#")]
+  sp <- strsplit(L, " ", fixed = TRUE); type <- vapply(sp, `[`, "", 1L); id <- vapply(sp, `[`, "", 2L)
+  worst <- c(F = 0, f = 0, Q = 0)
+  for (k in which(type == "C")) {
+    r <- par_case(sp[[k]]); rho <- as.numeric(sp[[which(type == "H" & id == r$id)]][3])
+    dfl_empty_caches()
+    for (kind in c("F", "f", "Q")) {
+      w <- which(type == kind & id == r$id)
+      x <- as.numeric(vapply(sp[w], `[`, "", 3L)); v <- as.numeric(vapply(sp[w], `[`, "", 4L))
+      a <- switch(kind,
+                  F = dist_cdf(x, r$D, r$c, r$c0, r$start, r$gamma0, rho = rho),
+                  f = dist_pdf(x, r$D, r$c, r$c0, r$start, r$gamma0, rho = rho),
+                  Q = dist_quantile(x, r$D, r$c, r$c0, r$start, r$gamma0, rho = rho))
+      b <- switch(kind,
+                  F = ltratio_cdf(x, r$D, r$c, r$c0, r$gamma0, start = r$start, rho = rho),
+                  f = ltratio_pdf(x, r$D, r$c, r$c0, r$gamma0, start = r$start, rho = rho),
+                  Q = ltratio_icdf(x, r$D, r$c, r$c0, r$gamma0, start = r$start, rho = rho))
+      for (out in list(a, b)) {
+        d <- abs(out - v) / (if (kind == "F") 1 else pmax(1, abs(v)))
+        worst[kind] <- max(worst[kind], d)
+        expect(all(d <= if (kind == "Q") 1e-9 else 1e-10),
+               sprintf("law %s (c = %g, c0 = %g, rho = %g): %s at %s differs by %s", r$id, r$c, r$c0, rho, kind,
+                       paste(x[d > 1e-10], collapse = ","), paste(signif(d[d > 1e-10], 3), collapse = ",")))
+      }
+    }
+  }
+  expect_lt(worst[["F"]], 1e-10)
+})
+
+test_that("the rule of a normal component and the parabola region on the formula", {
+  # method "auto" takes the shift of the argument (the same values as "shift" by name), a vector against the scalar
+  # calls, the quantile, verified = TRUE the rule of before (the lines here), "shift" refused outside the formula's range
+  D <- dfl_trend(1); c0 <- cadf_c0(-10, 0.7); xs <- seq(-5, 2, length.out = 40)
+  Fa <- dist_cdf(xs, D, -10, c0, rho = 0.7)
+  expect_identical(Fa, dist_cdf(xs, D, -10, c0, rho = 0.7, method = "shift"))
+  expect_identical(Fa, vapply(xs, function(y) dist_cdf(y, D, -10, c0, rho = 0.7), 0))
+  expect_lt(max(abs(Fa[seq(1, 40, 5)] - dist_cdf(xs[seq(1, 40, 5)], D, -10, c0, rho = 0.7, method = "lines"))), 1e-10)
+  q <- dist_quantile(0.05, D, -10, c0, rho = 0.7)
+  expect_lt(abs(dist_cdf(q, D, -10, c0, rho = 0.7) - 0.05), 1e-10)
+  x3 <- c(-3, -1.5, 0.5)
+  expect_identical(expect_no_warning(dist_cdf(x3, dfl_trend(0), -5, rho = 0.7, verified = TRUE)),
+                   dist_cdf(x3, dfl_trend(0), -5, rho = 0.7, method = "lines"))
+  msg <- "method = 'shift'"
+  expect_error(dist_cdf(-2, dfl_trend(0), 13, rho = 0.5, method = "shift"), msg, fixed = TRUE)
+  expect_error(dist_cdf(-2, dfl_trend(0), 4.5, start = "fixed", gamma0 = 1, rho = 0.5, method = "shift"), msg, fixed = TRUE)
+  expect_error(dist_quantile(0.05, dfl_trend(0), -1e-5, start = "stationary", rho = 0.5, method = "shift"), msg, fixed = TRUE)
+  expect_identical(ltratio_cdf(x3, "DU", -5, rho = 0.5), ltratio_cdf(x3, "DU", -5, rho = 0.5, method = "shift"))
+  # (the reflection; small rho against the normal average)
+  expect_lt(max(abs(dist_cdf(x3, D, -5, 2, rho = -0.7) - (1 - dist_cdf(-x3, D, -5, 2, rho = 0.7)))), 1e-15)
+  expect_lt(max(abs(dist_cdf(x3, dfl_trend(0), 0, rho = 0.01) - dist_cdf(x3, dfl_trend(0), 0, rho = 0.01, method = "mixture"))), 1e-9)
+  # the parabola region (the general engine) is the t-ratio's distribution function by the formula, within rounding of
+  # the old engines
+  P1 <- ltratio_region(list(type = "parabola", x = -3), dfl_trend(0), -5)
+  expect_identical(P1, dist_cdf(-3, dfl_trend(0), -5))
+  P2 <- ltratio_region(list(type = "parabola", x = -1, c0 = 3), dfl_trend(0), -5, start = "stationary")
+  expect_identical(P2, dist_cdf(-1, dfl_trend(0), -5, c0 = 3, start = "stationary"))
+  expect_lt(abs(P1 - dist_cdf_old(-3, dfl_trend(0), -5)), 1e-10)
+})
+
 test_that("c above 12 is refused, and the arguments method and engine were removed", {
   msg <- "the distribution is computed for c <= 12"
   expect_error(dist_cdf(-2, dfl_trend(0), 12.5), msg, fixed = TRUE)
