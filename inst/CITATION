@@ -5,7 +5,7 @@ bibentry(
   author  = c(person("Yong", "Bao"), person("Simon A.", "Broda"), person("Raymond", "Kan")),
   year    = "2026",
   note    = "Working paper",
-  url     = "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7745921"
+  doi     = "10.2139/ssrn.7745921"
 )
 
 bibentry(
@@ -15,5 +15,5 @@ bibentry(
   author  = c(person("Yong", "Bao"), person("Simon A.", "Broda"), person("Raymond", "Kan")),
   year    = "2026",
   note    = "Working paper",
-  url     = "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7725619"
+  doi     = "10.2139/ssrn.7725619"
 )

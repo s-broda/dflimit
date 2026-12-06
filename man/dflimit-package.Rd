@@ -41,11 +41,11 @@ Julia and Python).
 }
 \references{
 Bao, Y., Broda, S. A. and Kan, R., "Exact Limiting Distributions of Unit Root t-Ratios", working paper,
-  2026, \url{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7745921}.
+  2026, \doi{10.2139/ssrn.7745921}.
 
   Bao, Y., Broda, S. A. and Kan, R., "Low-Rank Representations of the Classical Dickey-Fuller Limits, with an
   Extension to Predictive Regressions", working paper, 2026,
-  \url{https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7725619}.
+  \doi{10.2139/ssrn.7725619}.
 }
 \seealso{
 Useful links:

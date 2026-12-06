@@ -46,13 +46,11 @@ check still reports a new submission, and 0.5.0 replaces it. Changes since 0.4.0
   check above (0.5.0, 27 Nov 2026) the tests took 94 s of CPU time in 54 s elapsed.
 * Run time: no example takes more than 0.8 s (user time; the longest, `mza_cdf`, 0.79 s user and 0.52 s elapsed). Four test blocks are skipped on CRAN.
 * The method is that of two working papers by Bao, Broda and Kan (2026), "Exact Limiting Distributions of Unit Root
-  t-Ratios", on SSRN at
-  <https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7745921>, and its companion, "Low-Rank Representations of
-  the Classical Dickey-Fuller Limits, with an Extension to Predictive Regressions", on SSRN at
-  <https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7725619>; the DESCRIPTION and two help pages give these
-  addresses. SSRN answers automated requests with status 403, so the
-  URL check may list them as possibly invalid; they open in a browser. Their DOIs were not yet registered when this
-  was submitted.
+  t-Ratios", <https://doi.org/10.2139/ssrn.7745921>, and its companion, "Low-Rank Representations of
+  the Classical Dickey-Fuller Limits, with an Extension to Predictive Regressions",
+  <https://doi.org/10.2139/ssrn.7725619>; the DESCRIPTION and the help pages give these DOIs. They resolve to SSRN,
+  which answers automated requests with status 403, so the check may list them as possibly invalid; they open in a
+  browser.
 * `src/Faddeeva.cc` and `src/Faddeeva.h` are the Faddeeva package by Steven G. Johnson (MIT licence, copyright
   Massachusetts Institute of Technology); Authors@R lists him as a contributor and MIT as a copyright holder, and
   `inst/COPYRIGHTS` reproduces the licence.
