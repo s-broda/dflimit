@@ -301,7 +301,9 @@ v_pdf <- function(v, D, c = 0, start = NULL, gamma0 = 0, gls = NULL) {
 #' [adfmax_cdf()] and [adfmax_pdf()] give with a design or with `engine = "general"`). `region_prob()` gives
 #' \eqn{P\{U \le g(V)\}}{P{U <= g(V)}} for the boundaries that the general engine has: the line
 #' \eqn{g(v) = b + a v} (`bnd = list(type = "line", a = , b = )`) and the parabola of the t-ratio
-#' \eqn{g(v) = x \sqrt{v} + c_0 v}{g(v) = x sqrt(v) + c0 v} (`list(type = "parabola", x = , c0 = 0)`).
+#' \eqn{g(v) = x \sqrt{v} + c_0 v}{g(v) = x sqrt(v) + c0 v} (`list(type = "parabola", x = , c0 = 0)`); the parabola, the
+#' t-ratio's region, by the formula along parabolas (as [dist_cdf()], with its range of `c`; by the previous engines
+#' until December 2026), the line by the contour integral.
 #'
 #' @inheritParams dist_cdf
 #' @param p Numeric vector or array of probabilities in (0, 1).

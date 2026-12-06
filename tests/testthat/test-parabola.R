@@ -142,6 +142,8 @@ test_that("the rule of a normal component and the parabola region on the formula
   P2 <- ltratio_region(list(type = "parabola", x = -1, c0 = 3), dfl_trend(0), -5, start = "stationary")
   expect_identical(P2, dist_cdf(-1, dfl_trend(0), -5, c0 = 3, start = "stationary"))
   expect_lt(abs(P1 - dist_cdf_old(-3, dfl_trend(0), -5)), 1e-10)
+  expect_identical(region_prob(list(type = "parabola", x = -3), dfl_trend(0), -5), P1)
+  expect_identical(region_prob(list(type = "parabola", x = -1, c0 = 3), dfl_trend(0), -5, start = "stationary"), P2)
 })
 
 test_that("c above 12 is refused, and the arguments method and engine were removed", {
