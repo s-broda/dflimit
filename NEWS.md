@@ -4,6 +4,17 @@ Version 0.5.0 was not released on CRAN, where this version follows 0.4.0: the ch
 of a crash of the R session, of unbounded memory use and of wrong values for some arguments (see "Repairs" under 0.5.0),
 reach CRAN with this version.
 
+## Two repairs of the C engine (13 December 2026)
+
+* A memory leak in the general engine (the C engine of dflimit-matlab, `cpath` of `dfl_det_path.c`): about 22 KB were
+  lost for every distinct law (design, c, start) computed on a path around the roots, without bound over a loop of
+  parameter values. It concerned the functions on the previous engines (`coef_*()`, `lin_cdf()`, `region_prob()`,
+  `adfmax_*()`, `power_envelope()`, `pt_*()`, `lm_*()`, `msb_*()`, `verified = TRUE`); `dist_cdf()`, `dist_pdf()` and
+  `dist_quantile()` by the form along parabolas were not affected. Found with the address sanitizer on the test suite,
+  which reports no other leak.
+* With an empty argument (`coef_cdf(numeric(0), "DU")`) the engine copied zero bytes to the address R holds for an
+  empty vector, which the C standard does not allow (a report of the undefined-behaviour sanitizer). No value changes.
+
 ## One method for the t-ratio's distribution
 
 * `ltratio_cdf()`, `ltratio_pdf()`, `ltratio_icdf()` (case codes and designs), `dist_cdf()`, `dist_pdf()`,

@@ -31,7 +31,13 @@ was not released on CRAN):
   --as-cran` on the tarball of 0.6.0 built by `R CMD build` (13 December 2026).
 * GitHub Actions, R-release on windows-latest, macos-latest and ubuntu-latest, `R CMD check --as-cran --no-manual`:
   Status OK on all three for the sources of this version (6 December 2026).
-* TO BE FILLED IN BEFORE SUBMISSION: win-builder (R-devel and R-release); the build with the sanitizers.
+* the same machine, R 4.5.2: the shared library built with clang 23.1.2 and `-fsanitize=address,undefined`; the
+  full test suite (the blocks skipped on CRAN included) and all examples ran without a report of the address, the
+  undefined-behaviour or the leak sanitizer (13 December 2026).
+* the same machine: the package installed with strict compiler warnings (`-Wall -pedantic -Wstrict-prototypes` for
+  C, `-Wall -pedantic` for C++) with Apple clang 21 and with clang 23.1.2: seven unused static functions or
+  constants, nothing else.
+* TO BE FILLED IN BEFORE SUBMISSION: win-builder (R-devel and R-release).
 
 ## R CMD check results
 
