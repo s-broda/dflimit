@@ -23,11 +23,11 @@ ltratio_icdf(
 \arguments{
 \item{p}{Numeric vector or array of probabilities in (0, 1).}
 
-\item{cas}{The case, one of `"DK"`, `"DU"`, `"DT"`, `"SK"`, `"SU"`, `"ST"`, `"DG"` (see the section Cases), or a
-design ([dfl_design]; see the section Designs).}
+\item{cas}{The case, one of \code{"DK"}, \code{"DU"}, \code{"DT"}, \code{"SK"}, \code{"SU"}, \code{"ST"}, \code{"DG"} (see the section Cases), or a
+design (\link{dfl_design}; see the section Designs).}
 
 \item{c}{The local-to-unity parameter \eqn{c}, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}; at most 12, and at most 4
-with a fixed start (`g0 != 0`).}
+with a fixed start (\code{g0 != 0}).}
 
 \item{c0}{The local null value \eqn{c_0}{c0}, \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n}.}
 
@@ -35,65 +35,65 @@ with a fixed start (`g0 != 0`).}
 
 \item{tol}{The tolerance on the quantile (1e-11).}
 
-\item{info}{If `TRUE`, return a list with the quantiles `q`, the distribution function `F` at `q`, and `iter` and
-`conv` (`NA`: the search does not report them).}
+\item{info}{If \code{TRUE}, return a list with the quantiles \code{q}, the distribution function \code{F} at \code{q}, and \code{iter} and
+\code{conv} (\code{NA}: the search does not report them).}
 
-\item{verified}{`TRUE`: the distribution function at each quantile a second time by the old checked engines, with a
-warning where it differs from `p` by more than 1e-9 (see [ltratio_cdf()]).}
+\item{verified}{\code{TRUE}: the distribution function at each quantile a second time by the old checked engines, with a
+warning where it differs from \code{p} by more than 1e-9 (see \code{\link[=ltratio_cdf]{ltratio_cdf()}}).}
 
-\item{start}{With a design: the start, `"zero"`, `"fixed"` (with `g0`) or `"stationary"`; `NULL` (the default) is
-`"fixed"` where `g0` is not 0 and `"zero"` otherwise. With a case code it must be `NULL` (the code names the
+\item{start}{With a design: the start, \code{"zero"}, \code{"fixed"} (with \code{g0}) or \code{"stationary"}; \code{NULL} (the default) is
+\code{"fixed"} where \code{g0} is not 0 and \code{"zero"} otherwise. With a case code it must be \code{NULL} (the code names the
 start).}
 
-\item{gls}{With a design: `NULL` (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS
-detrending at \eqn{1 + \bar c/n}{1 + cbar/n}. With a case code it must be `NULL`.}
+\item{gls}{With a design: \code{NULL} (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS
+detrending at \eqn{1 + \bar c/n}{1 + cbar/n}. With a case code it must be \code{NULL}.}
 
-\item{vol}{`NULL` (the default) or a volatility path ([dfl_volpath()]): volatility and persistence regimes (`c` may
+\item{vol}{\code{NULL} (the default) or a volatility path (\code{\link[=dfl_volpath]{dfl_volpath()}}): volatility and persistence regimes (\code{c} may
 then be a vector of one value per regime, each at most 0), for the case or the design with its start and
-detrending (cases SU, ST: the stationary start of the first regime, which needs `c < 0` on it; case DG: GLS
-detrending at -13.5; a fixed start `g0 != 0` is refused with more than one regime). See [dfl_volpath()].}
+detrending (cases SU, ST: the stationary start of the first regime, which needs \code{c < 0} on it; case DG: GLS
+detrending at -13.5; a fixed start \code{g0 != 0} is refused with more than one regime). See \code{\link[=dfl_volpath]{dfl_volpath()}}.}
 
 \item{rho}{A normal component (1, the default: none): the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau +
-sqrt(1 - rho^2) Z} of the covariate-augmented t-ratio ([cadf_c0()]) and of the predictive regression
-([predictive_c0()]), through the old general engine's functions, whose `method` `"auto"` (in `...`) takes the
-formula along parabolas with the shift of the argument wherever it covers the law (`"shift"`, `"lines"` or
-`"mixture"` by name). See [dfl_volpath()].}
+  sqrt(1 - rho^2) Z} of the covariate-augmented t-ratio (\code{\link[=cadf_c0]{cadf_c0()}}) and of the predictive regression
+(\code{\link[=predictive_c0]{predictive_c0()}}), through the old general engine's functions, whose \code{method} \code{"auto"} (in \code{...}) takes the
+formula along parabolas with the shift of the argument wherever it covers the law (\code{"shift"}, \code{"lines"} or
+\code{"mixture"} by name). See \code{\link[=dfl_volpath]{dfl_volpath()}}.}
 
-\item{...}{With `rho != 1` only: `method` and `engine` of the old engines (see [dfl_volpath()]). Without a normal
+\item{...}{With \code{rho != 1} only: \code{method} and \code{engine} of the old engines (see \code{\link[=dfl_volpath]{dfl_volpath()}}). Without a normal
 component they were removed, and giving either is an error.}
 }
 \value{
-The quantiles, with the attributes of `p` (or the list described under `info`).
+The quantiles, with the attributes of \code{p} (or the list described under \code{info}).
 }
 \description{
-The p-quantiles of the limit of [ltratio_cdf()], by the formula along parabolas: a bracket by doubling steps from
--1.5, then Newton's method on [ltratio_cdf()] with [ltratio_pdf()] as the derivative, safeguarded by bisection, to
-`|dx| < tol`.
+The p-quantiles of the limit of \code{\link[=ltratio_cdf]{ltratio_cdf()}}, by the formula along parabolas: a bracket by doubling steps from
+-1.5, then Newton's method on \code{\link[=ltratio_cdf]{ltratio_cdf()}} with \code{\link[=ltratio_pdf]{ltratio_pdf()}} as the derivative, safeguarded by bisection, to
+\verb{|dx| < tol}.
 }
 \section{Cases}{
 
-`cas` is a two-letter code, the initial observation (`D`: deterministic, i.e. fixed; `S`: drawn from the
-stationary distribution, which requires `c <= -1e-4`: closer to zero the variance \eqn{-1/(2c)} of the start is
+\code{cas} is a two-letter code, the initial observation (\code{D}: deterministic, i.e. fixed; \code{S}: drawn from the
+stationary distribution, which requires \code{c <= -1e-4}: closer to zero the variance \eqn{-1/(2c)} of the start is
 too large for the quadrature, and the functions raise an error) followed by the deterministic terms of the regression
-(`K`: none, the intercept is known to be zero; `U`: an unknown intercept; `T`: an intercept and a trend):
+(\code{K}: none, the intercept is known to be zero; \code{U}: an unknown intercept; \code{T}: an intercept and a trend):
 \describe{
-  \item{`"DK"`, `"DU"`, `"DT"`}{the statistics \eqn{\tau}{tau}, \eqn{\tau_\mu}{tau_mu},
-    \eqn{\tau_\tau}{tau_tau}, with the start \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)}
-    (`g0`, default 0);}
-  \item{`"SK"`, `"SU"`, `"ST"`}{the same regressions with a stationary start;}
-  \item{`"DG"`}{the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996), detrended at
-    \eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start.}
+\item{\code{"DK"}, \code{"DU"}, \code{"DT"}}{the statistics \eqn{\tau}{tau}, \eqn{\tau_\mu}{tau_mu},
+\eqn{\tau_\tau}{tau_tau}, with the start \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)}
+(\code{g0}, default 0);}
+\item{\code{"SK"}, \code{"SU"}, \code{"ST"}}{the same regressions with a stationary start;}
+\item{\code{"DG"}}{the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996), detrended at
+\eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start.}
 }
 }
 
 \section{Designs}{
 
-In place of the case code `cas` a design of deterministic terms may be given ([dfl_design]: polynomial trends of any
+In place of the case code \code{cas} a design of deterministic terms may be given (\link{dfl_design}: polynomial trends of any
 order, breaks in level and slope at several dates, regressors given by a function or by the regressor matrix of a
-sample, the statistic that detrends first), with the start by `g0` (a fixed start) or `start = "stationary"`, and GLS
-detrending by `gls`. A design that is a classical case is that case and gives the same values: `dfl_trend(0)` is
-case DU, with `start = "stationary"` case SU, and `dfl_trend(1)` with `gls = -13.5` is case DG. [dist_cdf()],
-[dist_pdf()] and [dist_quantile()] are the same computation with the options of the general engine's interface.
+sample, the statistic that detrends first), with the start by \code{g0} (a fixed start) or \code{start = "stationary"}, and GLS
+detrending by \code{gls}. A design that is a classical case is that case and gives the same values: \code{dfl_trend(0)} is
+case DU, with \code{start = "stationary"} case SU, and \code{dfl_trend(1)} with \code{gls = -13.5} is case DG. \code{\link[=dist_cdf]{dist_cdf()}},
+\code{\link[=dist_pdf]{dist_pdf()}} and \code{\link[=dist_quantile]{dist_quantile()}} are the same computation with the options of the general engine's interface.
 }
 
 \examples{
@@ -101,5 +101,5 @@ ltratio_icdf(c(0.01, 0.05, 0.10), "DU")   # asymptotic critical values of tau_mu
 ltratio_icdf(0.05, dfl_trend(2))          # the quadratic trend
 }
 \seealso{
-[ltratio_cdf()], [dist_quantile()].
+\code{\link[=ltratio_cdf]{ltratio_cdf()}}, \code{\link[=dist_quantile]{dist_quantile()}}.
 }

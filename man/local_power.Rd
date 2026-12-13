@@ -19,41 +19,41 @@ local_power(
 \arguments{
 \item{c}{Numeric vector or array of the local-to-unity parameters at which the power is computed.}
 
-\item{D}{A design ([dfl_design]).}
+\item{D}{A design (\link{dfl_design}).}
 
 \item{level}{The level of the test.}
 
-\item{statistic}{`"tratio"` (the default) or `"coef"`.}
+\item{statistic}{\code{"tratio"} (the default) or \code{"coef"}.}
 
 \item{c0}{The local null value, \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n}.}
 
-\item{start}{The start: `"zero"`, `"fixed"` (with `gamma0`) or `"stationary"` (`c < 0`); `NULL` (the default) is
-`"fixed"` where `gamma0` is not 0 and `"zero"` otherwise.}
+\item{start}{The start: \code{"zero"}, \code{"fixed"} (with \code{gamma0}) or \code{"stationary"} (\code{c < 0}); \code{NULL} (the default) is
+\code{"fixed"} where \code{gamma0} is not 0 and \code{"zero"} otherwise.}
 
 \item{gamma0}{The fixed start \eqn{J(0) = \gamma_0}{J(0) = gamma0}.}
 
-\item{gls}{`NULL` (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS detrending at
+\item{gls}{\code{NULL} (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS detrending at
 \eqn{1 + \bar c/n}{1 + cbar/n}.}
 
-\item{verified}{`FALSE` (the default): one evaluation; `TRUE`: a check. For `dist_cdf()`, `dist_pdf()` and
-`dist_quantile()` a second evaluation by the old checked engines, with a warning where the two differ (see
+\item{verified}{\code{FALSE} (the default): one evaluation; \code{TRUE}: a check. For \code{dist_cdf()}, \code{dist_pdf()} and
+\code{dist_quantile()} a second evaluation by the old checked engines, with a warning where the two differ (see
 Details); for the general engine's other functions its checked computation (a second evaluation by other rules on a
 steeper path, and a third with doubled rules where the two differ by more than 1e-9, with a warning where the last
 two still differ).}
 }
 \value{
-The power, with the attributes of `c`.
+The power, with the attributes of \code{c}.
 }
 \description{
-The asymptotic local power at each `c` of the level-`level` test of \eqn{\phi = 1 + c_0/n}{phi = 1 + c0/n} that
-rejects for small values of the t-ratio (`statistic = "tratio"`) or of the coefficient statistic (`"coef"`), for
-any design ([dfl_design]): the critical value is the `level`-quantile of the limit at `c = c0`
-([dist_quantile()], [coef_quantile()]), the power its distribution function at `c` ([dist_cdf()], [coef_cdf()]).
+The asymptotic local power at each \code{c} of the level-\code{level} test of \eqn{\phi = 1 + c_0/n}{phi = 1 + c0/n} that
+rejects for small values of the t-ratio (\code{statistic = "tratio"}) or of the coefficient statistic (\code{"coef"}), for
+any design (\link{dfl_design}): the critical value is the \code{level}-quantile of the limit at \code{c = c0}
+(\code{\link[=dist_quantile]{dist_quantile()}}, \code{\link[=coef_quantile]{coef_quantile()}}), the power its distribution function at \code{c} (\code{\link[=dist_cdf]{dist_cdf()}}, \code{\link[=coef_cdf]{coef_cdf()}}).
 }
 \examples{
 local_power(c(-5, -10), dfl_perron("C", 0.5))
 local_power(-10, dfl_trend(1), statistic = "coef")
 }
 \seealso{
-[dist_cdf()], [pt_envelope()], [power_envelope()].
+\code{\link[=dist_cdf]{dist_cdf()}}, \code{\link[=pt_envelope]{pt_envelope()}}, \code{\link[=power_envelope]{power_envelope()}}.
 }

@@ -22,29 +22,29 @@ hegy_t3_pdf(x, D, c = 0, c0 = 0, vol = NULL, verified = FALSE)
 hegy_t3_quantile(p, D, c = 0, c0 = 0, vol = NULL, x0 = -2, tol = 1e-10)
 }
 \arguments{
-\item{breaks}{The interior regime boundaries, strictly increasing in (0, 1) (`numeric(0)`: one regime).}
+\item{breaks}{The interior regime boundaries, strictly increasing in (0, 1) (\code{numeric(0)}: one regime).}
 
-\item{omega}{The standard deviations of the innovations on the regimes, finite and positive (`NULL`: all equal).}
+\item{omega}{The standard deviations of the innovations on the regimes, finite and positive (\code{NULL}: all equal).}
 
-\item{c}{The local-to-unity parameter; with `vol` a number or a vector of one value per regime.}
+\item{c}{The local-to-unity parameter; with \code{vol} a number or a vector of one value per regime.}
 
-\item{rho}{The correlation parameter: Hansen's long-run correlation (`cadf_c0()`), the correlation of the innovations
-of the predictive regression (`predictive_c0()`); in \[-1, 1\] and not 0.}
+\item{rho}{The correlation parameter: Hansen's long-run correlation (\code{cadf_c0()}), the correlation of the innovations
+of the predictive regression (\code{predictive_c0()}); in [-1, 1] and not 0.}
 
 \item{R}{The ratio of the long-run standard deviations of the series and the error of the augmented regression
-(Hansen's; `abs(rho)` for the well-specified regression).}
+(Hansen's; \code{abs(rho)} for the well-specified regression).}
 
 \item{b}{The local alternative of the slope, \eqn{\beta = b \sigma_u/(\sigma_v n)}{beta = b sigma_u/(sigma_v n)}.}
 
 \item{x}{Numeric vector or array of points (-Inf, Inf and NaN give 0, 1 (density 0) and NaN).}
 
-\item{D}{A design ([dfl_design]).}
+\item{D}{A design (\link{dfl_design}).}
 
-\item{c0}{The local null value (the units of `c`).}
+\item{c0}{The local null value (the units of \code{c}).}
 
-\item{vol}{`NULL` or a volatility path (`dfl_volpath()`).}
+\item{vol}{\code{NULL} or a volatility path (\code{dfl_volpath()}).}
 
-\item{verified}{`FALSE`: one evaluation; `TRUE`: the residues checked against the inversion on paths of the doubled
+\item{verified}{\code{FALSE}: one evaluation; \code{TRUE}: the residues checked against the inversion on paths of the doubled
 transform (the latter returned, with a warning, where they differ by more than 1e-9).}
 
 \item{p}{Numeric vector or array of probabilities in (0, 1).}
@@ -54,59 +54,58 @@ transform (the latter returned, with a warning, where they differ by more than 1
 \item{tol}{The tolerance of the quantile search.}
 }
 \value{
-`dfl_volpath()`: a volatility path (class `"dfl_volpath"`: the boundaries `lam` and the scaled standard
-  deviations `om`). `cadf_c0()`, `predictive_c0()`: the local null value. `hegy_t3_cdf()`, `hegy_t3_pdf()`,
-  `hegy_t3_quantile()`: numeric vectors with the attributes of `x` or `p`.
+\code{dfl_volpath()}: a volatility path (class \code{"dfl_volpath"}: the boundaries \code{lam} and the scaled standard
+deviations \code{om}). \code{cadf_c0()}, \code{predictive_c0()}: the local null value. \code{hegy_t3_cdf()}, \code{hegy_t3_pdf()},
+\code{hegy_t3_quantile()}: numeric vectors with the attributes of \code{x} or \code{p}.
 }
 \description{
 Three extensions of the limit of the Dickey-Fuller t-ratio, computed by the general engine (the functions of
-[dist_cdf()] and [ltratio_cdf()] take the arguments `vol` and `rho`):
+\code{\link[=dist_cdf]{dist_cdf()}} and \code{\link[=ltratio_cdf]{ltratio_cdf()}} take the arguments \code{vol} and \code{rho}):
 }
 \details{
 \describe{
-  \item{Volatility and persistence regimes}{`dfl_volpath(breaks, omega)`: the standard deviation of the innovations
-    piecewise constant between known dates (the fractions `breaks`, strictly increasing in (0, 1)), `omega` on the
-    `length(breaks) + 1` regimes (any positive scale: only the ratios matter). With `vol = dfl_volpath(...)` the
-    t-ratio's limit is that of the process \eqn{dJ = c(r) J\,dr + \omega(r)\,dW}{dJ = c(r) J dr + omega(r) dW}, and
-    `c` may be a vector of one value per regime (changing persistence). Every `c` in \[-480, 0\]; GLS detrending
-    (`gls`), the statistic that detrends first ([dfl_detrend_first()]) and the stationary start as without `vol`,
-    the stationary start being that of the first regime, \eqn{J(0) \sim N(0, \omega_1^2/(-2 c_1))}{J(0) ~ N(0,
-    omega_1^2/(-2 c_1))} (in the scale of `omega`), which needs `c < 0` on the first regime; GLS detrending and the
-    statistic that detrends first take the zero start only, as without `vol`. A fixed start (`gamma0 != 0`) is
-    refused with more than one regime. `method` `"auto"` or `"paths"` (the inversion on paths of the volatility
-    transform). One regime with a scalar `c` is the engine itself. A path may have any number of regimes: from six
-    on the engine computes the transform by two sweeps over the regimes, at a cost linear in their number (below six
-    by the model with a functional per regime, whose cost grows with the cube of their number), the same values to
-    rounding, so that a path with one regime per observation, as [dfl_variance_profile()] estimates it from a series,
-    is practical.}
-  \item{A normal component}{`rho`: the limit \eqn{\rho \tau_{c_0} + \sqrt{1 - \rho^2} Z}{rho tau_c0 + sqrt(1 - rho^2) Z}
-    with \eqn{Z} standard normal and independent of the t-ratio's limit \eqn{\tau_{c_0}}{tau_c0}: the limit of the
-    covariate-augmented t-ratio of Hansen (1995) at `c0 = cadf_c0(c, rho, R)` and of the t-ratio of the slope in a
-    predictive regression with a regressor local to unity at `c0 = predictive_c0(c, rho, b)`. `rho` in \[-1, 1\]
-    (1, the default, is the t-ratio itself, 0 the standard normal law, a negative `rho` by the reflection); `method`
-    `"auto"`, `"shift"` (the formula along parabolas with the shift of the argument: the parabolic transform of the
-    limit is that of \eqn{\tau_{c_0}}{tau_c0} at \eqn{(\omega + i (1 - \rho^2)/2)/\rho^2}{(omega + i (1 - rho^2)/2)/rho^2}
-    up to a real constant, so the value at `x` is the formula along parabolas at `x/rho` with the transform on the
-    line \eqn{Im\,\omega = (1 - \rho^2)/(2 \rho^2)}{Im omega = (1 - rho^2)/(2 rho^2)}, on which it is the Poisson average
-    of the real-axis table that the law of \eqn{\tau_{c_0}}{tau_c0} holds; a first value costs the law's tables, a
-    further one microseconds), `"lines"` (the inversion on two lines with the normal component in the kernel: a zero
-    or stationary start, `c <= 0`) or `"mixture"` (the normal average of the t-ratio's distribution function on the
-    old engines); `"auto"` takes the shift of the argument wherever the formula along parabolas covers the law
-    (`c` from -550 to 12, to 4 with a fixed start, to -1e-4 with a stationary start; every `rho`, `c0` and start),
-    and outside that range and with `verified = TRUE` the rule of before: the lines for
-    \eqn{0.1 \le \rho^2 \le 0.99}{0.1 <= rho^2 <= 0.99} with a zero or stationary start at `c <= 0`, the mixture
-    otherwise. Least squares detrending and the one-step regression; not together with `vol`.}
-  \item{The first seasonal t-ratio}{`hegy_t3_cdf()`, `hegy_t3_pdf()`, `hegy_t3_quantile()`: the t-ratio
-    \eqn{t_3 = (R - c_0 V)/\sqrt{V}}{t3 = (R - c0 V)/sqrt(V)} of the regression of Hylleberg, Engle, Granger and Yoo
-    at a harmonic frequency (\eqn{\pi/2}{pi/2} for quarterly data, the coefficient of \eqn{y_{3,t-2}}{y_{3,t-2}}; each
-    pair of harmonic frequencies of monthly data), the one of Dickey-Fuller shape: \eqn{R = Re \int \tilde Z^* dZ}{R =
+\item{Volatility and persistence regimes}{\code{dfl_volpath(breaks, omega)}: the standard deviation of the innovations
+piecewise constant between known dates (the fractions \code{breaks}, strictly increasing in (0, 1)), \code{omega} on the
+\code{length(breaks) + 1} regimes (any positive scale: only the ratios matter). With \code{vol = dfl_volpath(...)} the
+t-ratio's limit is that of the process \eqn{dJ = c(r) J\,dr + \omega(r)\,dW}{dJ = c(r) J dr + omega(r) dW}, and
+\code{c} may be a vector of one value per regime (changing persistence). Every \code{c} in [-480, 0]; GLS detrending
+(\code{gls}), the statistic that detrends first (\code{\link[=dfl_detrend_first]{dfl_detrend_first()}}) and the stationary start as without \code{vol},
+the stationary start being that of the first regime, \eqn{J(0) \sim N(0, \omega_1^2/(-2 c_1))}{J(0) ~ N(0,
+    omega_1^2/(-2 c_1))} (in the scale of \code{omega}), which needs \code{c < 0} on the first regime; GLS detrending and the
+statistic that detrends first take the zero start only, as without \code{vol}. A fixed start (\code{gamma0 != 0}) is
+refused with more than one regime. \code{method} \code{"auto"} or \code{"paths"} (the inversion on paths of the volatility
+transform). One regime with a scalar \code{c} is the engine itself. A path may have any number of regimes: from six
+on the engine computes the transform by two sweeps over the regimes, at a cost linear in their number (below six
+by the model with a functional per regime, whose cost grows with the cube of their number), the same values to
+rounding, so that a path with one regime per observation, as \code{\link[=dfl_variance_profile]{dfl_variance_profile()}} estimates it from a series,
+is practical.}
+\item{A normal component}{\code{rho}: the limit \eqn{\rho \tau_{c_0} + \sqrt{1 - \rho^2} Z}{rho tau_c0 + sqrt(1 - rho^2) Z}
+with \eqn{Z} standard normal and independent of the t-ratio's limit \eqn{\tau_{c_0}}{tau_c0}: the limit of the
+covariate-augmented t-ratio of Hansen (1995) at \code{c0 = cadf_c0(c, rho, R)} and of the t-ratio of the slope in a
+predictive regression with a regressor local to unity at \code{c0 = predictive_c0(c, rho, b)}. \code{rho} in [-1, 1]
+(1, the default, is the t-ratio itself, 0 the standard normal law, a negative \code{rho} by the reflection); \code{method}
+\code{"auto"}, \code{"shift"} (the formula along parabolas with the shift of the argument: the parabolic transform of the
+limit is that of \eqn{\tau_{c_0}}{tau_c0} at \eqn{(\omega + i (1 - \rho^2)/2)/\rho^2}{(omega + i (1 - rho^2)/2)/rho^2}
+up to a real constant, so the value at \code{x} is the formula along parabolas at \code{x/rho} with the transform on the
+line \eqn{Im\,\omega = (1 - \rho^2)/(2 \rho^2)}{Im omega = (1 - rho^2)/(2 rho^2)}, on which it is the Poisson average
+of the real-axis table that the law of \eqn{\tau_{c_0}}{tau_c0} holds; a first value costs the law's tables, a
+further one microseconds), \code{"lines"} (the inversion on two lines with the normal component in the kernel: a zero
+or stationary start, \code{c <= 0}) or \code{"mixture"} (the normal average of the t-ratio's distribution function on the
+old engines); \code{"auto"} takes the shift of the argument wherever the formula along parabolas covers the law
+(\code{c} from -550 to 12, to 4 with a fixed start, to -1e-4 with a stationary start; every \code{rho}, \code{c0} and start),
+and outside that range and with \code{verified = TRUE} the rule of before: the lines for
+\eqn{0.1 \le \rho^2 \le 0.99}{0.1 <= rho^2 <= 0.99} with a zero or stationary start at \code{c <= 0}, the mixture
+otherwise. Least squares detrending and the one-step regression; not together with \code{vol}.}
+\item{The first seasonal t-ratio}{\code{hegy_t3_cdf()}, \code{hegy_t3_pdf()}, \code{hegy_t3_quantile()}: the t-ratio
+\eqn{t_3 = (R - c_0 V)/\sqrt{V}}{t3 = (R - c0 V)/sqrt(V)} of the regression of Hylleberg, Engle, Granger and Yoo
+at a harmonic frequency (\eqn{\pi/2}{pi/2} for quarterly data, the coefficient of \eqn{y_{3,t-2}}{y_{3,t-2}}; each
+pair of harmonic frequencies of monthly data), the one of Dickey-Fuller shape: \eqn{R = Re \int \tilde Z^* dZ}{R =
     Re int Z~* dZ}, \eqn{V = \int |\tilde Z|^2}{V = int |Z~|^2} of the complex Ornstein-Uhlenbeck process and its
-    residual on the deterministic terms of the design `D` (`dfl_trend(-1)` no seasonal terms, `dfl_trend(0)` seasonal
-    dummies, `dfl_trend(1)` seasonal dummies and seasonal trends, any design of the general engine), by the sum of
-    the residues at the roots of the engine's determinant along its outer contour (where two roots of a group come
-    within 1e-4 of each other, the inversion on paths of the doubled transform); zero start, `c <= 0` (in the units
-    of the roots' modulus \eqn{1 + c/n}{1 + c/n}, \eqn{n} the number of years), with `c0` and `vol`. `verified =
-    TRUE` checks the residues against the doubled transform.}
+residual on the deterministic terms of the design \code{D} (\code{dfl_trend(-1)} no seasonal terms, \code{dfl_trend(0)} seasonal
+dummies, \code{dfl_trend(1)} seasonal dummies and seasonal trends, any design of the general engine), by the sum of
+the residues at the roots of the engine's determinant along its outer contour (where two roots of a group come
+within 1e-4 of each other, the inversion on paths of the doubled transform); zero start, \code{c <= 0} (in the units
+of the roots' modulus \eqn{1 + c/n}{1 + c/n}, \eqn{n} the number of years), with \code{c0} and \code{vol}. \code{verified = TRUE} checks the residues against the doubled transform.}
 }
 }
 \examples{
@@ -123,11 +122,11 @@ hegy_t3_quantile(0.05, dfl_trend(0))
 }
 \references{
 Hansen, B. E. (1995), "Rethinking the Univariate Approach to Unit Root Testing: Using Covariates to
-  Increase Power", Econometric Theory 11, 1148-1171.
+Increase Power", Econometric Theory 11, 1148-1171.
 
-  Hylleberg, S., Engle, R. F., Granger, C. W. J. and Yoo, B. S. (1990), "Seasonal Integration and Cointegration",
-  Journal of Econometrics 44, 215-238.
+Hylleberg, S., Engle, R. F., Granger, C. W. J. and Yoo, B. S. (1990), "Seasonal Integration and Cointegration",
+Journal of Econometrics 44, 215-238.
 }
 \seealso{
-[dist_cdf()], [ltratio_cdf()], [dfl_variance_profile()].
+\code{\link[=dist_cdf]{dist_cdf()}}, \code{\link[=ltratio_cdf]{ltratio_cdf()}}, \code{\link[=dfl_variance_profile]{dfl_variance_profile()}}.
 }

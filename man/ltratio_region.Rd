@@ -18,56 +18,56 @@ ltratio_region(
 \arguments{
 \item{bnd}{The boundary, a list as described above.}
 
-\item{cas}{The case: `"DK"` only (with `g0` a fixed start), or a design ([dfl_design]).}
+\item{cas}{The case: \code{"DK"} only (with \code{g0} a fixed start), or a design (\link{dfl_design}).}
 
 \item{c}{The local-to-unity parameter.}
 
-\item{info}{If `TRUE`, return a list with the probability `P`, the error estimate `err` and the status `status`
+\item{info}{If \code{TRUE}, return a list with the probability \code{P}, the error estimate \code{err} and the status \code{status}
 (nonzero: the error estimate is not met).}
 
-\item{engine}{`"auto"` (the default: the rule of the C engine's router, `dfl_autoengine`: for case DK with a zero
-start the classical engine, except the parabola at `c0 = 0` for \eqn{-20 \le c \le 0}{-20 <= c <= 0}, which the
-general engine computes faster; `v0` and `brks` take the classical engine), `"classical"` or `"general"`. The
-general engine computes the parabola, the t-ratio's region, by the formula along parabolas (as [dist_cdf()], with
-its range of `c`; by the inversion on paths or the line integral before December 2026), and the line by its
-contour integral. With the general engine `info` gives `err` and `status` as `NA`.}
+\item{engine}{\code{"auto"} (the default: the rule of the C engine's router, \code{dfl_autoengine}: for case DK with a zero
+start the classical engine, except the parabola at \code{c0 = 0} for \eqn{-20 \le c \le 0}{-20 <= c <= 0}, which the
+general engine computes faster; \code{v0} and \code{brks} take the classical engine), \code{"classical"} or \code{"general"}. The
+general engine computes the parabola, the t-ratio's region, by the formula along parabolas (as \code{\link[=dist_cdf]{dist_cdf()}}, with
+its range of \code{c}; by the inversion on paths or the line integral before December 2026), and the line by its
+contour integral. With the general engine \code{info} gives \code{err} and \code{status} as \code{NA}.}
 
-\item{start, g0, gls}{With a design: its start (`"zero"`, `"fixed"` with the fixed start `g0`, `"stationary"`) and
-GLS detrending (`NULL`: least squares); see [ltratio_cdf()].}
+\item{start, g0, gls}{With a design: its start (\code{"zero"}, \code{"fixed"} with the fixed start \code{g0}, \code{"stationary"}) and
+GLS detrending (\code{NULL}: least squares); see \code{\link[=ltratio_cdf]{ltratio_cdf()}}.}
 }
 \value{
-The probability (or the list described under `info`). A warning is given if the error estimate is not
-  met.
+The probability (or the list described under \code{info}). A warning is given if the error estimate is not
+met.
 }
 \description{
 The limit of the probability \eqn{P\{U \le g(V)\}}{P{U <= g(V)}} under \eqn{\phi = 1 + c/n}{phi = 1 + c/n}, no
 drift, zero start, case DK (no deterministic terms; also the constant case with GLS demeaning), with \eqn{U} and
-\eqn{V} as in [ltratio_cdf()]. Every test of the unit root in the limit experiment of case DK rejects on such a
+\eqn{V} as in \code{\link[=ltratio_cdf]{ltratio_cdf()}}. Every test of the unit root in the limit experiment of case DK rejects on such a
 region (the companion paper's section on the weighted-average-power test), and the first part of the conditional
 integral representation of that paper, the probability of a region of the plane, gives its probability by one outer
 integral over \eqn{V}.
 Accurate to about 1e-11.
 }
 \details{
-`bnd` is a list with the element `type` and the parameters of the boundary:
+\code{bnd} is a list with the element \code{type} and the parameters of the boundary:
 \describe{
-  \item{`"line"`}{\eqn{g(v) = b + a v}, elements `a` and `b` (the point-optimal test, \eqn{U - aV \le b}{U - aV
+\item{\code{"line"}}{\eqn{g(v) = b + a v}, elements \code{a} and \code{b} (the point-optimal test, \eqn{U - aV \le b}{U - aV
     <= b});}
-  \item{`"parabola"`}{\eqn{g(v) = x \sqrt{v} + c_0 v}{g(v) = x sqrt(v) + c0 v}, elements `x` and `c0` (default 0):
-    the t-ratio, the same probability as `ltratio_cdf(x, "DK", c, c0 = c0)`;}
-  \item{`"wap"`}{the weighted-average-power test with the half-normal weight of scale \eqn{\omega}{omega} on
-    \eqn{c < 0}, \eqn{(1 + \omega^2 V)^{-1/2} \mathrm{erfcx}(U/\sqrt{2 (V + 1/\omega^2)}) \ge k}{(1 + omega^2
-    V)^(-1/2) erfcx(U/sqrt(2 (V + 1/omega^2))) >= k}, elements `k` and `omega`;}
+\item{\code{"parabola"}}{\eqn{g(v) = x \sqrt{v} + c_0 v}{g(v) = x sqrt(v) + c0 v}, elements \code{x} and \code{c0} (default 0):
+the t-ratio, the same probability as \code{ltratio_cdf(x, "DK", c, c0 = c0)};}
+\item{\code{"wap"}}{the weighted-average-power test with the half-normal weight of scale \eqn{\omega}{omega} on
+\eqn{c < 0}, \eqn{(1 + \omega^2 V)^{-1/2} \mathrm{erfcx}(U/\sqrt{2 (V + 1/\omega^2)}) \ge k}{(1 + omega^2
+    V)^(-1/2) erfcx(U/sqrt(2 (V + 1/omega^2))) >= k}, elements \code{k} and \code{omega};}
 }
-and optionally `v0` (\eqn{g = +\infty}{g = +Inf} on \eqn{(0, v_0)}{(0, v0)}, whose probability
-\eqn{P(V < v_0)}{P(V < v0)} is added) and `brks` (kinks of \eqn{g}, breakpoints of the outer rule). The boundary
-type `"fun"` of the MATLAB programs (any function \eqn{g}) is not available: the C engine has the three families
+and optionally \code{v0} (\eqn{g = +\infty}{g = +Inf} on \eqn{(0, v_0)}{(0, v0)}, whose probability
+\eqn{P(V < v_0)}{P(V < v0)} is added) and \code{brks} (kinks of \eqn{g}, breakpoints of the outer rule). The boundary
+type \code{"fun"} of the MATLAB programs (any function \eqn{g}) is not available: the C engine has the three families
 above only.
 
-In place of the case a design of the general engine ([dfl_design]) may be given, with its start (`g0`, `start`)
-and GLS detrending (`gls`): `dfl_trend(-1)` with a zero start is case DK, and every other design, a fixed start
-`g0 != 0` (also with the case code `"DK"`), or `engine = "general"`, takes the general engine, for the types `"line"`
-and `"parabola"` without `v0` and `brks` ([region_prob()]); the classical engine has the zero start only.
+In place of the case a design of the general engine (\link{dfl_design}) may be given, with its start (\code{g0}, \code{start})
+and GLS detrending (\code{gls}): \code{dfl_trend(-1)} with a zero start is case DK, and every other design, a fixed start
+\code{g0 != 0} (also with the case code \code{"DK"}), or \code{engine = "general"}, takes the general engine, for the types \code{"line"}
+and \code{"parabola"} without \code{v0} and \code{brks} (\code{\link[=region_prob]{region_prob()}}); the classical engine has the zero start only.
 }
 \examples{
 # the weighted-average-power test of the companion paper: size 0.05
@@ -77,5 +77,5 @@ ltratio_region(list(type = "line", a = -3.5, b = -0.2639), "DK", 0)
 ltratio_region(list(type = "line", a = -3.5, b = -0.2639), dfl_perron("A", 0.5), 0)
 }
 \seealso{
-[ltratio_cdf()].
+\code{\link[=ltratio_cdf]{ltratio_cdf()}}.
 }

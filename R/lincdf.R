@@ -33,7 +33,7 @@
 #' probability comes from a conditional integral instead: in case DK that of the region
 #' \eqn{U \le aV + b}{U <= aV + b} ([ltratio_region()]), in case DG the conditional integral given \eqn{U + 1/2}, whose
 #' law is a gamma law of shape 1/2 under every tilt in \eqn{V}; \eqn{P(V \le b)}{P(V <= b)} takes a longer grid for
-#' `c <= -50` and a finer one for `c > 2`. The values are accurate to about 1e-10 and lie in [0, 1]. `c` must be at least -550, in case DG at most
+#' `c <= -50` and a finer one for `c > 2`. The values are accurate to about 1e-10 and lie between 0 and 1. `c` must be at least -550, in case DG at most
 #' about 3.5 (at `cbar = -13.5`; less for `cbar` nearer 0), and for `a = NaN` at most about 7.
 #'
 #' In place of the case a design of the general engine ([dfl_design]) may be given, with its start (`g0`, `start`)

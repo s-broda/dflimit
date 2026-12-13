@@ -58,60 +58,60 @@ pt_envelope(
 \arguments{
 \item{q}{Numeric vector or array of points of the statistic.}
 
-\item{D}{A design ([dfl_design]).}
+\item{D}{A design (\link{dfl_design}).}
 
 \item{cbar}{The alternative \eqn{\bar c < 0}{cbar < 0} of the point-optimal test.}
 
-\item{c}{`pt_cdf()`, `pt_pdf()`: the local-to-unity parameter. `pt_power()`, `pt_envelope()`: numeric vector or
+\item{c}{\code{pt_cdf()}, \code{pt_pdf()}: the local-to-unity parameter. \code{pt_power()}, \code{pt_envelope()}: numeric vector or
 array of them.}
 
-\item{N, umax}{The number of steps and the end of the fixed grid of the inversion formula of Gil-Pelaez (`NULL`:
+\item{N, umax}{The number of steps and the end of the fixed grid of the inversion formula of Gil-Pelaez (\code{NULL}:
 60000 and 4000 where the grid computes; given, they choose the grid).}
 
-\item{method}{`"auto"` (the default: the single inversion of Bao and Kan up to `c = 4`, the fixed grid beyond),
-`"inversion"` or `"grid"`.}
+\item{method}{\code{"auto"} (the default: the single inversion of Bao and Kan up to \code{c = 4}, the fixed grid beyond),
+\code{"inversion"} or \code{"grid"}.}
 
 \item{tol}{The absolute tolerance of the single inversion.}
 
-\item{err}{`pt_cdf()`, `pt_pdf()`: `TRUE` returns a list of the values (`value`) and their error estimates (`err`;
-`NaN` on the fixed grid).}
+\item{err}{\code{pt_cdf()}, \code{pt_pdf()}: \code{TRUE} returns a list of the values (\code{value}) and their error estimates (\code{err};
+\code{NaN} on the fixed grid).}
 
 \item{p}{Numeric vector or array of probabilities in (0, 1).}
 
 \item{level}{The level of the test.}
 }
 \value{
-A numeric vector with the attributes of `q`, `p` or `c`; that of `pt_power()` has the attribute
-  `critical`, the critical value of the test.
+A numeric vector with the attributes of \code{q}, \code{p} or \code{c}; that of \code{pt_power()} has the attribute
+\code{critical}, the critical value of the test.
 }
 \description{
 The limit of the point-optimal invariant statistic \eqn{P_T}{P_T} of Elliott, Rothenberg and Stock (1996) against
-\eqn{\bar c < 0}{cbar < 0}, for any design ([dfl_design]), with a zero start: \eqn{P_T}{P_T} rejects the unit root
+\eqn{\bar c < 0}{cbar < 0}, for any design (\link{dfl_design}), with a zero start: \eqn{P_T}{P_T} rejects the unit root
 for small values, and its limit is a quadratic form \eqn{Q} in the Ornstein-Uhlenbeck process (with the data
 GLS-detrended at \eqn{\bar c}{cbar}), whose law is computed by one inversion of its characteristic function.
-`pt_cdf()` and `pt_pdf()` give its distribution
-function and density at `q` under \eqn{\phi = 1 + c/n}{phi = 1 + c/n}, `pt_quantile()` its quantiles at the unit
-root, `pt_power()` the power at `c` of the level-`level` test against `cbar`, and `pt_envelope()` the Gaussian
-power envelope of the design: the power at `c` of the point-optimal test against `c` itself (`level` for
-`c >= 0`, `NaN` at `NaN`). For the intercept and the linear trend it is the envelope of Elliott, Rothenberg and
-Stock ([power_envelope()]).
+\code{pt_cdf()} and \code{pt_pdf()} give its distribution
+function and density at \code{q} under \eqn{\phi = 1 + c/n}{phi = 1 + c/n}, \code{pt_quantile()} its quantiles at the unit
+root, \code{pt_power()} the power at \code{c} of the level-\code{level} test against \code{cbar}, and \code{pt_envelope()} the Gaussian
+power envelope of the design: the power at \code{c} of the point-optimal test against \code{c} itself (\code{level} for
+\code{c >= 0}, \code{NaN} at \code{NaN}). For the intercept and the linear trend it is the envelope of Elliott, Rothenberg and
+Stock (\code{\link[=power_envelope]{power_envelope()}}).
 }
 \details{
-By default (`method = "auto"`, up to `c = 4`) the inversion is the single inversion of Yong Bao and Raymond Kan,
+By default (\code{method = "auto"}, up to \code{c = 4}) the inversion is the single inversion of Yong Bao and Raymond Kan,
 "Exact Finite-Sample Distribution and Moments of the Least Squares Estimator in First-Order Autoregressions: O(1)
 Algorithms": adaptive quadrature over decades along the real axis, with the branch of the square root of the
 determinant fixed at each point from the pivots of the precision matrix, and the tail completed by integration by
-parts (as `pt_cdf` of DFLimit.jl and the MATLAB programs). `tol` is its absolute tolerance, `err = TRUE` returns the
-error estimates as well (`pt_cdf()`, `pt_pdf()`), and a warning names the points at which they exceed it; the
+parts (as \code{pt_cdf} of DFLimit.jl and the MATLAB programs). \code{tol} is its absolute tolerance, \code{err = TRUE} returns the
+error estimates as well (\code{pt_cdf()}, \code{pt_pdf()}), and a warning names the points at which they exceed it; the
 quantile is found by regula falsi on it with the values of the transform along the ray kept across the search.
-Above `c = 4`, with `method = "grid"` and wherever `N` or `umax` is given, the inversion is that of before, the
-formula of Gil-Pelaez on the trapezoidal rule in \eqn{u = \sinh v}{u = sinh(v)} with `N` steps (60000) up to `umax`
+Above \code{c = 4}, with \code{method = "grid"} and wherever \code{N} or \code{umax} is given, the inversion is that of before, the
+formula of Gil-Pelaez on the trapezoidal rule in \eqn{u = \sinh v}{u = sinh(v)} with \code{N} steps (60000) up to \code{umax}
 (4000). It is refused with an error where its grid does not resolve the transform: far above the unit root, where
 the singularity of the transform of \eqn{Q} nearest to the real line comes closer than the step of the grid allows
-(with the default grid from about `c = 3.7` with a linear trend at `cbar = -13.5`, `c = 3.1` with an intercept at
-`cbar = -7`; the message names the `N` that would do), and at \eqn{|q|} beyond \eqn{0.15 N/\mathrm{asinh}(u_{max})}{0.15
-N/asinh(umax)} (1000 with the default grid). `pt_power()` and `pt_envelope()` take the grid for the critical value too
-where the alternative `c` is above 4. `-Inf`, `Inf` and `NaN` give 0, 1 (density 0) and `NaN`; `p` and `level` must
+(with the default grid from about \code{c = 3.7} with a linear trend at \code{cbar = -13.5}, \code{c = 3.1} with an intercept at
+\code{cbar = -7}; the message names the \code{N} that would do), and at \eqn{|q|} beyond \eqn{0.15 N/\mathrm{asinh}(u_{max})}{0.15
+N/asinh(umax)} (1000 with the default grid). \code{pt_power()} and \code{pt_envelope()} take the grid for the critical value too
+where the alternative \code{c} is above 4. \code{-Inf}, \code{Inf} and \code{NaN} give 0, 1 (density 0) and \code{NaN}; \code{p} and \code{level} must
 lie in (0, 1).
 }
 \examples{
@@ -122,8 +122,8 @@ pt_envelope(-10, dfl_perron("A", 0.5))
 }
 \references{
 Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit
-  Root", Econometrica 64, 813-836.
+Root", Econometrica 64, 813-836.
 }
 \seealso{
-[power_envelope()], [lm_cdf()], [mza_cdf()], [dist_cdf()].
+\code{\link[=power_envelope]{power_envelope()}}, \code{\link[=lm_cdf]{lm_cdf()}}, \code{\link[=mza_cdf]{mza_cdf()}}, \code{\link[=dist_cdf]{dist_cdf()}}.
 }

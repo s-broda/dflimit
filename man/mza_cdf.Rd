@@ -16,9 +16,9 @@ msb_cdf(x, D, c = 0, gls = -13.5)
 msb_quantile(p, D, c = 0, gls = -13.5)
 }
 \arguments{
-\item{y, x}{Numeric vectors or arrays of points. `-Inf`, `Inf` and `NaN` give 0, 1 and `NaN`.}
+\item{y, x}{Numeric vectors or arrays of points. \code{-Inf}, \code{Inf} and \code{NaN} give 0, 1 and \code{NaN}.}
 
-\item{D}{A design ([dfl_design]).}
+\item{D}{A design (\link{dfl_design}).}
 
 \item{c}{The local-to-unity parameter.}
 
@@ -31,15 +31,15 @@ msb_quantile(p, D, c = 0, gls = -13.5)
 \item{tol}{The tolerance of the search.}
 }
 \value{
-A numeric vector with the attributes of `y`, `x` or `p`.
+A numeric vector with the attributes of \code{y}, \code{x} or \code{p}.
 }
 \description{
 The companions of the GLS-detrended t-ratio among the modified tests of Ng and Perron (2001), for any design
-([dfl_design]) with the data GLS-detrended at \eqn{1 + \bar c/n}{1 + cbar/n} (`gls`, by default -13.5), zero start,
+(\link{dfl_design}) with the data GLS-detrended at \eqn{1 + \bar c/n}{1 + cbar/n} (\code{gls}, by default -13.5), zero start,
 under \eqn{\phi = 1 + c/n}{phi = 1 + c/n}: \eqn{MZ_\alpha}{MZ_alpha}, whose limit is that of the coefficient
-statistic with GLS detrending ([coef_cdf()]), and MSB, whose limit is \eqn{\sqrt{V}}{sqrt(V)} with GLS detrending.
-`mza_cdf()` and `msb_cdf()` give the distribution functions, `mza_quantile()` (Newton's method from `y0`) and
-`msb_quantile()` the quantiles.
+statistic with GLS detrending (\code{\link[=coef_cdf]{coef_cdf()}}), and MSB, whose limit is \eqn{\sqrt{V}}{sqrt(V)} with GLS detrending.
+\code{mza_cdf()} and \code{msb_cdf()} give the distribution functions, \code{mza_quantile()} (Newton's method from \code{y0}) and
+\code{msb_quantile()} the quantiles.
 }
 \examples{
 D <- dfl_trend(1)
@@ -48,8 +48,8 @@ msb_cdf(c(0.15, 0.25), dfl_perron("A", 0.5))
 }
 \references{
 Ng, S. and Perron, P. (2001), "Lag Length Selection and the Construction of Unit Root Tests with Good
-  Size and Power", Econometrica 69, 1519-1554.
+Size and Power", Econometrica 69, 1519-1554.
 }
 \seealso{
-[pt_cdf()], [coef_cdf()], [dist_cdf()].
+\code{\link[=pt_cdf]{pt_cdf()}}, \code{\link[=coef_cdf]{coef_cdf()}}, \code{\link[=dist_cdf]{dist_cdf()}}.
 }

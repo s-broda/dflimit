@@ -22,8 +22,8 @@ ltratio_mom(
 \arguments{
 \item{p}{The number of moments, a positive integer.}
 
-\item{cas}{The case, one of `"DK"`, `"DU"`, `"DT"`, `"SK"`, `"SU"`, `"ST"`, `"DG"` (see the section Cases), or a
-design of the general engine ([dfl_design]; see the section Engines).}
+\item{cas}{The case, one of \code{"DK"}, \code{"DU"}, \code{"DT"}, \code{"SK"}, \code{"SU"}, \code{"ST"}, \code{"DG"} (see the section Cases), or a
+design of the general engine (\link{dfl_design}; see the section Engines).}
 
 \item{c}{The local-to-unity parameter \eqn{c}, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}.}
 
@@ -31,61 +31,60 @@ design of the general engine ([dfl_design]; see the section Engines).}
 
 \item{g0}{The fixed start, \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)} (cases DK, DU, DT).}
 
-\item{info}{If `TRUE`, return a list with the moments `m` and the error estimates `err` of the integrals (`NA`
+\item{info}{If \code{TRUE}, return a list with the moments \code{m} and the error estimates \code{err} of the integrals (\code{NA}
 where the router computes by the engines).}
 
-\item{engine}{`"auto"` (the default), `"classical"` or `"general"` (see the section Engines).}
+\item{engine}{\code{"auto"} (the default), \code{"classical"} or \code{"general"} (see the section Engines).}
 
-\item{start}{With a design: the start, `"zero"`, `"fixed"` (with `g0`) or `"stationary"`; `NULL` (the default) is
-`"fixed"` where `g0` is not 0 and `"zero"` otherwise. With a case code it must be `NULL` (the code names the
+\item{start}{With a design: the start, \code{"zero"}, \code{"fixed"} (with \code{g0}) or \code{"stationary"}; \code{NULL} (the default) is
+\code{"fixed"} where \code{g0} is not 0 and \code{"zero"} otherwise. With a case code it must be \code{NULL} (the code names the
 start).}
 
-\item{gls}{With a design: `NULL` (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS
-detrending at \eqn{1 + \bar c/n}{1 + cbar/n}. With a case code it must be `NULL`.}
+\item{gls}{With a design: \code{NULL} (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS
+detrending at \eqn{1 + \bar c/n}{1 + cbar/n}. With a case code it must be \code{NULL}.}
 
-\item{method}{`"auto"` (the default), `"jets"` (the moments from jets of Bao and Kan) or `"engine"` (the engines'
+\item{method}{\code{"auto"} (the default), \code{"jets"} (the moments from jets of Bao and Kan) or \code{"engine"} (the engines'
 circles).}
 
 \item{tol}{The relative tolerance of the quadrature of the moments from jets (1e-10).}
 
-\item{verified}{`FALSE` (the default): one evaluation by one method; `TRUE`: the checked computation (see the
-section Methods and ranges; with the general engine, a second evaluation by other rules, see [dist_cdf()]).}
+\item{verified}{\code{FALSE} (the default): one evaluation by one method; \code{TRUE}: the checked computation (see the
+section Methods and ranges; with the general engine, a second evaluation by other rules, see \code{\link[=dist_cdf]{dist_cdf()}}).}
 }
 \value{
-A numeric vector of length `p` (or the list described under `info`).
+A numeric vector of length \code{p} (or the list described under \code{info}).
 }
 \description{
 The moments \eqn{E[\tau^j]}{E[tau^j]}, \eqn{j = 1, \dots, p}{j = 1..p}, of the limit
-\eqn{\tau = (U - c_0 V)/\sqrt{V}}{tau = (U - c0 V)/sqrt(V)} of [ltratio_cdf()], as one-dimensional integrals of
+\eqn{\tau = (U - c_0 V)/\sqrt{V}}{tau = (U - c0 V)/sqrt(V)} of \code{\link[=ltratio_cdf]{ltratio_cdf()}}, as one-dimensional integrals of
 the joint moment generating function of \eqn{(U, V)} (the moments of the limit in the Supplementary Material of the
 paper): \eqn{E\tau^j = \Gamma(j/2)^{-1} \int_0^\infty s^{j/2-1} m_j(s)\,ds}{E tau^j = Gamma(j/2)^(-1) int_0^Inf
 s^(j/2-1) m_j(s) ds}, \eqn{m_j(s)}{m_j(s)} the j-th derivative of the moment generating function along its affine path.
 Not available for case DG in the classical engine (a design of case DG takes the general engine).
 }
 \details{
-By default (`method = "auto"` with `engine = "auto"`, the cases DK, DU, DT with a zero or fixed start and SK, SU, ST,
-up to `c = 20` and 31 moments) the derivative comes from one Taylor-mode jet of order j at each node of an adaptive
+By default (\code{method = "auto"} with \code{engine = "auto"}, the cases DK, DU, DT with a zero or fixed start and SK, SU, ST,
+up to \code{c = 20} and 31 moments) the derivative comes from one Taylor-mode jet of order j at each node of an adaptive
 quadrature in \eqn{\log s}{log s}, the method of Yong Bao and Raymond Kan, "Exact Finite-Sample Distribution and
 Moments of the Least Squares Estimator in First-Order Autoregressions: O(1) Algorithms", with the closed-form
-transform of the six cases; `tol` is the relative tolerance of its quadrature, and a warning names the moments whose
-error estimate exceeds `tol` times their size (`verified = TRUE` recomputes them by the engines). `method = "jets"`
-forces it (also above `c = 20`); `method = "engine"` is the computation of before (the derivatives as Cauchy
-integrals on a circle, by the classical engine or the general engine), which reproduces those values; `engine =
-"classical"` or `"general"` takes that computation too.
+transform of the six cases; \code{tol} is the relative tolerance of its quadrature, and a warning names the moments whose
+error estimate exceeds \code{tol} times their size (\code{verified = TRUE} recomputes them by the engines). \code{method = "jets"}
+forces it (also above \code{c = 20}); \code{method = "engine"} is the computation of before (the derivatives as Cauchy
+integrals on a circle, by the classical engine or the general engine), which reproduces those values; \code{engine = "classical"} or \code{"general"} takes that computation too.
 }
 \section{Cases}{
 
-`cas` is a two-letter code, the initial observation (`D`: deterministic, i.e. fixed; `S`: drawn from the
-stationary distribution, which requires `c <= -1e-4`: closer to zero the variance \eqn{-1/(2c)} of the start is
+\code{cas} is a two-letter code, the initial observation (\code{D}: deterministic, i.e. fixed; \code{S}: drawn from the
+stationary distribution, which requires \code{c <= -1e-4}: closer to zero the variance \eqn{-1/(2c)} of the start is
 too large for the quadrature, and the functions raise an error) followed by the deterministic terms of the regression
-(`K`: none, the intercept is known to be zero; `U`: an unknown intercept; `T`: an intercept and a trend):
+(\code{K}: none, the intercept is known to be zero; \code{U}: an unknown intercept; \code{T}: an intercept and a trend):
 \describe{
-  \item{`"DK"`, `"DU"`, `"DT"`}{the statistics \eqn{\tau}{tau}, \eqn{\tau_\mu}{tau_mu},
-    \eqn{\tau_\tau}{tau_tau}, with the start \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)}
-    (`g0`, default 0);}
-  \item{`"SK"`, `"SU"`, `"ST"`}{the same regressions with a stationary start;}
-  \item{`"DG"`}{the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996), detrended at
-    \eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start.}
+\item{\code{"DK"}, \code{"DU"}, \code{"DT"}}{the statistics \eqn{\tau}{tau}, \eqn{\tau_\mu}{tau_mu},
+\eqn{\tau_\tau}{tau_tau}, with the start \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)}
+(\code{g0}, default 0);}
+\item{\code{"SK"}, \code{"SU"}, \code{"ST"}}{the same regressions with a stationary start;}
+\item{\code{"DG"}}{the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996), detrended at
+\eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start.}
 }
 }
 
@@ -94,27 +93,27 @@ too large for the quadrature, and the functions raise an error) followed by the 
 The package holds two engines. The classical engine computes the cases above by the line, conditional and contour
 integral representations. The general engine computes the same limits for any piecewise smooth deterministic design
 (polynomial trends of any order, breaks in level and slope at several dates, regressors given by a function or by the
-regressor matrix of a sample, GLS detrending, the statistic that detrends first; see [dfl_design]) by the inversion
+regressor matrix of a sample, GLS detrending, the statistic that detrends first; see \link{dfl_design}) by the inversion
 formula on paths around the singularities of the moment generating function in its first argument, the inversion on
-paths around the roots. In place of the case code `cas` a design may be given, with the start by `g0` (a fixed start)
-or `start = "stationary"`, and GLS detrending by `gls`; a design that is a classical case is that case:
-`dfl_trend(0)` is case DU, with `start = "stationary"` case SU, and `dfl_trend(1)` with `gls = -13.5` is case DG.
+paths around the roots. In place of the case code \code{cas} a design may be given, with the start by \code{g0} (a fixed start)
+or \code{start = "stationary"}, and GLS detrending by \code{gls}; a design that is a classical case is that case:
+\code{dfl_trend(0)} is case DU, with \code{start = "stationary"} case SU, and \code{dfl_trend(1)} with \code{gls = -13.5} is case DG.
 
-`engine = "auto"` takes, for a computation that the classical engine accepts (a case code, or a design that is a
+\code{engine = "auto"} takes, for a computation that the classical engine accepts (a case code, or a design that is a
 classical case within the classical engine's checks of the arguments), the faster of the two engines at the same
 accuracy, or the more accurate where they differ, by a rule measured on the two engines (for the t-ratio point by
-point: the general engine for instance with a stationary start and `c0 != 0`, with a zero start and `c0 > 0` near the
+point: the general engine for instance with a stationary start and \code{c0 != 0}, with a zero start and \code{c0 > 0} near the
 unit root, and far below it; the values below 1e-3 of the general engine go back to the classical conditional
-integral, whose error is relative), and the general engine for every other design. `"classical"` forces the classical
-engine (an error for a design it does not have) and `"general"` the general one (without the classical engine's
-checks; `method` then names the general engine's own: `"auto"`, `"line"`, the line integral with the explicit kernel,
-or `"paths"`, the inversion on paths around the roots, see [dist_cdf()]). With `engine = "auto"`, a `method` other than
-`"auto"` and `verified = TRUE` keep the classical engine for a classical case; for a design the classical engine does
-not have, `method = "line"` or `"paths"` forces the general engine's line integral or its paths, and for a design that
-is a classical case `"line"` is the classical line integral and `"paths"` the general engine's paths. `"auto"` is the default, for a case code as for a design: where it takes
+integral, whose error is relative), and the general engine for every other design. \code{"classical"} forces the classical
+engine (an error for a design it does not have) and \code{"general"} the general one (without the classical engine's
+checks; \code{method} then names the general engine's own: \code{"auto"}, \code{"line"}, the line integral with the explicit kernel,
+or \code{"paths"}, the inversion on paths around the roots, see \code{\link[=dist_cdf]{dist_cdf()}}). With \code{engine = "auto"}, a \code{method} other than
+\code{"auto"} and \code{verified = TRUE} keep the classical engine for a classical case; for a design the classical engine does
+not have, \code{method = "line"} or \code{"paths"} forces the general engine's line integral or its paths, and for a design that
+is a classical case \code{"line"} is the classical line integral and \code{"paths"} the general engine's paths. \code{"auto"} is the default, for a case code as for a design: where it takes
 the general engine for a case code the two engines agree to about 1e-9 (the values move in the tenth digit or below
-against the earlier versions of the package), and `engine = "classical"` gives the values of the classical engine, those
-of the earlier versions. The functions of the general engine itself, with all its options, are [dist_cdf()] and the others
+against the earlier versions of the package), and \code{engine = "classical"} gives the values of the classical engine, those
+of the earlier versions. The functions of the general engine itself, with all its options, are \code{\link[=dist_cdf]{dist_cdf()}} and the others
 listed there.
 }
 
@@ -124,5 +123,5 @@ ltratio_mom(2, "DU")[2]   # 3.0559953450 (Nabeya, 1999)
 ltratio_mom(2, dfl_perron("A", 0.5))
 }
 \seealso{
-[ltratio_cdf()], [dist_moments()].
+\code{\link[=ltratio_cdf]{ltratio_cdf()}}, \code{\link[=dist_moments]{dist_moments()}}.
 }

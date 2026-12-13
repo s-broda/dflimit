@@ -7,21 +7,21 @@
 ltratio_threads(n = NULL)
 }
 \arguments{
-\item{n}{`NULL` (the default) to query, or the number of worker threads, a positive integer (1: no threads).}
+\item{n}{\code{NULL} (the default) to query, or the number of worker threads, a positive integer (1: no threads).}
 }
 \value{
-The number of worker threads in effect, invisibly when `n` is given.
+The number of worker threads in effect, invisibly when \code{n} is given.
 }
 \description{
 The C engine computes the points of its quadrature rules on a pool of worker threads (POSIX threads, or Windows
-threads on Windows). `ltratio_threads()` returns the number of workers; `ltratio_threads(n)` sets it.
+threads on Windows). \code{ltratio_threads()} returns the number of workers; \code{ltratio_threads(n)} sets it.
 }
 \details{
-When the package is loaded the number is taken, in this order, from the option `dflimit.threads`, from the
-environment variable `DFL_NTHREADS`, as 2 when the environment variable `_R_CHECK_LIMIT_CORES_` is set (as by
-`R CMD check --as-cran`) or the package is loaded under `R CMD check` (the environment variable
-`_R_CHECK_PACKAGE_NAME_` is set), so that checks use at most two cores, and otherwise it is the number of
-processors, capped by the environment variable `OMP_THREAD_LIMIT` if that is set.
+When the package is loaded the number is taken, in this order, from the option \code{dflimit.threads}, from the
+environment variable \code{DFL_NTHREADS}, as 2 when the environment variable \verb{_R_CHECK_LIMIT_CORES_} is set (as by
+\verb{R CMD check --as-cran}) or the package is loaded under \verb{R CMD check} (the environment variable
+\verb{_R_CHECK_PACKAGE_NAME_} is set), so that checks use at most two cores, and otherwise it is the number of
+processors, capped by the environment variable \code{OMP_THREAD_LIMIT} if that is set.
 }
 \examples{
 old <- ltratio_threads()

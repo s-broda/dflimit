@@ -66,65 +66,65 @@ dist_moments(
 )
 }
 \arguments{
-\item{x}{Numeric vector or array of points. `-Inf`, `Inf` and `NaN` give 0, 1 (density 0) and `NaN`.}
+\item{x}{Numeric vector or array of points. \code{-Inf}, \code{Inf} and \code{NaN} give 0, 1 (density 0) and \code{NaN}.}
 
-\item{D}{A design ([dfl_design]).}
+\item{D}{A design (\link{dfl_design}).}
 
 \item{c}{The local-to-unity parameter, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}.}
 
 \item{c0}{The local null value, \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n}.}
 
-\item{start}{The start: `"zero"`, `"fixed"` (with `gamma0`) or `"stationary"` (`c < 0`); `NULL` (the default) is
-`"fixed"` where `gamma0` is not 0 and `"zero"` otherwise.}
+\item{start}{The start: \code{"zero"}, \code{"fixed"} (with \code{gamma0}) or \code{"stationary"} (\code{c < 0}); \code{NULL} (the default) is
+\code{"fixed"} where \code{gamma0} is not 0 and \code{"zero"} otherwise.}
 
 \item{gamma0}{The fixed start \eqn{J(0) = \gamma_0}{J(0) = gamma0}.}
 
-\item{gls}{`NULL` (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS detrending at
+\item{gls}{\code{NULL} (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS detrending at
 \eqn{1 + \bar c/n}{1 + cbar/n}.}
 
-\item{verified}{`FALSE` (the default): one evaluation; `TRUE`: a check. For `dist_cdf()`, `dist_pdf()` and
-`dist_quantile()` a second evaluation by the old checked engines, with a warning where the two differ (see
+\item{verified}{\code{FALSE} (the default): one evaluation; \code{TRUE}: a check. For \code{dist_cdf()}, \code{dist_pdf()} and
+\code{dist_quantile()} a second evaluation by the old checked engines, with a warning where the two differ (see
 Details); for the general engine's other functions its checked computation (a second evaluation by other rules on a
 steeper path, and a third with doubled rules where the two differ by more than 1e-9, with a warning where the last
 two still differ).}
 
-\item{rule}{With `verified = TRUE` only (an error otherwise): the rule of the old general engine's checked inversion on
-paths, `"auto"` (the default), `"present"`, `"thin"`, `"inner"`, `"outer"`, `"fine"` or `"finestep"`.}
+\item{rule}{With \code{verified = TRUE} only (an error otherwise): the rule of the old general engine's checked inversion on
+paths, \code{"auto"} (the default), \code{"present"}, \code{"thin"}, \code{"inner"}, \code{"outer"}, \code{"fine"} or \code{"finestep"}.}
 
-\item{vol}{`NULL` (the default) or a volatility path ([dfl_volpath()]): volatility and persistence regimes (with
-`c` a vector of one value per regime); every `c` in \[-480, 0\], with `gls`, the statistic that detrends first and
-the stationary start (that of the first regime, which needs `c < 0` on it) as without it, a fixed start refused
-with more than one regime; any number of regimes (a variance profile, [dfl_variance_profile()], has one per
-observation). See [dfl_volpath()].}
+\item{vol}{\code{NULL} (the default) or a volatility path (\code{\link[=dfl_volpath]{dfl_volpath()}}): volatility and persistence regimes (with
+\code{c} a vector of one value per regime); every \code{c} in [-480, 0], with \code{gls}, the statistic that detrends first and
+the stationary start (that of the first regime, which needs \code{c < 0} on it) as without it, a fixed start refused
+with more than one regime; any number of regimes (a variance profile, \code{\link[=dfl_variance_profile]{dfl_variance_profile()}}, has one per
+observation). See \code{\link[=dfl_volpath]{dfl_volpath()}}.}
 
 \item{rho}{A normal component: the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau + sqrt(1 - rho^2) Z} with
-\eqn{Z} standard normal and independent (the covariate-augmented t-ratio at `c0 = cadf_c0(c, rho, R)`, the
-predictive regression at `c0 = predictive_c0(c, rho, b)`); `rho` in \[-1, 1\], 1 (the default) the t-ratio itself;
-through the old general engine's functions, whose `method` `"auto"` (in `...`) takes the formula along parabolas
-with the shift of the argument wherever it covers the law (`"shift"`, `"lines"` or `"mixture"` by name). See
-[dfl_volpath()].}
+\eqn{Z} standard normal and independent (the covariate-augmented t-ratio at \code{c0 = cadf_c0(c, rho, R)}, the
+predictive regression at \code{c0 = predictive_c0(c, rho, b)}); \code{rho} in [-1, 1], 1 (the default) the t-ratio itself;
+through the old general engine's functions, whose \code{method} \code{"auto"} (in \code{...}) takes the formula along parabolas
+with the shift of the argument wherever it covers the law (\code{"shift"}, \code{"lines"} or \code{"mixture"} by name). See
+\code{\link[=dfl_volpath]{dfl_volpath()}}.}
 
-\item{...}{With `rho != 1` only: `method` of the old general engine. Without a normal component it was removed, and
+\item{...}{With \code{rho != 1} only: \code{method} of the old general engine. Without a normal component it was removed, and
 giving it is an error.}
 
-\item{p}{`dist_quantile()`: numeric vector or array of probabilities in (0, 1). `dist_moments()`: the number of
+\item{p}{\code{dist_quantile()}: numeric vector or array of probabilities in (0, 1). \code{dist_moments()}: the number of
 moments.}
 
 \item{x0}{The starting point of the search (-1.5).}
 
 \item{tol}{The tolerance of the search (1e-11).}
 
-\item{info}{`dist_moments()`: if `TRUE`, a list with the moments `m` and the differences `err` to the rule of
+\item{info}{\code{dist_moments()}: if \code{TRUE}, a list with the moments \code{m} and the differences \code{err} to the rule of
 twice the step.}
 }
 \value{
-`dist_cdf()`, `dist_pdf()`, `dist_quantile()`: a numeric vector with the attributes of `x` or `p`;
-  `dist_moments()`: a numeric vector of length `p` (or the list described under `info`).
+\code{dist_cdf()}, \code{dist_pdf()}, \code{dist_quantile()}: a numeric vector with the attributes of \code{x} or \code{p};
+\code{dist_moments()}: a numeric vector of length \code{p} (or the list described under \code{info}).
 }
 \description{
 The distribution function, density, quantiles and moments of the limit of the Dickey-Fuller t-ratio for any design
-of deterministic terms ([dfl_design]). The distribution function, density and quantiles are computed by the formula
-along parabolas, one method for every design, start, `c` and `c0` (see [ltratio_cdf()], the section Method: the same
+of deterministic terms (\link{dfl_design}). The distribution function, density and quantiles are computed by the formula
+along parabolas, one method for every design, start, \code{c} and \code{c0} (see \code{\link[=ltratio_cdf]{ltratio_cdf()}}, the section Method: the same
 computation for a case code or a design); the moments by the general engine: the joint moment generating function
 of \eqn{(U, V)} as a small determinant.
 }
@@ -134,26 +134,26 @@ regression of \eqn{y_t} on the regressors \eqn{d(t/n)} of the design and \eqn{y_
 \eqn{\phi = 1 + c/n}{phi = 1 + c/n}; its limit is \eqn{(U - c_0 V)/\sqrt{V}}{(U - c0 V)/sqrt(V)} with
 \eqn{U = \int_0^1 \tilde J\,dJ}{U = int J~ dJ} and \eqn{V = \int_0^1 \tilde J^2\,dr}{V = int J~^2 dr},
 \eqn{J} the Ornstein-Uhlenbeck process \eqn{dJ = cJ\,dr + dW}{dJ = cJ dr + dW} and \eqn{\tilde J}{J~} its residual
-on the design (by least squares, or with `gls` by GLS detrending at \eqn{\bar\alpha = 1 + \bar c/n}{abar = 1 +
-cbar/n}, as Elliott, Rothenberg and Stock (1996) detrend; with [dfl_detrend_first()] the statistic that detrends
-first). The start is \eqn{J(0) = 0} (`start = "zero"`), \eqn{J(0) = \gamma_0}{J(0) = gamma0} (`"fixed"`, the
+on the design (by least squares, or with \code{gls} by GLS detrending at \eqn{\bar\alpha = 1 + \bar c/n}{abar = 1 +
+cbar/n}, as Elliott, Rothenberg and Stock (1996) detrend; with \code{\link[=dfl_detrend_first]{dfl_detrend_first()}} the statistic that detrends
+first). The start is \eqn{J(0) = 0} (\code{start = "zero"}), \eqn{J(0) = \gamma_0}{J(0) = gamma0} (\code{"fixed"}, the
 initial observation \eqn{y_0 = \gamma_0 \sigma \sqrt{n}}{y_0 = gamma0 sigma sqrt(n)}) or a draw from the
-stationary law \eqn{N(0, -1/(2c))} (`"stationary"`, `c < 0`). [ltratio_cdf()] with a design is the same
+stationary law \eqn{N(0, -1/(2c))} (\code{"stationary"}, \code{c < 0}). \code{\link[=ltratio_cdf]{ltratio_cdf()}} with a design is the same
 computation where the classical engine does not take it (see its section Engines); the functions here always use
 the general engine.
 
-`c` must be at most 12 (every `c` of a volatility path) and at least -550; beyond 12 the transform is not resolved in
-double precision, and the functions raise an error. With a fixed start (`gamma0 != 0`) every `c` must be at most 4
+\code{c} must be at most 12 (every \code{c} of a volatility path) and at least -550; beyond 12 the transform is not resolved in
+double precision, and the functions raise an error. With a fixed start (\code{gamma0 != 0}) every \code{c} must be at most 4
 (beyond, the tables of some designs fail and the old engines are not reliable there; see
-[ltratio_cdf()]). There is no choice of method: the argument `method` of versions
-up to 0.5.0 was removed and gives an error (except with a normal component, `rho != 1`, computed by the old general
-engine as before). `verified = TRUE` computes every value a second time by the old checked engines (the classical
-engine for a classical case, the general engine's checked inversion on paths with the rule `rule` otherwise) and
-warns where the two differ by more than 1e-9 (see [ltratio_cdf()]). The laws built are kept in a cache
-([dfl_empty_caches()]), and a vector of points is spread over the threads.
+\code{\link[=ltratio_cdf]{ltratio_cdf()}}). There is no choice of method: the argument \code{method} of versions
+up to 0.5.0 was removed and gives an error (except with a normal component, \code{rho != 1}, computed by the old general
+engine as before). \code{verified = TRUE} computes every value a second time by the old checked engines (the classical
+engine for a classical case, the general engine's checked inversion on paths with the rule \code{rule} otherwise) and
+warns where the two differ by more than 1e-9 (see \code{\link[=ltratio_cdf]{ltratio_cdf()}}). The laws built are kept in a cache
+(\code{\link[=dfl_empty_caches]{dfl_empty_caches()}}), and a vector of points is spread over the threads.
 
-`dist_quantile()` finds each quantile by a bracket of doubling steps from `x0` and Newton's method safeguarded by
-bisection, to `|dx| < tol`, as [ltratio_icdf()]. `dist_moments()`
+\code{dist_quantile()} finds each quantile by a bracket of doubling steps from \code{x0} and Newton's method safeguarded by
+bisection, to \verb{|dx| < tol}, as \code{\link[=ltratio_icdf]{ltratio_icdf()}}. \code{dist_moments()}
 gives \eqn{E[\tau^j]}{E[tau^j]}, \eqn{j = 1, \dots, p}{j = 1..p}, by the trapezoidal rule in the logarithm of the
 argument of an integral of the moment generating function (not for the statistic that detrends first).
 }
@@ -166,8 +166,8 @@ dist_moments(2, dfl_trend(1), -5)
 }
 \references{
 Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit
-  Root", Econometrica 64, 813-836.
+Root", Econometrica 64, 813-836.
 }
 \seealso{
-[dfl_design], [ltratio_cdf()], [coef_pdf()], [lin_cdf()], [local_power()], [pt_cdf()].
+\link{dfl_design}, \code{\link[=ltratio_cdf]{ltratio_cdf()}}, \code{\link[=coef_pdf]{coef_pdf()}}, \code{\link[=lin_cdf]{lin_cdf()}}, \code{\link[=local_power]{local_power()}}, \code{\link[=pt_cdf]{pt_cdf()}}.
 }

@@ -16,53 +16,53 @@ power_envelope(
 )
 }
 \arguments{
-\item{c}{Numeric vector or array of the local-to-unity parameters. `NaN` gives `NaN`.}
+\item{c}{Numeric vector or array of the local-to-unity parameters. \code{NaN} gives \code{NaN}.}
 
-\item{cas}{The case, `"DK"`, `"DU"` (the same as `"DK"`) or `"DG"`, or a design ([dfl_design]).}
+\item{cas}{The case, \code{"DK"}, \code{"DU"} (the same as \code{"DK"}) or \code{"DG"}, or a design (\link{dfl_design}).}
 
 \item{alpha}{The level of the tests.}
 
-\item{engine}{`"auto"` (the default), `"classical"` or `"general"`; see the section Engines of [ltratio_cdf()].}
+\item{engine}{\code{"auto"} (the default), \code{"classical"} or \code{"general"}; see the section Engines of \code{\link[=ltratio_cdf]{ltratio_cdf()}}.}
 
-\item{method}{`"auto"` (the default), `"inversion"` (the single inversion of Bao and Kan) or `"engine"` (the
+\item{method}{\code{"auto"} (the default), \code{"inversion"} (the single inversion of Bao and Kan) or \code{"engine"} (the
 engines' computation of before).}
 
 \item{tol}{The absolute tolerance of each single inversion.}
 
-\item{verified}{`TRUE`: the values whose error estimate exceeds `tol` are recomputed by the engines.}
+\item{verified}{\code{TRUE}: the values whose error estimate exceeds \code{tol} are recomputed by the engines.}
 
-\item{err}{`TRUE`: a list of the values (`value`) and their error estimates (`err`; `NaN` where the engines computed).}
+\item{err}{\code{TRUE}: a list of the values (\code{value}) and their error estimates (\code{err}; \code{NaN} where the engines computed).}
 }
 \value{
-The envelope, with the attributes of `c` (with `err = TRUE` a list, `value` and `err`).
+The envelope, with the attributes of \code{c} (with \code{err = TRUE} a list, \code{value} and \code{err}).
 }
 \description{
-The power at `c` of the point-optimal level-`alpha` test against `c` itself, the envelope of the powers of all
-tests of the unit root, zero start, no drift: case `"DK"` (no deterministic terms; also the constant case,
-`"DU"`, where the point-optimal test uses the GLS-demeaned data and the envelope is the same curve) and case
-`"DG"` (the trend case, the point-optimal test against `c` with the data GLS-detrended at `c`).
+The power at \code{c} of the point-optimal level-\code{alpha} test against \code{c} itself, the envelope of the powers of all
+tests of the unit root, zero start, no drift: case \code{"DK"} (no deterministic terms; also the constant case,
+\code{"DU"}, where the point-optimal test uses the GLS-demeaned data and the envelope is the same curve) and case
+\code{"DG"} (the trend case, the point-optimal test against \code{c} with the data GLS-detrended at \code{c}).
 }
 \details{
-The test against \eqn{\bar c}{cbar} rejects for small \eqn{U - aV} ([ltratio_lincdf()]), with
+The test against \eqn{\bar c}{cbar} rejects for small \eqn{U - aV} (\code{\link[=ltratio_lincdf]{ltratio_lincdf()}}), with
 \eqn{a = \bar c/2}{a = cbar/2} in case DK and \eqn{a = \bar c^2/(2(\bar c - 1))}{a = cbar^2/(2 (cbar - 1))} in case
 DG, where the limit of the invariant statistic of Elliott, Rothenberg and Stock is
-\eqn{\bar c^2 V + (1 - \bar c) J(1)^2}{cbar^2 V + (1 - cbar) J(1)^2}, \eqn{J(1)^2 = 2U + 1}: its critical value is the `alpha`-quantile at `c = 0`, found by bisection on
-\eqn{[-50, 50]} to the width 1e-9, and the envelope is its power at \eqn{\bar c = c}{cbar = c}; `alpha` for
-`c >= 0`. Near `c = 0`, where `a` is small and that inversion is not accurate, the critical value and the power come
-from the conditional integral of [ltratio_lincdf()], the critical value by bisection in \eqn{b + 1/2} to
-1e-12 of its scale. As `power_envelope` of the MATLAB and Julia programs.
+\eqn{\bar c^2 V + (1 - \bar c) J(1)^2}{cbar^2 V + (1 - cbar) J(1)^2}, \eqn{J(1)^2 = 2U + 1}: its critical value is the \code{alpha}-quantile at \code{c = 0}, found by bisection on
+\eqn{[-50, 50]} to the width 1e-9, and the envelope is its power at \eqn{\bar c = c}{cbar = c}; \code{alpha} for
+\code{c >= 0}. Near \code{c = 0}, where \code{a} is small and that inversion is not accurate, the critical value and the power come
+from the conditional integral of \code{\link[=ltratio_lincdf]{ltratio_lincdf()}}, the critical value by bisection in \eqn{b + 1/2} to
+1e-12 of its scale. As \code{power_envelope} of the MATLAB and Julia programs.
 
-In place of the case a design of the general engine ([dfl_design]) may be given: `dfl_trend(-1)` and
-`dfl_trend(0)` are case DK, `dfl_trend(1)` case DG, and every other design has the envelope of the point-optimal
-statistic of the design ([pt_envelope()]). `engine` chooses between the two engines as in [ltratio_cdf()]; by default
-(`engine = "auto"`) the rule of the C router keeps the classical engine for the cases DK and DG (1.6 to 11 times
+In place of the case a design of the general engine (\link{dfl_design}) may be given: \code{dfl_trend(-1)} and
+\code{dfl_trend(0)} are case DK, \code{dfl_trend(1)} case DG, and every other design has the envelope of the point-optimal
+statistic of the design (\code{\link[=pt_envelope]{pt_envelope()}}). \code{engine} chooses between the two engines as in \code{\link[=ltratio_cdf]{ltratio_cdf()}}; by default
+(\code{engine = "auto"}) the rule of the C router keeps the classical engine for the cases DK and DG (1.6 to 11 times
 faster; its critical value is bisected to 1e-9).
 
-In case DK (and DU) the default (`method = "auto"` with `engine = "auto"`, `c <= -1e-4`) computes the critical value
-and the power by the single inversion of Bao and Kan (see [ltratio_lincdf()]), the critical value by regula falsi
-to 1e-12; `tol` is the tolerance of each inversion, `err = TRUE` returns the error estimates (the sum of the two
-inversions' estimates), and a warning names the points at which they exceed `tol` (`verified = TRUE` recomputes those
-by the engines). `method = "inversion"` forces it; `method = "engine"`, case DG, `engine = "classical"` or `"general"`
+In case DK (and DU) the default (\code{method = "auto"} with \code{engine = "auto"}, \code{c <= -1e-4}) computes the critical value
+and the power by the single inversion of Bao and Kan (see \code{\link[=ltratio_lincdf]{ltratio_lincdf()}}), the critical value by regula falsi
+to 1e-12; \code{tol} is the tolerance of each inversion, \code{err = TRUE} returns the error estimates (the sum of the two
+inversions' estimates), and a warning names the points at which they exceed \code{tol} (\code{verified = TRUE} recomputes those
+by the engines). \code{method = "inversion"} forces it; \code{method = "engine"}, case DG, \code{engine = "classical"} or \code{"general"}
 and \eqn{-10^{-4} < c < 0}{-1e-4 < c < 0} take the computation described above, which reproduces the values of
 earlier versions.
 }
@@ -73,8 +73,8 @@ power_envelope(-10, dfl_perron("C", 0.5))
 }
 \references{
 Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit
-  Root", Econometrica 64, 813-836.
+Root", Econometrica 64, 813-836.
 }
 \seealso{
-[ltratio_lincdf()], [ltratio_cdf()].
+\code{\link[=ltratio_lincdf]{ltratio_lincdf()}}, \code{\link[=ltratio_cdf]{ltratio_cdf()}}.
 }

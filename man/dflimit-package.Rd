@@ -16,43 +16,43 @@ the innovations may change over the sample, at known dates or along a path estim
 \details{
 The values come from the exact representations of Bao, Broda and Kan: the t-ratio's distribution function, density
 and quantiles from the form along parabolas of the lead paper's inversion formula, one method for every case and
-design (see [ltratio_cdf()]); the other functions from the lead paper's inversion formula on paths (the general
+design (see \code{\link[=ltratio_cdf]{ltratio_cdf()}}); the other functions from the lead paper's inversion formula on paths (the general
 engine) and, for the regressions without deterministic terms, with an intercept, and with an intercept and a trend,
 from the line and the conditional integral of its companion paper (the classical engine). They are computed by a
 multithreaded C engine, a port of the Julia reference implementation; the same functions, with the same names and
 arguments, exist in MATLAB, Julia and Python.
 
 \describe{
-  \item{[ltratio_cdf()], [ltratio_pdf()], [ltratio_icdf()], [ltratio_mom()]}{the t-ratio, for a design (any
-    deterministic terms, see [dfl_design]) or a case code: DK, DU, DT (zero or fixed start), SK, SU, ST (stationary
-    start) and DG (GLS-detrended trend case);}
-  \item{[coef_cdf()], [coef_icdf()]}{the coefficient statistic \eqn{n(\hat\phi - \phi_0)}{n(phi^ - phi0)};}
-  \item{[adfmax_cdf()], [adfmax_pdf()], [adfmax_icdf()]}{the ADFmax test of Leybourne (1995);}
-  \item{[ltratio_region()]}{the probability of a region \eqn{\{U \le g(V)\}}{{U <= g(V)}}, case DK;}
-  \item{[ltratio_lincdf()]}{the distribution of the linear form \eqn{U - aV}, cases DK and DG;}
-  \item{[power_envelope()]}{the asymptotic power envelope of Elliott, Rothenberg and Stock (1996);}
-  \item{[ltratio_threads()]}{the number of worker threads;}
-  \item{[dfl_design]}{the designs of the general engine (any deterministic terms), which the functions above take in
-    place of the case code (see the section Designs of [ltratio_cdf()]);}
-  \item{[dist_cdf()], [coef_pdf()], [lin_cdf()], [local_power()], [adfmax_quantile()]}{the general engine's own
-    functions;}
-  \item{[pt_cdf()], [lm_cdf()], [mza_cdf()]}{the companions for any design: the point-optimal statistic and the
-    power envelope, the LM statistic, MZ_alpha and MSB;}
-  \item{[dfl_volpath()], [cadf_c0()], [predictive_c0()], [hegy_t3_cdf()]}{the extensions of the limit: volatility and
-    persistence regimes (the argument `vol`), a normal component (`rho`: the covariate-augmented t-ratio, the
-    predictive regression) and the first seasonal t-ratio of Hylleberg, Engle, Granger and Yoo;}
-  \item{[dfl_variance_profile()]}{the variance profile of a series, a volatility path with one regime per observation,
-    at which the functions with `vol` give the p-value of the t-ratio when the innovation variance changes in an
-    unknown way.}
+\item{\code{\link[=ltratio_cdf]{ltratio_cdf()}}, \code{\link[=ltratio_pdf]{ltratio_pdf()}}, \code{\link[=ltratio_icdf]{ltratio_icdf()}}, \code{\link[=ltratio_mom]{ltratio_mom()}}}{the t-ratio, for a design (any
+deterministic terms, see \link{dfl_design}) or a case code: DK, DU, DT (zero or fixed start), SK, SU, ST (stationary
+start) and DG (GLS-detrended trend case);}
+\item{\code{\link[=coef_cdf]{coef_cdf()}}, \code{\link[=coef_icdf]{coef_icdf()}}}{the coefficient statistic \eqn{n(\hat\phi - \phi_0)}{n(phi^ - phi0)};}
+\item{\code{\link[=adfmax_cdf]{adfmax_cdf()}}, \code{\link[=adfmax_pdf]{adfmax_pdf()}}, \code{\link[=adfmax_icdf]{adfmax_icdf()}}}{the ADFmax test of Leybourne (1995);}
+\item{\code{\link[=ltratio_region]{ltratio_region()}}}{the probability of a region \eqn{\{U \le g(V)\}}{{U <= g(V)}}, case DK;}
+\item{\code{\link[=ltratio_lincdf]{ltratio_lincdf()}}}{the distribution of the linear form \eqn{U - aV}, cases DK and DG;}
+\item{\code{\link[=power_envelope]{power_envelope()}}}{the asymptotic power envelope of Elliott, Rothenberg and Stock (1996);}
+\item{\code{\link[=ltratio_threads]{ltratio_threads()}}}{the number of worker threads;}
+\item{\link{dfl_design}}{the designs of the general engine (any deterministic terms), which the functions above take in
+place of the case code (see the section Designs of \code{\link[=ltratio_cdf]{ltratio_cdf()}});}
+\item{\code{\link[=dist_cdf]{dist_cdf()}}, \code{\link[=coef_pdf]{coef_pdf()}}, \code{\link[=lin_cdf]{lin_cdf()}}, \code{\link[=local_power]{local_power()}}, \code{\link[=adfmax_quantile]{adfmax_quantile()}}}{the general engine's own
+functions;}
+\item{\code{\link[=pt_cdf]{pt_cdf()}}, \code{\link[=lm_cdf]{lm_cdf()}}, \code{\link[=mza_cdf]{mza_cdf()}}}{the companions for any design: the point-optimal statistic and the
+power envelope, the LM statistic, MZ_alpha and MSB;}
+\item{\code{\link[=dfl_volpath]{dfl_volpath()}}, \code{\link[=cadf_c0]{cadf_c0()}}, \code{\link[=predictive_c0]{predictive_c0()}}, \code{\link[=hegy_t3_cdf]{hegy_t3_cdf()}}}{the extensions of the limit: volatility and
+persistence regimes (the argument \code{vol}), a normal component (\code{rho}: the covariate-augmented t-ratio, the
+predictive regression) and the first seasonal t-ratio of Hylleberg, Engle, Granger and Yoo;}
+\item{\code{\link[=dfl_variance_profile]{dfl_variance_profile()}}}{the variance profile of a series, a volatility path with one regime per observation,
+at which the functions with \code{vol} give the p-value of the t-ratio when the innovation variance changes in an
+unknown way.}
 }
 }
 \references{
 Bao, Y., Broda, S. A. and Kan, R., "Exact Limiting Distributions of Unit Root t-Ratios", working paper,
-  2026, \doi{10.2139/ssrn.7745921}.
+2026, \doi{10.2139/ssrn.7745921}.
 
-  Bao, Y., Broda, S. A. and Kan, R., "Low-Rank Representations of the Classical Dickey-Fuller Limits, with an
-  Extension to Predictive Regressions", working paper, 2026,
-  \doi{10.2139/ssrn.7725619}.
+Bao, Y., Broda, S. A. and Kan, R., "Low-Rank Representations of the Classical Dickey-Fuller Limits, with an
+Extension to Predictive Regressions", working paper, 2026,
+\doi{10.2139/ssrn.7725619}.
 }
 \seealso{
 Useful links:

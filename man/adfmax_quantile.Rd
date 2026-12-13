@@ -20,12 +20,12 @@ region_prob(
 \arguments{
 \item{p}{Numeric vector or array of probabilities in (0, 1).}
 
-\item{D}{A design ([dfl_design]).}
+\item{D}{A design (\link{dfl_design}).}
 
 \item{c}{The local-to-unity parameter, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}.}
 
-\item{start}{The start: `"zero"`, `"fixed"` (with `gamma0`) or `"stationary"` (`c < 0`); `NULL` (the default) is
-`"fixed"` where `gamma0` is not 0 and `"zero"` otherwise.}
+\item{start}{The start: \code{"zero"}, \code{"fixed"} (with \code{gamma0}) or \code{"stationary"} (\code{c < 0}); \code{NULL} (the default) is
+\code{"fixed"} where \code{gamma0} is not 0 and \code{"zero"} otherwise.}
 
 \item{gamma0}{The fixed start \eqn{J(0) = \gamma_0}{J(0) = gamma0}.}
 
@@ -35,26 +35,26 @@ region_prob(
 
 \item{bnd}{The boundary, a list (see Details).}
 
-\item{gls}{`NULL` (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS detrending at
+\item{gls}{\code{NULL} (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS detrending at
 \eqn{1 + \bar c/n}{1 + cbar/n}.}
 
-\item{verified}{`FALSE` (the default): one evaluation; `TRUE`: a check. For `dist_cdf()`, `dist_pdf()` and
-`dist_quantile()` a second evaluation by the old checked engines, with a warning where the two differ (see
+\item{verified}{\code{FALSE} (the default): one evaluation; \code{TRUE}: a check. For \code{dist_cdf()}, \code{dist_pdf()} and
+\code{dist_quantile()} a second evaluation by the old checked engines, with a warning where the two differ (see
 Details); for the general engine's other functions its checked computation (a second evaluation by other rules on a
 steeper path, and a third with doubled rules where the two differ by more than 1e-9, with a warning where the last
 two still differ).}
 }
 \value{
-`adfmax_quantile()`: the quantiles, with the attributes of `p`; `region_prob()`: the probability.
+\code{adfmax_quantile()}: the quantiles, with the attributes of \code{p}; \code{region_prob()}: the probability.
 }
 \description{
-`adfmax_quantile()` gives the quantiles of the limit of the ADFmax statistic of Leybourne (1995) for any design
-([dfl_design]), by Newton's method from `x0` on the distribution function of the general engine (which
-[adfmax_cdf()] and [adfmax_pdf()] give with a design or with `engine = "general"`). `region_prob()` gives
+\code{adfmax_quantile()} gives the quantiles of the limit of the ADFmax statistic of Leybourne (1995) for any design
+(\link{dfl_design}), by Newton's method from \code{x0} on the distribution function of the general engine (which
+\code{\link[=adfmax_cdf]{adfmax_cdf()}} and \code{\link[=adfmax_pdf]{adfmax_pdf()}} give with a design or with \code{engine = "general"}). \code{region_prob()} gives
 \eqn{P\{U \le g(V)\}}{P{U <= g(V)}} for the boundaries that the general engine has: the line
-\eqn{g(v) = b + a v} (`bnd = list(type = "line", a = , b = )`) and the parabola of the t-ratio
-\eqn{g(v) = x \sqrt{v} + c_0 v}{g(v) = x sqrt(v) + c0 v} (`list(type = "parabola", x = , c0 = 0)`); the parabola, the
-t-ratio's region, by the formula along parabolas (as [dist_cdf()], with its range of `c`; by the previous engines
+\eqn{g(v) = b + a v} (\code{bnd = list(type = "line", a = , b = )}) and the parabola of the t-ratio
+\eqn{g(v) = x \sqrt{v} + c_0 v}{g(v) = x sqrt(v) + c0 v} (\code{list(type = "parabola", x = , c0 = 0)}); the parabola, the
+t-ratio's region, by the formula along parabolas (as \code{\link[=dist_cdf]{dist_cdf()}}, with its range of \code{c}; by the previous engines
 until December 2026), the line by the contour integral.
 }
 \examples{
@@ -63,8 +63,8 @@ region_prob(list(type = "line", a = -3.5, b = -0.2639), dfl_trend(-1))   # 0.05
 }
 \references{
 Leybourne, S. J. (1995), "Testing for Unit Roots Using Forward and Reverse Dickey-Fuller
-  Regressions", Oxford Bulletin of Economics and Statistics 57, 559-571.
+Regressions", Oxford Bulletin of Economics and Statistics 57, 559-571.
 }
 \seealso{
-[adfmax_cdf()], [ltratio_region()].
+\code{\link[=adfmax_cdf]{adfmax_cdf()}}, \code{\link[=ltratio_region]{ltratio_region()}}.
 }

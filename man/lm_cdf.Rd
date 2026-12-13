@@ -13,32 +13,32 @@ lm_quantile(p, D, c = 0)
 lm_power(c, D, level = 0.05)
 }
 \arguments{
-\item{x}{Numeric vector or array of points. `-Inf`, `Inf` and `NaN` give 0, 1 and `NaN`.}
+\item{x}{Numeric vector or array of points. \code{-Inf}, \code{Inf} and \code{NaN} give 0, 1 and \code{NaN}.}
 
-\item{D}{A design ([dfl_design]) with a linear trend among its regressors and the constant in their span.}
+\item{D}{A design (\link{dfl_design}) with a linear trend among its regressors and the constant in their span.}
 
-\item{c}{`lm_cdf()`, `lm_quantile()`: the local-to-unity parameter. `lm_power()`: numeric vector or array of them.}
+\item{c}{\code{lm_cdf()}, \code{lm_quantile()}: the local-to-unity parameter. \code{lm_power()}: numeric vector or array of them.}
 
 \item{p}{Numeric vector or array of probabilities in (0, 1).}
 
 \item{level}{The level of the test.}
 }
 \value{
-A numeric vector with the attributes of `x`, `p` or `c`.
+A numeric vector with the attributes of \code{x}, \code{p} or \code{c}.
 }
 \description{
 The limit of the LM (score) statistic of Schmidt and Phillips (1992) and Amsler and Lee (1995), with the breaks of
 the design, under \eqn{\phi = 1 + c/n}{phi = 1 + c/n}, zero start: its limit is \eqn{-1/(2\sqrt{V})}{-1/(2
 sqrt(V))} with \eqn{V} the integral of the square of the detrended partial sums, whose law is one inversion of the
-transform of \eqn{V} on a path of its own. The design ([dfl_design]) must contain a linear trend, and its span the
+transform of \eqn{V} on a path of its own. The design (\link{dfl_design}) must contain a linear trend, and its span the
 constant: the limit holds only for trend functions whose span contains the constant (the LM regression estimates the
-level from the first observation), and for any other design (`exp(r)` alone or `r` alone, say) the three functions
+level from the first observation), and for any other design (\code{exp(r)} alone or \code{r} alone, say) the three functions
 raise an error (decided on the values of the piecewise polynomial design at Chebyshev points of each piece: exactly
-for polynomial trends, breaks and dummies, to 1e-6 for the interpolants of [dfl_fdesign()] and
-[dfl_design_from_matrix()]). `lm_cdf()` gives the
-distribution function, `lm_quantile()` the quantiles and `lm_power()` the power at `c` of the level-`level` test (its
-critical value at the unit root in the attribute `critical`). `c` must be at most 10 (above, the inversion is not
-accurate: off by 2e-7 at `c = 12` and by 3e-5 at `c = 15`), and an error is raised beyond.
+for polynomial trends, breaks and dummies, to 1e-6 for the interpolants of \code{\link[=dfl_fdesign]{dfl_fdesign()}} and
+\code{\link[=dfl_design_from_matrix]{dfl_design_from_matrix()}}). \code{lm_cdf()} gives the
+distribution function, \code{lm_quantile()} the quantiles and \code{lm_power()} the power at \code{c} of the level-\code{level} test (its
+critical value at the unit root in the attribute \code{critical}). \code{c} must be at most 10 (above, the inversion is not
+accurate: off by 2e-7 at \code{c = 12} and by 3e-5 at \code{c = 15}), and an error is raised beyond.
 }
 \examples{
 lm_quantile(0.05, dfl_trend(1))       # -3.0230: the 5\% critical value, linear trend
@@ -46,11 +46,11 @@ lm_power(c(-5, -10), dfl_perron("B", 0.5))
 }
 \references{
 Schmidt, P. and Phillips, P. C. B. (1992), "LM Tests for a Unit Root in the Presence of Deterministic
-  Trends", Oxford Bulletin of Economics and Statistics 54, 257-287.
+Trends", Oxford Bulletin of Economics and Statistics 54, 257-287.
 
-  Amsler, C. and Lee, J. (1995), "An LM Test for a Unit Root in the Presence of a Structural Change", Econometric
-  Theory 11, 359-368.
+Amsler, C. and Lee, J. (1995), "An LM Test for a Unit Root in the Presence of a Structural Change", Econometric
+Theory 11, 359-368.
 }
 \seealso{
-[pt_cdf()], [dist_cdf()].
+\code{\link[=pt_cdf]{pt_cdf()}}, \code{\link[=dist_cdf]{dist_cdf()}}.
 }

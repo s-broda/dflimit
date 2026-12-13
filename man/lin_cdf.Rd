@@ -29,24 +29,24 @@ v_cdf(v, D, c = 0, start = NULL, gamma0 = 0, gls = NULL)
 v_pdf(v, D, c = 0, start = NULL, gamma0 = 0, gls = NULL)
 }
 \arguments{
-\item{b}{Numeric vector or array of points. `-Inf`, `Inf` and `NaN` give 0, 1 (density 0) and `NaN`.}
+\item{b}{Numeric vector or array of points. \code{-Inf}, \code{Inf} and \code{NaN} give 0, 1 (density 0) and \code{NaN}.}
 
-\item{a}{The coefficient of \eqn{V}, a single number; `NaN` for the law of \eqn{V}.}
+\item{a}{The coefficient of \eqn{V}, a single number; \code{NaN} for the law of \eqn{V}.}
 
-\item{D}{A design ([dfl_design]).}
+\item{D}{A design (\link{dfl_design}).}
 
 \item{c}{The local-to-unity parameter, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}.}
 
-\item{start}{The start: `"zero"`, `"fixed"` (with `gamma0`) or `"stationary"` (`c < 0`); `NULL` (the default) is
-`"fixed"` where `gamma0` is not 0 and `"zero"` otherwise.}
+\item{start}{The start: \code{"zero"}, \code{"fixed"} (with \code{gamma0}) or \code{"stationary"} (\code{c < 0}); \code{NULL} (the default) is
+\code{"fixed"} where \code{gamma0} is not 0 and \code{"zero"} otherwise.}
 
 \item{gamma0}{The fixed start \eqn{J(0) = \gamma_0}{J(0) = gamma0}.}
 
-\item{gls}{`NULL` (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS detrending at
+\item{gls}{\code{NULL} (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS detrending at
 \eqn{1 + \bar c/n}{1 + cbar/n}.}
 
-\item{verified}{`FALSE` (the default): one evaluation; `TRUE`: a check. For `dist_cdf()`, `dist_pdf()` and
-`dist_quantile()` a second evaluation by the old checked engines, with a warning where the two differ (see
+\item{verified}{\code{FALSE} (the default): one evaluation; \code{TRUE}: a check. For \code{dist_cdf()}, \code{dist_pdf()} and
+\code{dist_quantile()} a second evaluation by the old checked engines, with a warning where the two differ (see
 Details); for the general engine's other functions its checked computation (a second evaluation by other rules on a
 steeper path, and a third with doubled rules where the two differ by more than 1e-9, with a warning where the last
 two still differ).}
@@ -60,15 +60,15 @@ two still differ).}
 \item{v}{Numeric vector or array of points of \eqn{V}.}
 }
 \value{
-A numeric vector with the attributes of `b`, `p` or `v`.
+A numeric vector with the attributes of \code{b}, \code{p} or \code{v}.
 }
 \description{
-`lin_cdf()` and `lin_pdf()` give the limit of \eqn{P(U - aV \le b)}{P(U - aV <= b)} and its density for any design
-([dfl_design]; \eqn{U} and \eqn{V} as in [dist_cdf()]), `lin_quantile()` its quantiles (Newton's method from
-`b0`), and `v_cdf()` and `v_pdf()` the law of \eqn{V} (`a = NaN` in `lin_cdf()`), by the inversion on paths around
+\code{lin_cdf()} and \code{lin_pdf()} give the limit of \eqn{P(U - aV \le b)}{P(U - aV <= b)} and its density for any design
+(\link{dfl_design}; \eqn{U} and \eqn{V} as in \code{\link[=dist_cdf]{dist_cdf()}}), \code{lin_quantile()} its quantiles (Newton's method from
+\code{b0}), and \code{v_cdf()} and \code{v_pdf()} the law of \eqn{V} (\code{a = NaN} in \code{lin_cdf()}), by the inversion on paths around
 the roots of the general engine, which takes \eqn{U - aV \le b}{U - aV <= b} as the event below a parabola in
-\eqn{\sqrt{V}}{sqrt(V)}. [ltratio_lincdf()] with a design is the same where the classical engine does not take it.
-The law of \eqn{V} is 0 at `v <= 0` (\eqn{V > 0}).
+\eqn{\sqrt{V}}{sqrt(V)}. \code{\link[=ltratio_lincdf]{ltratio_lincdf()}} with a design is the same where the classical engine does not take it.
+The law of \eqn{V} is 0 at \code{v <= 0} (\eqn{V > 0}).
 }
 \examples{
 D <- dfl_trend(1)
@@ -77,5 +77,5 @@ lin_quantile(0.05, -3.5, dfl_trend(-1))         # -0.2639: the point-optimal tes
 v_cdf(c(0.02, 0.2), dfl_perron("B", 0.5), -5)
 }
 \seealso{
-[ltratio_lincdf()], [pt_cdf()], [dist_cdf()].
+\code{\link[=ltratio_lincdf]{ltratio_lincdf()}}, \code{\link[=pt_cdf]{pt_cdf()}}, \code{\link[=dist_cdf]{dist_cdf()}}.
 }

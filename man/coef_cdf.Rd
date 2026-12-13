@@ -51,10 +51,10 @@ coef_mom(
 )
 }
 \arguments{
-\item{y}{Numeric vector or array of points. `-Inf`, `Inf` and `NaN` give 0, 1 and `NaN`.}
+\item{y}{Numeric vector or array of points. \code{-Inf}, \code{Inf} and \code{NaN} give 0, 1 and \code{NaN}.}
 
-\item{cas}{The case, one of `"DK"`, `"DU"`, `"DT"`, `"SK"`, `"SU"`, `"ST"`, `"DG"` (see the section Cases), or a
-design of the general engine ([dfl_design]; see the section Engines).}
+\item{cas}{The case, one of \code{"DK"}, \code{"DU"}, \code{"DT"}, \code{"SK"}, \code{"SU"}, \code{"ST"}, \code{"DG"} (see the section Cases), or a
+design of the general engine (\link{dfl_design}; see the section Engines).}
 
 \item{c}{The local-to-unity parameter \eqn{c}, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}.}
 
@@ -62,76 +62,75 @@ design of the general engine ([dfl_design]; see the section Engines).}
 
 \item{g0}{The fixed start, \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)} (cases DK, DU, DT).}
 
-\item{method}{`"auto"` (the default), `"inversion"` (the single inversion of Bao and Kan), `"engine"` (the engines'
-computation of before), or a representation of the t-ratio (`"single"` or `"line"`, `"double"` or
-`"conditional"`, `"contour"`), which takes the engines.}
+\item{method}{\code{"auto"} (the default), \code{"inversion"} (the single inversion of Bao and Kan), \code{"engine"} (the engines'
+computation of before), or a representation of the t-ratio (\code{"single"} or \code{"line"}, \code{"double"} or
+\code{"conditional"}, \code{"contour"}), which takes the engines.}
 
-\item{verified}{`FALSE` (the default): one evaluation by one method; `TRUE`: the checked computation (see the
-section Methods and ranges; with the general engine, a second evaluation by other rules, see [dist_cdf()]).}
+\item{verified}{\code{FALSE} (the default): one evaluation by one method; \code{TRUE}: the checked computation (see the
+section Methods and ranges; with the general engine, a second evaluation by other rules, see \code{\link[=dist_cdf]{dist_cdf()}}).}
 
-\item{engine}{`"auto"` (the default), `"classical"` or `"general"` (see the section Engines).}
+\item{engine}{\code{"auto"} (the default), \code{"classical"} or \code{"general"} (see the section Engines).}
 
-\item{start}{With a design: the start, `"zero"`, `"fixed"` (with `g0`) or `"stationary"`; `NULL` (the default) is
-`"fixed"` where `g0` is not 0 and `"zero"` otherwise. With a case code it must be `NULL` (the code names the
+\item{start}{With a design: the start, \code{"zero"}, \code{"fixed"} (with \code{g0}) or \code{"stationary"}; \code{NULL} (the default) is
+\code{"fixed"} where \code{g0} is not 0 and \code{"zero"} otherwise. With a case code it must be \code{NULL} (the code names the
 start).}
 
-\item{gls}{With a design: `NULL` (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS
-detrending at \eqn{1 + \bar c/n}{1 + cbar/n}. With a case code it must be `NULL`.}
+\item{gls}{With a design: \code{NULL} (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS
+detrending at \eqn{1 + \bar c/n}{1 + cbar/n}. With a case code it must be \code{NULL}.}
 
-\item{tol}{`coef_cdf()`: the absolute tolerance of each value of the single inversion (1e-12); `coef_icdf()`: the width
-of the final bracket; `coef_mom()`: the relative tolerance of the quadrature (1e-10).}
+\item{tol}{\code{coef_cdf()}: the absolute tolerance of each value of the single inversion (1e-12); \code{coef_icdf()}: the width
+of the final bracket; \code{coef_mom()}: the relative tolerance of the quadrature (1e-10).}
 
-\item{err}{`TRUE`: a list of the values (`value`) and their error estimates (`err`; `NaN` where the engines computed).}
+\item{err}{\code{TRUE}: a list of the values (\code{value}) and their error estimates (\code{err}; \code{NaN} where the engines computed).}
 
-\item{p}{`coef_icdf()`: numeric vector or array of probabilities in (0, 1); `coef_mom()`: the number of moments.}
+\item{p}{\code{coef_icdf()}: numeric vector or array of probabilities in (0, 1); \code{coef_mom()}: the number of moments.}
 }
 \value{
-`coef_cdf()`: the distribution function, with the attributes of `y`; `coef_icdf()`: the quantiles, with the
-  attributes of `p`; `coef_mom()`: the moments \eqn{E[\{(U - c_0 V)/V\}^j]}{E[{(U - c0 V)/V}^j]}, \eqn{j = 1..p};
-  with `err = TRUE` a list (`value`, `err`).
+\code{coef_cdf()}: the distribution function, with the attributes of \code{y}; \code{coef_icdf()}: the quantiles, with the
+attributes of \code{p}; \code{coef_mom()}: the moments \eqn{E[\{(U - c_0 V)/V\}^j]}{E[{(U - c0 V)/V}^j]}, \eqn{j = 1..p};
+with \code{err = TRUE} a list (\code{value}, \code{err}).
 }
 \description{
-`coef_cdf()` gives the limit of \eqn{P[n(\hat\phi - \phi_0) \le y]}{P[n(phi^ - phi0) <= y]} for the least squares
-estimate \eqn{\hat\phi}{phi^} of \eqn{\phi}{phi} in the regression of [ltratio_cdf()], under
-\eqn{\phi = 1 + c/n}{phi = 1 + c/n}, with \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n} (`c0`, default 0: the
-coefficient test of Dickey and Fuller, \eqn{n(\hat\phi - 1)}{n(phi^ - 1)}). `coef_icdf()` gives its quantiles and
-`coef_mom()` its moments; [coef_pdf()] its density.
+\code{coef_cdf()} gives the limit of \eqn{P[n(\hat\phi - \phi_0) \le y]}{P[n(phi^ - phi0) <= y]} for the least squares
+estimate \eqn{\hat\phi}{phi^} of \eqn{\phi}{phi} in the regression of \code{\link[=ltratio_cdf]{ltratio_cdf()}}, under
+\eqn{\phi = 1 + c/n}{phi = 1 + c/n}, with \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n} (\code{c0}, default 0: the
+coefficient test of Dickey and Fuller, \eqn{n(\hat\phi - 1)}{n(phi^ - 1)}). \code{coef_icdf()} gives its quantiles and
+\code{coef_mom()} its moments; \code{\link[=coef_pdf]{coef_pdf()}} its density.
 }
 \details{
 The limit is \eqn{(U - c_0 V)/V}{(U - c0 V)/V}, so that \eqn{P[(U - c_0 V)/V \le y] = P[U - (c_0 + y)V \le 0]}{P[(U
 - c0 V)/V <= y] = P[U - (c0 + y)V <= 0]}.
 
-In the cases DK, DU, DT (zero or fixed start `g0`) and SK, SU, ST the default (`method = "auto"` with `engine =
-"auto"`, up to `c = 20`) is the single inversion of the joint characteristic function along the ray of the half-plane,
+In the cases DK, DU, DT (zero or fixed start \code{g0}) and SK, SU, ST the default (\code{method = "auto"} with \code{engine = "auto"}, up to \code{c = 20}) is the single inversion of the joint characteristic function along the ray of the half-plane,
 the method of Yong Bao and Raymond Kan, "Exact Finite-Sample Distribution and Moments of the Least Squares Estimator in
 First-Order Autoregressions: O(1) Algorithms": adaptive quadrature over decades, the tail completed by integration by
 parts with the derivatives from jets, the closed-form transform with the branch fixed at each point, one evaluation
-with an error estimate per value (the C engine's `dfl_engine_coef_x`, as `coef_cdf` of DFLimit.jl and the MATLAB
-programs). `tol` is its absolute tolerance, `err = TRUE` returns the estimates as well, and a warning names the points
-at which they exceed it. `method = "inversion"` forces it (also above `c = 20`); `method = "engine"` is the computation
+with an error estimate per value (the C engine's \code{dfl_engine_coef_x}, as \code{coef_cdf} of DFLimit.jl and the MATLAB
+programs). \code{tol} is its absolute tolerance, \code{err = TRUE} returns the estimates as well, and a warning names the points
+at which they exceed it. \code{method = "inversion"} forces it (also above \code{c = 20}); \code{method = "engine"} is the computation
 of before, the distribution function of the t-ratio at 0 with the local null value \eqn{c_0 + y}{c0 + y}
-(`ltratio_cdf(0, cas, c, c0 = c0 + y, g0)`, with its choice of engine and representation), which reproduces the
-values of earlier versions; the t-ratio's representations (`"single"` or `"line"`, `"double"` or `"conditional"`,
-`"contour"`), `engine = "classical"` or `"general"` and case DG take that computation too. `verified = TRUE` keeps the
-values of the single inversion whose estimate meets `tol` and recomputes the others by the engines' checked
-computation. `coef_icdf()` finds each quantile by the Illinois variant of regula falsi to the width `tol`: by default
+(\code{ltratio_cdf(0, cas, c, c0 = c0 + y, g0)}, with its choice of engine and representation), which reproduces the
+values of earlier versions; the t-ratio's representations (\code{"single"} or \code{"line"}, \code{"double"} or \code{"conditional"},
+\code{"contour"}), \code{engine = "classical"} or \code{"general"} and case DG take that computation too. \code{verified = TRUE} keeps the
+values of the single inversion whose estimate meets \code{tol} and recomputes the others by the engines' checked
+computation. \code{coef_icdf()} finds each quantile by the Illinois variant of regula falsi to the width \code{tol}: by default
 on the single inversion's distribution function (tolerance 1e-12) from the bracket \eqn{E[U - cV]/E[V]}{E[U - cV]/E[V]}
--/+ twice the scale of the ratio (`err = TRUE`: the estimate of the distribution function at the quantile divided by
-the density there), otherwise on the engines' distribution function from a bracket grown from `[-40, 10]`.
+-/+ twice the scale of the ratio (\code{err = TRUE}: the estimate of the distribution function at the quantile divided by
+the density there), otherwise on the engines' distribution function from a bracket grown from \verb{[-40, 10]}.
 }
 \section{Cases}{
 
-`cas` is a two-letter code, the initial observation (`D`: deterministic, i.e. fixed; `S`: drawn from the
-stationary distribution, which requires `c <= -1e-4`: closer to zero the variance \eqn{-1/(2c)} of the start is
+\code{cas} is a two-letter code, the initial observation (\code{D}: deterministic, i.e. fixed; \code{S}: drawn from the
+stationary distribution, which requires \code{c <= -1e-4}: closer to zero the variance \eqn{-1/(2c)} of the start is
 too large for the quadrature, and the functions raise an error) followed by the deterministic terms of the regression
-(`K`: none, the intercept is known to be zero; `U`: an unknown intercept; `T`: an intercept and a trend):
+(\code{K}: none, the intercept is known to be zero; \code{U}: an unknown intercept; \code{T}: an intercept and a trend):
 \describe{
-  \item{`"DK"`, `"DU"`, `"DT"`}{the statistics \eqn{\tau}{tau}, \eqn{\tau_\mu}{tau_mu},
-    \eqn{\tau_\tau}{tau_tau}, with the start \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)}
-    (`g0`, default 0);}
-  \item{`"SK"`, `"SU"`, `"ST"`}{the same regressions with a stationary start;}
-  \item{`"DG"`}{the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996), detrended at
-    \eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start.}
+\item{\code{"DK"}, \code{"DU"}, \code{"DT"}}{the statistics \eqn{\tau}{tau}, \eqn{\tau_\mu}{tau_mu},
+\eqn{\tau_\tau}{tau_tau}, with the start \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)}
+(\code{g0}, default 0);}
+\item{\code{"SK"}, \code{"SU"}, \code{"ST"}}{the same regressions with a stationary start;}
+\item{\code{"DG"}}{the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996), detrended at
+\eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start.}
 }
 }
 
@@ -140,27 +139,27 @@ too large for the quadrature, and the functions raise an error) followed by the 
 The package holds two engines. The classical engine computes the cases above by the line, conditional and contour
 integral representations. The general engine computes the same limits for any piecewise smooth deterministic design
 (polynomial trends of any order, breaks in level and slope at several dates, regressors given by a function or by the
-regressor matrix of a sample, GLS detrending, the statistic that detrends first; see [dfl_design]) by the inversion
+regressor matrix of a sample, GLS detrending, the statistic that detrends first; see \link{dfl_design}) by the inversion
 formula on paths around the singularities of the moment generating function in its first argument, the inversion on
-paths around the roots. In place of the case code `cas` a design may be given, with the start by `g0` (a fixed start)
-or `start = "stationary"`, and GLS detrending by `gls`; a design that is a classical case is that case:
-`dfl_trend(0)` is case DU, with `start = "stationary"` case SU, and `dfl_trend(1)` with `gls = -13.5` is case DG.
+paths around the roots. In place of the case code \code{cas} a design may be given, with the start by \code{g0} (a fixed start)
+or \code{start = "stationary"}, and GLS detrending by \code{gls}; a design that is a classical case is that case:
+\code{dfl_trend(0)} is case DU, with \code{start = "stationary"} case SU, and \code{dfl_trend(1)} with \code{gls = -13.5} is case DG.
 
-`engine = "auto"` takes, for a computation that the classical engine accepts (a case code, or a design that is a
+\code{engine = "auto"} takes, for a computation that the classical engine accepts (a case code, or a design that is a
 classical case within the classical engine's checks of the arguments), the faster of the two engines at the same
 accuracy, or the more accurate where they differ, by a rule measured on the two engines (for the t-ratio point by
-point: the general engine for instance with a stationary start and `c0 != 0`, with a zero start and `c0 > 0` near the
+point: the general engine for instance with a stationary start and \code{c0 != 0}, with a zero start and \code{c0 > 0} near the
 unit root, and far below it; the values below 1e-3 of the general engine go back to the classical conditional
-integral, whose error is relative), and the general engine for every other design. `"classical"` forces the classical
-engine (an error for a design it does not have) and `"general"` the general one (without the classical engine's
-checks; `method` then names the general engine's own: `"auto"`, `"line"`, the line integral with the explicit kernel,
-or `"paths"`, the inversion on paths around the roots, see [dist_cdf()]). With `engine = "auto"`, a `method` other than
-`"auto"` and `verified = TRUE` keep the classical engine for a classical case; for a design the classical engine does
-not have, `method = "line"` or `"paths"` forces the general engine's line integral or its paths, and for a design that
-is a classical case `"line"` is the classical line integral and `"paths"` the general engine's paths. `"auto"` is the default, for a case code as for a design: where it takes
+integral, whose error is relative), and the general engine for every other design. \code{"classical"} forces the classical
+engine (an error for a design it does not have) and \code{"general"} the general one (without the classical engine's
+checks; \code{method} then names the general engine's own: \code{"auto"}, \code{"line"}, the line integral with the explicit kernel,
+or \code{"paths"}, the inversion on paths around the roots, see \code{\link[=dist_cdf]{dist_cdf()}}). With \code{engine = "auto"}, a \code{method} other than
+\code{"auto"} and \code{verified = TRUE} keep the classical engine for a classical case; for a design the classical engine does
+not have, \code{method = "line"} or \code{"paths"} forces the general engine's line integral or its paths, and for a design that
+is a classical case \code{"line"} is the classical line integral and \code{"paths"} the general engine's paths. \code{"auto"} is the default, for a case code as for a design: where it takes
 the general engine for a case code the two engines agree to about 1e-9 (the values move in the tenth digit or below
-against the earlier versions of the package), and `engine = "classical"` gives the values of the classical engine, those
-of the earlier versions. The functions of the general engine itself, with all its options, are [dist_cdf()] and the others
+against the earlier versions of the package), and \code{engine = "classical"} gives the values of the classical engine, those
+of the earlier versions. The functions of the general engine itself, with all its options, are \code{\link[=dist_cdf]{dist_cdf()}} and the others
 listed there.
 }
 
@@ -171,5 +170,5 @@ coef_mom(1, "DK")                # -1.7814: the mean of n(phi^ - 1) at the unit 
 coef_cdf(-20, dfl_perron("A", 0.5))
 }
 \seealso{
-[ltratio_cdf()], [coef_pdf()], [coef_quantile()].
+\code{\link[=ltratio_cdf]{ltratio_cdf()}}, \code{\link[=coef_pdf]{coef_pdf()}}, \code{\link[=coef_quantile]{coef_quantile()}}.
 }

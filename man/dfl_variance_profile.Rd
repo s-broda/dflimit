@@ -7,50 +7,50 @@
 dfl_variance_profile(y, D, lags = 0, residuals = "null")
 }
 \arguments{
-\item{y}{The series, a numeric vector of finite values (at least `2 lags + K + 6` of them, `K` the number of trend
-functions of `D`).}
+\item{y}{The series, a numeric vector of finite values (at least \verb{2 lags + K + 6} of them, \code{K} the number of trend
+functions of \code{D}).}
 
-\item{D}{The design of the statistic ([dfl_design]; with [dfl_detrend_first()] the trend functions of its design).}
+\item{D}{The design of the statistic (\link{dfl_design}; with \code{\link[=dfl_detrend_first]{dfl_detrend_first()}} the trend functions of its design).}
 
 \item{lags}{The number of lagged differences of the regression of the statistic, a non-negative integer.}
 
-\item{residuals}{`"null"` (the default; the unit root imposed) or `"level"` (the regression with the lagged level).}
+\item{residuals}{\code{"null"} (the default; the unit root imposed) or \code{"level"} (the regression with the lagged level).}
 }
 \value{
-A volatility path (class `"dfl_volpath"`, as [dfl_volpath()] makes it) with `n` regimes, the break dates
-  \eqn{t/n}, \eqn{t = 1, \dots, n - 1}{t = 1..n - 1}, and the scaled standard deviations `om`.
+A volatility path (class \code{"dfl_volpath"}, as \code{\link[=dfl_volpath]{dfl_volpath()}} makes it) with \code{n} regimes, the break dates
+\eqn{t/n}, \eqn{t = 1, \dots, n - 1}{t = 1..n - 1}, and the scaled standard deviations \code{om}.
 }
 \description{
 The variance profile of the series \eqn{y = (y_1, \dots, y_n)}{y = (y_1, ..., y_n)} estimated with one regime per
-observation, for the design `D`: the path `vol` at which [dist_cdf()], [dist_pdf()], [dist_quantile()],
-[ltratio_cdf()], ... compute the limit of the t-ratio when the innovation variance changes over the sample in an
+observation, for the design \code{D}: the path \code{vol} at which \code{\link[=dist_cdf]{dist_cdf()}}, \code{\link[=dist_pdf]{dist_pdf()}}, \code{\link[=dist_quantile]{dist_quantile()}},
+\code{\link[=ltratio_cdf]{ltratio_cdf()}}, ... compute the limit of the t-ratio when the innovation variance changes over the sample in an
 unknown way (the estimator of the proposition "An estimated variance path" of the paper "Exact Limiting Distributions
 of Unit Root t-Ratios"; with the null hypothesis imposed it is the estimator of Cavaliere and Taylor (2007, Remark
-4.1), for trend functions that may break). `lags` is the number of lagged differences of the regression of the
-statistic. The function is `variance_profile` of DFLimit.jl (with the prefix of the package's constructors, as
-[dfl_volpath()]), computed by the C engine (`dfl_variance_profile`).
+4.1), for trend functions that may break). \code{lags} is the number of lagged differences of the regression of the
+statistic. The function is \code{variance_profile} of DFLimit.jl (with the prefix of the package's constructors, as
+\code{\link[=dfl_volpath]{dfl_volpath()}}), computed by the C engine (\code{dfl_variance_profile}).
 }
 \details{
-`residuals = "null"` (the default), the unit root imposed, in two steps:
+\code{residuals = "null"} (the default), the unit root imposed, in two steps:
 \enumerate{
-  \item the differences \eqn{\Delta y_t}{Delta y_t}, \eqn{t = 2, \dots, n}{t = 2..n}, are regressed on the differenced
-    trend functions \eqn{\Delta d_t = d(t/n) - d((t-1)/n)}{Delta d_t = d(t/n) - d((t-1)/n)}, columns that vanish
-    dropped and the jumps of \eqn{d} left in (a break in the level is an impulse, which fits its observation);
-    residuals \eqn{u_t};
-  \item \eqn{u_t} is regressed on its own `lags` lags, without other regressors, \eqn{t = \mathit{lags} + 2, \dots,
+\item the differences \eqn{\Delta y_t}{Delta y_t}, \eqn{t = 2, \dots, n}{t = 2..n}, are regressed on the differenced
+trend functions \eqn{\Delta d_t = d(t/n) - d((t-1)/n)}{Delta d_t = d(t/n) - d((t-1)/n)}, columns that vanish
+dropped and the jumps of \eqn{d} left in (a break in the level is an impulse, which fits its observation);
+residuals \eqn{u_t};
+\item \eqn{u_t} is regressed on its own \code{lags} lags, without other regressors, \eqn{t = \mathit{lags} + 2, \dots,
     n}{t = lags + 2..n}; residuals \eqn{e_t};
-  \item the squared residual of an observation that follows a jump of \eqn{d} is replaced by that of the next
-    observation, and those of the first `lags + 1` observations, for which step 2 has none, by the mean of the first
-    `lags + 1` it has;
-  \item the path has the standard deviation \eqn{|e_t|} on the \eqn{t}-th of \eqn{n} intervals of equal length
-    ([dfl_volpath()] scales it).
+\item the squared residual of an observation that follows a jump of \eqn{d} is replaced by that of the next
+observation, and those of the first \code{lags + 1} observations, for which step 2 has none, by the mean of the first
+\code{lags + 1} it has;
+\item the path has the standard deviation \eqn{|e_t|} on the \eqn{t}-th of \eqn{n} intervals of equal length
+(\code{\link[=dfl_volpath]{dfl_volpath()}} scales it).
 }
 
-`residuals = "level"`: the residuals of the one-step regression instead, \eqn{\Delta y_t}{Delta y_t} on the trend
+\code{residuals = "level"}: the residuals of the one-step regression instead, \eqn{\Delta y_t}{Delta y_t} on the trend
 functions \eqn{d(t/n)}, an impulse for each observation that follows a jump of \eqn{d}, the lagged level
-\eqn{y_{t-1}} and `lags` lagged differences, \eqn{t = \mathit{lags} + 2, \dots, n}{t = lags + 2..n}, with step 3 as
+\eqn{y_{t-1}} and \code{lags} lagged differences, \eqn{t = \mathit{lags} + 2, \dots, n}{t = lags + 2..n}, with step 3 as
 above. It estimates the same profile, but the test then rejects too often in samples of the usual size (in the paper's
-simulation 7.2\% at the nominal 5\% where `"null"` gives 5.5\%); it is there so that the comparison can be reproduced.
+simulation 7.2\\% at the nominal 5\\% where \code{"null"} gives 5.5\\%); it is there so that the comparison can be reproduced.
 
 The limit at the estimated profile is computed like that at a known one: from six regimes on the engine computes the
 transform under regimes by two sweeps over the regimes, at a cost linear in their number, so that with several
@@ -66,8 +66,8 @@ dist_cdf(-4.5, D, 0, vol = V)                        # the p-value of the t-rati
 }
 \references{
 Cavaliere, G. and Taylor, A. M. R. (2007), "Testing for Unit Roots in Time Series Models with
-  Non-Stationary Volatility", Journal of Econometrics 140, 919-947.
+Non-Stationary Volatility", Journal of Econometrics 140, 919-947.
 }
 \seealso{
-[dfl_volpath()], [dist_cdf()], [ltratio_cdf()].
+\code{\link[=dfl_volpath]{dfl_volpath()}}, \code{\link[=dist_cdf]{dist_cdf()}}, \code{\link[=ltratio_cdf]{ltratio_cdf()}}.
 }

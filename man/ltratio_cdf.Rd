@@ -34,53 +34,53 @@ ltratio_pdf(
 )
 }
 \arguments{
-\item{x}{Numeric vector or array of points. `-Inf`, `Inf` and `NaN` give 0, 1 (density 0) and `NaN`.}
+\item{x}{Numeric vector or array of points. \code{-Inf}, \code{Inf} and \code{NaN} give 0, 1 (density 0) and \code{NaN}.}
 
-\item{cas}{The case, one of `"DK"`, `"DU"`, `"DT"`, `"SK"`, `"SU"`, `"ST"`, `"DG"` (see the section Cases), or a
-design ([dfl_design]; see the section Designs).}
+\item{cas}{The case, one of \code{"DK"}, \code{"DU"}, \code{"DT"}, \code{"SK"}, \code{"SU"}, \code{"ST"}, \code{"DG"} (see the section Cases), or a
+design (\link{dfl_design}; see the section Designs).}
 
 \item{c}{The local-to-unity parameter \eqn{c}, \eqn{\phi = 1 + c/n}{phi = 1 + c/n}; at most 12, and at most 4
-with a fixed start (`g0 != 0`).}
+with a fixed start (\code{g0 != 0}).}
 
 \item{c0}{The local null value \eqn{c_0}{c0}, \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n}.}
 
 \item{g0}{The fixed start, \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)} (cases DK, DU, DT, or a design).}
 
-\item{verified}{`FALSE` (the default): the formula's values; `TRUE`: also a second evaluation by the old checked
+\item{verified}{\code{FALSE} (the default): the formula's values; \code{TRUE}: also a second evaluation by the old checked
 engines, with a warning where the two differ (see the section Method).}
 
-\item{start}{With a design: the start, `"zero"`, `"fixed"` (with `g0`) or `"stationary"`; `NULL` (the default) is
-`"fixed"` where `g0` is not 0 and `"zero"` otherwise. With a case code it must be `NULL` (the code names the
+\item{start}{With a design: the start, \code{"zero"}, \code{"fixed"} (with \code{g0}) or \code{"stationary"}; \code{NULL} (the default) is
+\code{"fixed"} where \code{g0} is not 0 and \code{"zero"} otherwise. With a case code it must be \code{NULL} (the code names the
 start).}
 
-\item{gls}{With a design: `NULL` (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS
-detrending at \eqn{1 + \bar c/n}{1 + cbar/n}. With a case code it must be `NULL`.}
+\item{gls}{With a design: \code{NULL} (the default) for least squares detrending, or \eqn{\bar c < 0}{cbar < 0} for GLS
+detrending at \eqn{1 + \bar c/n}{1 + cbar/n}. With a case code it must be \code{NULL}.}
 
-\item{vol}{`NULL` (the default) or a volatility path ([dfl_volpath()]): volatility and persistence regimes (`c` may
+\item{vol}{\code{NULL} (the default) or a volatility path (\code{\link[=dfl_volpath]{dfl_volpath()}}): volatility and persistence regimes (\code{c} may
 then be a vector of one value per regime, each at most 0), for the case or the design with its start and
-detrending (cases SU, ST: the stationary start of the first regime, which needs `c < 0` on it; case DG: GLS
-detrending at -13.5; a fixed start `g0 != 0` is refused with more than one regime). See [dfl_volpath()].}
+detrending (cases SU, ST: the stationary start of the first regime, which needs \code{c < 0} on it; case DG: GLS
+detrending at -13.5; a fixed start \code{g0 != 0} is refused with more than one regime). See \code{\link[=dfl_volpath]{dfl_volpath()}}.}
 
 \item{rho}{A normal component (1, the default: none): the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau +
-sqrt(1 - rho^2) Z} of the covariate-augmented t-ratio ([cadf_c0()]) and of the predictive regression
-([predictive_c0()]), through the old general engine's functions, whose `method` `"auto"` (in `...`) takes the
-formula along parabolas with the shift of the argument wherever it covers the law (`"shift"`, `"lines"` or
-`"mixture"` by name). See [dfl_volpath()].}
+  sqrt(1 - rho^2) Z} of the covariate-augmented t-ratio (\code{\link[=cadf_c0]{cadf_c0()}}) and of the predictive regression
+(\code{\link[=predictive_c0]{predictive_c0()}}), through the old general engine's functions, whose \code{method} \code{"auto"} (in \code{...}) takes the
+formula along parabolas with the shift of the argument wherever it covers the law (\code{"shift"}, \code{"lines"} or
+\code{"mixture"} by name). See \code{\link[=dfl_volpath]{dfl_volpath()}}.}
 
-\item{...}{With `rho != 1` only: `method` and `engine` of the old engines (see [dfl_volpath()]). Without a normal
+\item{...}{With \code{rho != 1} only: \code{method} and \code{engine} of the old engines (see \code{\link[=dfl_volpath]{dfl_volpath()}}). Without a normal
 component they were removed, and giving either is an error.}
 }
 \value{
-A numeric vector with the attributes (`dim`, `dimnames`, `names`) of `x`. A warning is given where the
-  guard hands values to the old engines and, with `verified = TRUE`, where the second evaluation differs.
+A numeric vector with the attributes (\code{dim}, \code{dimnames}, \code{names}) of \code{x}. A warning is given where the
+guard hands values to the old engines and, with \code{verified = TRUE}, where the second evaluation differs.
 }
 \description{
-`ltratio_cdf()` and `ltratio_pdf()` give the distribution function and the density of the limit, as the sample
+\code{ltratio_cdf()} and \code{ltratio_pdf()} give the distribution function and the density of the limit, as the sample
 size grows, of the least squares t-ratio of the hypothesis \eqn{\phi = \phi_0}{phi = phi0} in the Gaussian
 first-order autoregression \eqn{y_t = \alpha + \delta t + \phi y_{t-1} + \sigma e_t}{y_t = alpha + delta t +
 phi y_{t-1} + sigma e_t} under the local alternatives \eqn{\phi = 1 + c/n}{phi = 1 + c/n},
 \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n}, with no drift (\eqn{\alpha = \delta = 0}{alpha = delta = 0}).
-With `c0 = 0` (the default) these are the Dickey-Fuller tests of a unit root; `c = 0` is the null hypothesis.
+With \code{c0 = 0} (the default) these are the Dickey-Fuller tests of a unit root; \code{c = 0} is the null hypothesis.
 }
 \details{
 The limit is \eqn{\tau = (U - c_0 V)/\sqrt{V}}{tau = (U - c0 V)/sqrt(V)}, with \eqn{U = \int_0^1 \tilde J\,dJ}{U
@@ -90,17 +90,17 @@ regression.
 }
 \section{Cases}{
 
-`cas` is a two-letter code, the initial observation (`D`: deterministic, i.e. fixed; `S`: drawn from the
-stationary distribution, which requires `c <= -1e-4`: closer to zero the variance \eqn{-1/(2c)} of the start is
+\code{cas} is a two-letter code, the initial observation (\code{D}: deterministic, i.e. fixed; \code{S}: drawn from the
+stationary distribution, which requires \code{c <= -1e-4}: closer to zero the variance \eqn{-1/(2c)} of the start is
 too large for the quadrature, and the functions raise an error) followed by the deterministic terms of the regression
-(`K`: none, the intercept is known to be zero; `U`: an unknown intercept; `T`: an intercept and a trend):
+(\code{K}: none, the intercept is known to be zero; \code{U}: an unknown intercept; \code{T}: an intercept and a trend):
 \describe{
-  \item{`"DK"`, `"DU"`, `"DT"`}{the statistics \eqn{\tau}{tau}, \eqn{\tau_\mu}{tau_mu},
-    \eqn{\tau_\tau}{tau_tau}, with the start \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)}
-    (`g0`, default 0);}
-  \item{`"SK"`, `"SU"`, `"ST"`}{the same regressions with a stationary start;}
-  \item{`"DG"`}{the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996), detrended at
-    \eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start.}
+\item{\code{"DK"}, \code{"DU"}, \code{"DT"}}{the statistics \eqn{\tau}{tau}, \eqn{\tau_\mu}{tau_mu},
+\eqn{\tau_\tau}{tau_tau}, with the start \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)}
+(\code{g0}, default 0);}
+\item{\code{"SK"}, \code{"SU"}, \code{"ST"}}{the same regressions with a stationary start;}
+\item{\code{"DG"}}{the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996), detrended at
+\eqn{\bar c = -13.5}{cbar = -13.5} (the DF-GLS tests): zero start.}
 }
 }
 
@@ -109,42 +109,42 @@ too large for the quadrature, and the functions raise an error) followed by the 
 The distribution function and the density are computed by the form along parabolas of the inversion formula of the
 paper (Gil-Pelaez for \eqn{U - c_0 V - x\sqrt{V}}{U - c0 V - x sqrt(V)}): the characteristic function of
 \eqn{(U, V)} integrated along the parabolas \eqn{t_2 = \omega t_1^2 - c_0 t_1}{t2 = om t1^2 - c0 t1} of the plane is
-tabulated once for a law (the case or design with its start and detrending, `c`, `c0` and the volatility path), and
+tabulated once for a law (the case or design with its start and detrending, \code{c}, \code{c0} and the volatility path), and
 every value is one integral of a fixed kernel; the quantiles by a bracket of doubling steps from -1.5 and Newton's
-method safeguarded by bisection, to `|dx| < tol`. There is one method for every case, design, `c` and `c0`: the
-arguments `method` and `engine` of versions up to 0.5.0 were removed and give an error (except with a normal
-component, `rho != 1`, which the old engines compute as before, with them). The laws built are kept in a cache of
-eight ([dfl_empty_caches()] empties it), and a vector of 16 points or more is spread over the engine's threads
-([ltratio_threads()]).
+method safeguarded by bisection, to \verb{|dx| < tol}. There is one method for every case, design, \code{c} and \code{c0}: the
+arguments \code{method} and \code{engine} of versions up to 0.5.0 were removed and give an error (except with a normal
+component, \code{rho != 1}, which the old engines compute as before, with them). The laws built are kept in a cache of
+eight (\code{\link[=dfl_empty_caches]{dfl_empty_caches()}} empties it), and a vector of 16 points or more is spread over the engine's threads
+(\code{\link[=ltratio_threads]{ltratio_threads()}}).
 
-`c` must be at most 12 (every `c` of a volatility path): beyond, the transform is no longer resolved in double
-precision, and the functions raise an error that says so. `c` must be at least -550; with a stationary start
-`c <= -1e-4`; with a fixed start (`g0 != 0`) at most 4: beyond, the tables of some designs fail (from `c = 4.5` with breaks,
-from `c = 6` with an intercept), and the old engines, to which such values would be handed, are documented to 3e-6
+\code{c} must be at most 12 (every \code{c} of a volatility path): beyond, the transform is no longer resolved in double
+precision, and the functions raise an error that says so. \code{c} must be at least -550; with a stationary start
+\code{c <= -1e-4}; with a fixed start (\code{g0 != 0}) at most 4: beyond, the tables of some designs fail (from \code{c = 4.5} with breaks,
+from \code{c = 6} with an intercept), and the old engines, to which such values would be handed, are documented to 3e-6
 only there and refuse some of the cases, so an error is raised. A fixed start with
-`g0 = 0` is the zero start.
+\code{g0 = 0} is the zero start.
 
-`verified = TRUE` computes every value a second time by the old checked engines (the classical engine's checked
-computation for the cases DK, DU, DT, SK, SU, ST, DG without `vol`, the general engine's checked inversion on paths
+\code{verified = TRUE} computes every value a second time by the old checked engines (the classical engine's checked
+computation for the cases DK, DU, DT, SK, SU, ST, DG without \code{vol}, the general engine's checked inversion on paths
 otherwise), warns where the two differ by more than 1e-9 (the density relative to \eqn{\max(1, f)}{max(1, f)}) and
 returns the formula's values; where the old engines refuse the case (a fixed start outside the region in which they
 are checked, for instance), it raises an error. Where the formula leaves its table unresolved (a few fixed starts with
 a large \eqn{|c g_0|}{|c g0|}), the value is taken from the old engines by a fixed rule (the classical engine for a
 classical case, the general engine's inversion on paths otherwise), with a warning that names the case.
 
-With a numerator of rank one (case DK, a design without deterministic terms, GLS detrending) and `c0 > 0` the
+With a numerator of rank one (case DK, a design without deterministic terms, GLS detrending) and \code{c0 > 0} the
 density is infinite at \eqn{x^* = -2\sqrt{\lambda c_0}}{x* = -2 sqrt(lam c0)}, \eqn{\lambda = 1/2}{lam = 1/2} (or
-\eqn{(1 + g_0^2)/2}{(1 + g0^2)/2} with a fixed start), and `Inf` is returned there.
+\eqn{(1 + g_0^2)/2}{(1 + g0^2)/2} with a fixed start), and \code{Inf} is returned there.
 }
 
 \section{Designs}{
 
-In place of the case code `cas` a design of deterministic terms may be given ([dfl_design]: polynomial trends of any
+In place of the case code \code{cas} a design of deterministic terms may be given (\link{dfl_design}: polynomial trends of any
 order, breaks in level and slope at several dates, regressors given by a function or by the regressor matrix of a
-sample, the statistic that detrends first), with the start by `g0` (a fixed start) or `start = "stationary"`, and GLS
-detrending by `gls`. A design that is a classical case is that case and gives the same values: `dfl_trend(0)` is
-case DU, with `start = "stationary"` case SU, and `dfl_trend(1)` with `gls = -13.5` is case DG. [dist_cdf()],
-[dist_pdf()] and [dist_quantile()] are the same computation with the options of the general engine's interface.
+sample, the statistic that detrends first), with the start by \code{g0} (a fixed start) or \code{start = "stationary"}, and GLS
+detrending by \code{gls}. A design that is a classical case is that case and gives the same values: \code{dfl_trend(0)} is
+case DU, with \code{start = "stationary"} case SU, and \code{dfl_trend(1)} with \code{gls = -13.5} is case DG. \code{\link[=dist_cdf]{dist_cdf()}},
+\code{\link[=dist_pdf]{dist_pdf()}} and \code{\link[=dist_quantile]{dist_quantile()}} are the same computation with the options of the general engine's interface.
 }
 
 \examples{
@@ -156,15 +156,15 @@ ltratio_cdf(c(-4.5, -4), dfl_perron("C", 0.5))       # a break in level and slop
 }
 \references{
 Bao, Y., Broda, S. A. and Kan, R., "Exact Limiting Distributions of Unit Root t-Ratios", working paper,
-  2026, \doi{10.2139/ssrn.7745921}.
+2026, \doi{10.2139/ssrn.7745921}.
 
-  Bao, Y., Broda, S. A. and Kan, R., "Low-Rank Representations of the Classical Dickey-Fuller Limits, with an
-  Extension to Predictive Regressions", working paper, 2026,
-  \doi{10.2139/ssrn.7725619}.
+Bao, Y., Broda, S. A. and Kan, R., "Low-Rank Representations of the Classical Dickey-Fuller Limits, with an
+Extension to Predictive Regressions", working paper, 2026,
+\doi{10.2139/ssrn.7725619}.
 
-  Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit Root",
-  Econometrica 64, 813-836.
+Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit Root",
+Econometrica 64, 813-836.
 }
 \seealso{
-[ltratio_icdf()], [ltratio_mom()], [coef_cdf()], [adfmax_cdf()], [ltratio_region()], [ltratio_threads()].
+\code{\link[=ltratio_icdf]{ltratio_icdf()}}, \code{\link[=ltratio_mom]{ltratio_mom()}}, \code{\link[=coef_cdf]{coef_cdf()}}, \code{\link[=adfmax_cdf]{adfmax_cdf()}}, \code{\link[=ltratio_region]{ltratio_region()}}, \code{\link[=ltratio_threads]{ltratio_threads()}}.
 }

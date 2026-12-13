@@ -21,78 +21,77 @@ ltratio_lincdf(
 )
 }
 \arguments{
-\item{b}{Numeric vector or array of points. `-Inf`, `Inf` and `NaN` give 0, 1 and `NaN`.}
+\item{b}{Numeric vector or array of points. \code{-Inf}, \code{Inf} and \code{NaN} give 0, 1 and \code{NaN}.}
 
-\item{a}{The coefficient of \eqn{V}, a single number; `NaN` for the distribution of \eqn{V} (case DK).}
+\item{a}{The coefficient of \eqn{V}, a single number; \code{NaN} for the distribution of \eqn{V} (case DK).}
 
-\item{cas}{The case, `"DK"` or `"DG"`, or a design ([dfl_design]).}
+\item{cas}{The case, \code{"DK"} or \code{"DG"}, or a design (\link{dfl_design}).}
 
 \item{c}{The local-to-unity parameter, finite.}
 
 \item{cbar}{The detrending parameter \eqn{\bar c}{cbar} of case DG (-13.5: the DF-GLS tests); not used in case DK.}
 
-\item{engine}{`"auto"` (the default), `"classical"` or `"general"`; see the section Engines of [ltratio_cdf()].}
+\item{engine}{\code{"auto"} (the default), \code{"classical"} or \code{"general"}; see the section Engines of \code{\link[=ltratio_cdf]{ltratio_cdf()}}.}
 
-\item{start, g0, gls}{With a design: its start (`"zero"`, `"fixed"` with the fixed start `g0`, `"stationary"`) and
-GLS detrending (`NULL`: least squares); see [ltratio_cdf()].}
+\item{start, g0, gls}{With a design: its start (\code{"zero"}, \code{"fixed"} with the fixed start \code{g0}, \code{"stationary"}) and
+GLS detrending (\code{NULL}: least squares); see \code{\link[=ltratio_cdf]{ltratio_cdf()}}.}
 
-\item{method}{`"auto"` (the default), `"inversion"` (the single inversion of Bao and Kan) or `"engine"` (the
+\item{method}{\code{"auto"} (the default), \code{"inversion"} (the single inversion of Bao and Kan) or \code{"engine"} (the
 engines' computation of before).}
 
 \item{tol}{The absolute tolerance of the single inversion.}
 
-\item{verified}{`TRUE`: the values whose error estimate exceeds `tol` are recomputed by the engines.}
+\item{verified}{\code{TRUE}: the values whose error estimate exceeds \code{tol} are recomputed by the engines.}
 
-\item{err}{`TRUE`: a list of the values (`value`) and their error estimates (`err`; `NaN` where the engines computed).}
+\item{err}{\code{TRUE}: a list of the values (\code{value}) and their error estimates (\code{err}; \code{NaN} where the engines computed).}
 }
 \value{
-The probabilities, with the attributes of `b` (with `err = TRUE` a list, `value` and `err`).
+The probabilities, with the attributes of \code{b} (with \code{err = TRUE} a list, \code{value} and \code{err}).
 }
 \description{
 The limit of \eqn{P(U - aV \le b)}{P(U - aV <= b)} under \eqn{\phi = 1 + c/n}{phi = 1 + c/n}, zero start, no
-drift, with \eqn{U} and \eqn{V} as in [ltratio_cdf()]: case `"DK"` (no deterministic terms, and the constant case
-with GLS demeaning, whose limit is the same) or `"DG"` (the GLS-detrended trend case of Elliott, Rothenberg and
-Stock (1996), detrended at `cbar`). The point-optimal test of Elliott, Rothenberg and Stock against
+drift, with \eqn{U} and \eqn{V} as in \code{\link[=ltratio_cdf]{ltratio_cdf()}}: case \code{"DK"} (no deterministic terms, and the constant case
+with GLS demeaning, whose limit is the same) or \code{"DG"} (the GLS-detrended trend case of Elliott, Rothenberg and
+Stock (1996), detrended at \code{cbar}). The point-optimal test of Elliott, Rothenberg and Stock against
 \eqn{\bar c < 0}{cbar < 0} rejects for \eqn{U - aV < b}: in case DK with \eqn{a = \bar c/2}{a = cbar/2} (its log
 likelihood ratio is \eqn{\bar c U - \bar c^2 V/2}{cbar U - cbar^2 V/2}), in case DG, with the data detrended at
 \eqn{\bar c}{cbar}, with \eqn{a = \bar c^2/(2(\bar c - 1))}{a = cbar^2/(2 (cbar - 1))} (it rejects for small
 \eqn{\bar c^2 V + (1 - \bar c) J(1)^2}{cbar^2 V + (1 - cbar) J(1)^2}, \eqn{J(1)^2 = 2U + 1}); see
-[power_envelope()]. `a = NaN` gives \eqn{P(V \le b)}{P(V <= b)} (case DK).
+\code{\link[=power_envelope]{power_envelope()}}. \code{a = NaN} gives \eqn{P(V \le b)}{P(V <= b)} (case DK).
 }
 \details{
-By default (`method = "auto"` with `engine = "auto"`, a finite \eqn{a \ne 0}{a != 0}) the probability is the single
+By default (\code{method = "auto"} with \code{engine = "auto"}, a finite \eqn{a \ne 0}{a != 0}) the probability is the single
 inversion of the joint characteristic function along the ray of the half-plane, the method of Yong Bao and Raymond
 Kan, "Exact Finite-Sample Distribution and Moments of the Least Squares Estimator in First-Order Autoregressions: O(1)
 Algorithms", with the tail beyond \eqn{S = 400/|w|}{S = 400/|w|} (\eqn{w = 1/2 + b}) completed by integration by
 parts: in case DK for \eqn{-100 \le c \le 4}{-100 <= c <= 4}, and for a design that is one of the six classical
-cases (`dfl_trend(-1)`, `dfl_trend(0)`, `dfl_trend(1)` with any start) for \eqn{-100 \le c \le 2}{-100 <= c <= 2}
-(as `ltratio_lincdf` of DFLimit.jl and the MATLAB programs). `tol` is its absolute tolerance, `err = TRUE` returns
-the error estimates as well, and a warning names the points at which they exceed it (`verified = TRUE` recomputes
-those by the engines). `method = "inversion"` forces it (any `c`); `method = "engine"`, case DG, `a = NaN`, `engine =
-"classical"` or `"general"` and the points outside those ranges take the computation of before, which reproduces its
+cases (\code{dfl_trend(-1)}, \code{dfl_trend(0)}, \code{dfl_trend(1)} with any start) for \eqn{-100 \le c \le 2}{-100 <= c <= 2}
+(as \code{ltratio_lincdf} of DFLimit.jl and the MATLAB programs). \code{tol} is its absolute tolerance, \code{err = TRUE} returns
+the error estimates as well, and a warning names the points at which they exceed it (\code{verified = TRUE} recomputes
+those by the engines). \code{method = "inversion"} forces it (any \code{c}); \code{method = "engine"}, case DG, \code{a = NaN}, \code{engine = "classical"} or \code{"general"} and the points outside those ranges take the computation of before, which reproduces its
 values and is described next.
 
 The engines compute the probability by the inversion formula of Gil-Pelaez,
 \eqn{P(X < b) = 1/2 - (1/\pi) \int_0^\infty \mathrm{Im}[\varphi(u) e^{-iub}]/u \, du}{P(X < b) = 1/2 - (1/pi)
 int_0^Inf Im[phi(u) exp(-iub)]/u du}, from the joint moment generating function of \eqn{(U, V)}, by the
-trapezoidal rule in \eqn{u = \sinh v}{u = sinh(v)} with 60000 steps up to \eqn{u = 4000}, as `ltratio_lincdf` of
+trapezoidal rule in \eqn{u = \sinh v}{u = sinh(v)} with 60000 steps up to \eqn{u = 4000}, as \code{ltratio_lincdf} of
 the MATLAB and Julia programs.
 
-Where the transform has not fallen below 5e-9 by the end of that grid, or `c > 0` (\eqn{|a|} below about 0.3 to 3,
-depending on `c`, which includes `a = 0`, the law of \eqn{U} alone), that inversion is not accurate, and the
+Where the transform has not fallen below 5e-9 by the end of that grid, or \code{c > 0} (\eqn{|a|} below about 0.3 to 3,
+depending on \code{c}, which includes \code{a = 0}, the law of \eqn{U} alone), that inversion is not accurate, and the
 probability comes from a conditional integral instead: in case DK that of the region
-\eqn{U \le aV + b}{U <= aV + b} ([ltratio_region()]), in case DG the conditional integral given \eqn{U + 1/2}, whose
+\eqn{U \le aV + b}{U <= aV + b} (\code{\link[=ltratio_region]{ltratio_region()}}), in case DG the conditional integral given \eqn{U + 1/2}, whose
 law is a gamma law of shape 1/2 under every tilt in \eqn{V}; \eqn{P(V \le b)}{P(V <= b)} takes a longer grid for
-`c <= -50` and a finer one for `c > 2`. The values are accurate to about 1e-10 and lie in [0, 1]. `c` must be at least -550, in case DG at most
-about 3.5 (at `cbar = -13.5`; less for `cbar` nearer 0), and for `a = NaN` at most about 7.
+\code{c <= -50} and a finer one for \code{c > 2}. The values are accurate to about 1e-10 and lie between 0 and 1. \code{c} must be at least -550, in case DG at most
+about 3.5 (at \code{cbar = -13.5}; less for \code{cbar} nearer 0), and for \code{a = NaN} at most about 7.
 
-In place of the case a design of the general engine ([dfl_design]) may be given, with its start (`g0`, `start`)
-and GLS detrending (`gls`); `engine` chooses between the two engines as in [ltratio_cdf()] (its section Engines):
-`dfl_trend(-1)` (case DK) and `dfl_trend(1)` with `gls = -13.5` (case DG), with a zero start, are the classical cases;
-by default (`engine = "auto"`) the rule of the C router chooses for them (the general engine for the law of \eqn{V} in
-case DK and in case DG with `a != 0` above the unit root for `cbar >= -5`, and beyond `c = 2`, the classical engine
-elsewhere), and `engine = "classical"` gives the classical values throughout; every other design takes the general
-engine ([lin_cdf()]).
+In place of the case a design of the general engine (\link{dfl_design}) may be given, with its start (\code{g0}, \code{start})
+and GLS detrending (\code{gls}); \code{engine} chooses between the two engines as in \code{\link[=ltratio_cdf]{ltratio_cdf()}} (its section Engines):
+\code{dfl_trend(-1)} (case DK) and \code{dfl_trend(1)} with \code{gls = -13.5} (case DG), with a zero start, are the classical cases;
+by default (\code{engine = "auto"}) the rule of the C router chooses for them (the general engine for the law of \eqn{V} in
+case DK and in case DG with \code{a != 0} above the unit root for \code{cbar >= -5}, and beyond \code{c = 2}, the classical engine
+elsewhere), and \code{engine = "classical"} gives the classical values throughout; every other design takes the general
+engine (\code{\link[=lin_cdf]{lin_cdf()}}).
 }
 \examples{
 ltratio_lincdf(-0.2639, -3.5, "DK", 0)    # 0.05: the size of the point-optimal test at cbar = -7
@@ -102,8 +101,8 @@ ltratio_lincdf(0, -3.5, dfl_perron("A", 0.5), -5)
 }
 \references{
 Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit
-  Root", Econometrica 64, 813-836.
+Root", Econometrica 64, 813-836.
 }
 \seealso{
-[power_envelope()], [ltratio_region()], [ltratio_cdf()].
+\code{\link[=power_envelope]{power_envelope()}}, \code{\link[=ltratio_region]{ltratio_region()}}, \code{\link[=ltratio_cdf]{ltratio_cdf()}}.
 }
