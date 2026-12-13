@@ -13,3 +13,4 @@
 ^\.zenodo\.json$
 ^scratch$
 ^\.git$
+^tests/testthat/testthat-problems\.rds$

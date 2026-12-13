@@ -1,4 +1,8 @@
-# dflimit 0.6.0 (unreleased)
+# dflimit 0.6.0
+
+Version 0.5.0 was not released on CRAN, where this version follows 0.4.0: the changes of 0.5.0, among them the repairs
+of a crash of the R session, of unbounded memory use and of wrong values for some arguments (see "Repairs" under 0.5.0),
+reach CRAN with this version.
 
 ## One method for the t-ratio's distribution
 
