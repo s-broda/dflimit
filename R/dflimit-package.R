@@ -1,17 +1,24 @@
 #' dflimit: Exact limiting distribution of the Dickey-Fuller t-ratio
 #'
-#' The distribution function, density, quantiles and moments of the limits of the Dickey-Fuller t-ratios under
-#' local alternatives, by the exact representations of Bao, Broda and Kan: the t-ratio's distribution function,
-#' density and quantiles by the form along parabolas of the lead paper's inversion formula, one method for every case and
-#' design (see [ltratio_cdf()]); the other functions by the inversion formula on paths and the limit for any piecewise
-#' smooth deterministic terms of the lead paper (the general engine) and, for the classical cases, the line and the
-#' conditional integral of its companion paper (the classical engine); computed by their C engine (a
-#' port of the Julia reference implementation; the same functions, with the same names and arguments, exist in MATLAB,
-#' Julia and Python).
+#' The distribution function, density, quantiles and moments of the limits of the Dickey-Fuller t-ratios and
+#' coefficient statistics, under the unit root and under local alternatives, for any piecewise smooth deterministic
+#' terms: none, an intercept, polynomial trends of any order, trigonometric terms, and breaks in level and slope at known
+#' dates. The initial observation may be zero, fixed or stationary, the statistic may be centred at a local null value,
+#' the data may be detrended by least squares or by generalized least squares, and the variance and the persistence of
+#' the innovations may change over the sample, at known dates or along a path estimated from the data.
+#'
+#' The values come from the exact representations of Bao, Broda and Kan: the t-ratio's distribution function, density
+#' and quantiles from the form along parabolas of the lead paper's inversion formula, one method for every case and
+#' design (see [ltratio_cdf()]); the other functions from the lead paper's inversion formula on paths (the general
+#' engine) and, for the regressions without deterministic terms, with an intercept, and with an intercept and a trend,
+#' from the line and the conditional integral of its companion paper (the classical engine). They are computed by a
+#' multithreaded C engine, a port of the Julia reference implementation; the same functions, with the same names and
+#' arguments, exist in MATLAB, Julia and Python.
 #'
 #' \describe{
-#'   \item{[ltratio_cdf()], [ltratio_pdf()], [ltratio_icdf()], [ltratio_mom()]}{the t-ratio, cases DK, DU, DT
-#'     (zero or fixed start), SK, SU, ST (stationary start) and DG (GLS-detrended trend case);}
+#'   \item{[ltratio_cdf()], [ltratio_pdf()], [ltratio_icdf()], [ltratio_mom()]}{the t-ratio, for a design (any
+#'     deterministic terms, see [dfl_design]) or a case code: DK, DU, DT (zero or fixed start), SK, SU, ST (stationary
+#'     start) and DG (GLS-detrended trend case);}
 #'   \item{[coef_cdf()], [coef_icdf()]}{the coefficient statistic \eqn{n(\hat\phi - \phi_0)}{n(phi^ - phi0)};}
 #'   \item{[adfmax_cdf()], [adfmax_pdf()], [adfmax_icdf()]}{the ADFmax test of Leybourne (1995);}
 #'   \item{[ltratio_region()]}{the probability of a region \eqn{\{U \le g(V)\}}{{U <= g(V)}}, case DK;}

@@ -1,31 +1,45 @@
 # dflimit
 
-The exact limiting distribution of the Dickey-Fuller t-ratio in R.
+The exact limiting distributions of the Dickey-Fuller unit root statistics in R.
 
 `dflimit` computes the distribution function, density, quantiles and moments of the limits of the Dickey-Fuller
-t-ratios under local alternatives, phi = 1 + c/n, by the exact representations of two papers. The lead paper,
+t-ratios and coefficient statistics, under the unit root and under local alternatives, phi = 1 + c/n, for any
+piecewise smooth deterministic terms: none, an intercept, polynomial trends of any order, trigonometric terms, and
+breaks in level and slope at known dates. The values come from the exact representations of two papers. The lead paper,
 
 > Bao, Y., Broda, S. A. and Kan, R., "Exact Limiting Distributions of Unit Root t-Ratios", working paper, 2026,
 > available at <https://doi.org/10.2139/ssrn.7745921>,
 
-gives the inversion formula on paths around the singularities of the joint moment generating function and with it the
-limit for any piecewise smooth deterministic terms (the general engine); its companion,
+gives the joint moment generating function for any such terms and the inversion formula that turns it into the
+distribution of the t-ratio; its companion,
 
 > Bao, Y., Broda, S. A. and Kan, R., "Low-Rank Representations of the Classical Dickey-Fuller Limits, with an Extension
 > to Predictive Regressions", working paper, 2026, available at <https://doi.org/10.2139/ssrn.7725619>,
 
-gives the representations of the classical cases, in which the numerator has rank one or two (the line integral and the
-conditional integral), and the probabilities of regions of the plane of the numerator and the denominator.
+gives the representations of the three classical regressions (no deterministic terms, an intercept, an intercept and
+a trend), in which the numerator has rank one or two (the line integral and the conditional integral), and the
+probabilities of regions of the plane of the numerator and the denominator.
 
-The package covers the regression without deterministic terms, with an intercept and with an intercept and a trend; a
-zero, a fixed or a stationary initial observation; the t-ratio centred at the unit root or at a local null value c0;
-and the GLS-detrended trend case of Elliott, Rothenberg and Stock (1996). It also has the ADFmax test of
-Leybourne (1995), the probabilities of regions {U <= g(V)} of the limit experiment (point-optimal and
-weighted-average-power tests), the distribution of the linear form U - aV and the asymptotic power envelope of
-Elliott, Rothenberg and Stock, and, by a second engine, the same limits for any deterministic terms (see "The
-general engine" below). The numbers come from the multithreaded C engine (a port of the Julia
-reference implementation, checked against it to 1e-10 or better); the same functions, with the same names and
-arguments, exist in MATLAB, Julia and Python.
+```r
+install.packages("dflimit")
+```
+
+The package covers
+
+* any deterministic terms, as a design (see "The general engine" below); the three classical regressions also by a
+  two-letter case code;
+* a zero, a fixed or a stationary initial observation; the statistic centred at the unit root or at a local null
+  value c0; detrending by least squares or by GLS (Elliott, Rothenberg and Stock, 1996);
+* a variance and a persistence of the innovations that change over the sample, at known dates or along a path
+  estimated from the data; the covariate-augmented t-ratio of Hansen (1995), the predictive regression, and the first
+  seasonal t-ratio of Hylleberg, Engle, Granger and Yoo (1990) (see "The extensions of the limit" below);
+* the ADFmax test of Leybourne (1995); the point-optimal statistic, the LM statistic, MZ_alpha and MSB for any design;
+  local power and the asymptotic power envelope;
+* the probabilities of regions {U <= g(V)} of the limit experiment (point-optimal and weighted-average-power tests)
+  and the distribution of the linear form U - aV.
+
+The numbers come from a multithreaded C engine (a port of the Julia reference implementation, checked against it to
+1e-10 or better); the same functions, with the same names and arguments, exist in MATLAB, Julia and Python.
 
 | function | computes |
 |---|---|
@@ -316,8 +330,15 @@ before, at the same cost.
 
 ## Installation
 
-`dflimit` is an ordinary R source package with C code (C11 and the C++ of the Faddeeva package), so the usual
-routes apply.
+The released version is on CRAN:
+
+```r
+install.packages("dflimit")
+```
+
+CRAN supplies binary packages for Windows and macOS, so no compiler is needed there. The development version is in
+this repository. `dflimit` is an ordinary R source package with C code (C11 and the C++ of the Faddeeva package), so
+the usual routes apply.
 
 **From source** (needs a compiler: [Rtools](https://cran.r-project.org/bin/windows/Rtools/) on Windows matching your
 R version, the Xcode command line tools on macOS (`xcode-select --install`), the compilers of the distribution on
@@ -328,8 +349,8 @@ Linux, e.g. `build-essential`):
 remotes::install_github("s-broda/dflimit")
 ```
 
-or, from a downloaded source tarball, `install.packages("dflimit_0.5.0.tar.gz", repos = NULL, type = "source")`
-(on the command line `R CMD INSTALL dflimit_0.5.0.tar.gz`).
+or, from a downloaded source tarball, `install.packages("dflimit_0.6.0.tar.gz", repos = NULL, type = "source")`
+(on the command line `R CMD INSTALL dflimit_0.6.0.tar.gz`).
 
 **From a release binary** (no compiler needed): the releases of the GitHub repository (the Releases page of
 `s-broda/dflimit`) carry binary packages for Windows (`.zip`) and macOS
@@ -338,8 +359,8 @@ macOS files (a binary package works only with that minor version of R, e.g. 4.6.
 platform and
 
 ```r
-install.packages("dflimit_0.5.0.zip", repos = NULL)                       # Windows (do not rename the file)
-install.packages("dflimit_0.5.0_R4.6_macos-arm64.tgz", repos = NULL)      # macOS, Apple silicon
+install.packages("dflimit_0.6.0.zip", repos = NULL)                       # Windows (do not rename the file)
+install.packages("dflimit_0.6.0_R4.6_macos-arm64.tgz", repos = NULL)      # macOS, Apple silicon
 ```
 
 Linux users install from source (R has no portable Linux binary format; Posit Public Package Manager and
