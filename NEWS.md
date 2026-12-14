@@ -4,6 +4,14 @@ Version 0.5.0 was not released on CRAN, where this version follows 0.4.0: the ch
 of a crash of the R session, of unbounded memory use and of wrong values for some arguments (see "Repairs" under 0.5.0),
 reach CRAN with this version.
 
+## The breaks at which a design jumps (14 December 2026)
+
+* `dfl_jumps(D)` returns the break fractions at which a design jumps, by the C engine's own rule (`dfl_design_jumps`, a
+  difference above 1e-12 between the two pieces for some regressor); kinks and computational breaks are left out.
+* The distribution function is returned in [0, 1]: far in the tails the rounding left values up to about 1e-10 below 0
+  or above 1 in `dist_cdf()` and `ltratio_cdf()` (1 + 1.1e-10 with a fixed start at c = -300), which the C engine now
+  sets to 0 or 1.
+
 ## The package compiles with musl (14 December 2026)
 
 * Version 0.4.0 does not compile on Linux with the musl C library (Alpine Linux; CRAN's additional check "musl"): one

@@ -33,7 +33,12 @@
 #' }
 #'
 #' `dfl_regmat(D, n)` gives the `n` x `K` matrix of the regressors \eqn{d(t/n)}, \eqn{t = 1, \dots, n}{t = 1..n}, of
-#' a design (a regressor is left-continuous at a break), and `dfl_empty_caches()` frees the prepared designs and the
+#' a design (a regressor is left-continuous at a break), `dfl_jumps(D)` the break fractions at which the design jumps
+#' (in increasing order, possibly none): the breaks whose \eqn{J(\lambda)}{J(lambda)} enters the limit, as against the
+#' kinks (Perron's model `"B"`) and the computational breaks of `dfl_fdesign()`, `dfl_ltrend()` and
+#' `dfl_design_from_matrix()`. The engine's own rule decides (`dfl_design_jumps` of the C engine): a break jumps where
+#' the polynomials of the two pieces differ at it by more than `1e-12` in absolute value for some regressor, whatever
+#' the statistic. `dfl_empty_caches()` frees the prepared designs and the
 #' paths of the inversion that the general engine keeps between calls (up to 64 of each, reused when the same design
 #' is evaluated again).
 #'
@@ -61,7 +66,7 @@
 #' @param x A design (for `print()`).
 #' @param ... Not used.
 #' @return The constructors return a design (a list of class `"dfl_design"`); `dfl_regmat()` a numeric matrix;
-#'   `dfl_empty_caches()` `NULL`, invisibly.
+#'   `dfl_jumps()` a numeric vector (of length zero without jumps); `dfl_empty_caches()` `NULL`, invisibly.
 #' @seealso [ltratio_cdf()] (the router over the two engines), [dist_cdf()] (the functions of the general engine).
 #' @examples
 #' D <- dfl_perron("C", c(0.3, 0.7))          # breaks in level and slope at 0.3 and 0.7
@@ -70,6 +75,8 @@
 #' dfl_fdesign(function(r) c(1, sin(2 * pi * r), cos(2 * pi * r)))
 #' X <- dfl_regmat(dfl_perron("A", 0.4), 200) # the regressors of a sample of 200
 #' dfl_design_from_matrix(X)                  # the break is found at t = 80
+#' dfl_jumps(dfl_perron("C", 0.3))            # 0.3: a jump in the level there
+#' dfl_jumps(dfl_perron("B", 0.3))            # none: a kink in the slope only
 #' @name dfl_design
 NULL
 
@@ -178,6 +185,13 @@ dfl_detrend_first <- function(D) {
 dfl_regmat <- function(D, n) {
   dfl_check_design(D)
   .Call(C_dfl_r_regmat, D, dfl_int(n, "n"))
+}
+
+#' @rdname dfl_design
+#' @export
+dfl_jumps <- function(D) {
+  dfl_check_design(D)
+  .Call(C_dfl_r_jumps, D)
 }
 
 #' @rdname dfl_design

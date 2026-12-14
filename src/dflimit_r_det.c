@@ -178,6 +178,17 @@ SEXP dfl_r_regmat(SEXP Ds, SEXP n)
     return X;
 }
 
+/* .Call("dfl_r_jumps", D): the break fractions at which the design jumps (dfl_design_jumps, the engine's rule) */
+SEXP dfl_r_jumps(SEXP Ds)
+{
+    dfl_design D; design_in(Ds, &D);
+    int nj = dfl_design_jumps(&D, NULL);
+    SEXP lam = PROTECT(Rf_allocVector(REALSXP, nj));
+    if (nj > 0) dfl_design_jumps(&D, REAL(lam));
+    UNPROTECT(1);
+    return lam;
+}
+
 /* the extensions of the limit from v[0..m-1] = c(rho, nreg, breaks (nreg - 1), omega (nreg), c (nreg, or left out)): rho
  * (NaN: 1) and a volatility path (nreg 0: none) of any number of regimes (a variance profile, dfl_variance_profile, has
  * one per observation), whose arrays point into v, the options of the call, which R holds until the call returns (the

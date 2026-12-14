@@ -34,6 +34,7 @@ static inline void engine_error(int rc, const char *err) { if (rc) Rf_errorcall(
 /* the entry points of dflimit_r_det.c, registered in R_init_dflimit (dflimit_r.c) */
 SEXP dfl_r_design(SEXP kind, SEXP a1, SEXP a2, SEXP a3, SEXP a4, SEXP a5);
 SEXP dfl_r_regmat(SEXP D, SEXP n);
+SEXP dfl_r_jumps(SEXP D);
 SEXP dfl_r_det(SEXP what, SEXP D, SEXP x, SEXP args, SEXP opts);
 SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine);
 SEXP dfl_r_check(SEXP model, SEXP c, SEXP c0, SEXP g0, SEXP stat);

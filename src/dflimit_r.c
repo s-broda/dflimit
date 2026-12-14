@@ -156,6 +156,7 @@ static const R_CallMethodDef call_methods[] = {
     {"dfl_r_threads", (DL_FUNC) &dfl_r_threads, 1},
     {"dfl_r_design", (DL_FUNC) &dfl_r_design, 6},
     {"dfl_r_regmat", (DL_FUNC) &dfl_r_regmat, 2},
+    {"dfl_r_jumps", (DL_FUNC) &dfl_r_jumps, 1},
     {"dfl_r_det", (DL_FUNC) &dfl_r_det, 5},
     {"dfl_r_route", (DL_FUNC) &dfl_r_route, 5},
     {"dfl_r_check", (DL_FUNC) &dfl_r_check, 5},

@@ -9,6 +9,7 @@
 \alias{dfl_design_from_matrix}
 \alias{dfl_detrend_first}
 \alias{dfl_regmat}
+\alias{dfl_jumps}
 \alias{dfl_empty_caches}
 \alias{print.dfl_design}
 \title{Designs of the general engine}
@@ -40,6 +41,8 @@ dfl_design_from_matrix(
 dfl_detrend_first(D)
 
 dfl_regmat(D, n)
+
+dfl_jumps(D)
 
 dfl_empty_caches()
 
@@ -81,7 +84,7 @@ dfl_empty_caches()
 }
 \value{
 The constructors return a design (a list of class \code{"dfl_design"}); \code{dfl_regmat()} a numeric matrix;
-\code{dfl_empty_caches()} \code{NULL}, invisibly.
+\code{dfl_jumps()} a numeric vector (of length zero without jumps); \code{dfl_empty_caches()} \code{NULL}, invisibly.
 }
 \description{
 The general engine computes the limits of the Dickey-Fuller statistics for any piecewise smooth deterministic
@@ -118,7 +121,12 @@ terms.}
 }
 
 \code{dfl_regmat(D, n)} gives the \code{n} x \code{K} matrix of the regressors \eqn{d(t/n)}, \eqn{t = 1, \dots, n}{t = 1..n}, of
-a design (a regressor is left-continuous at a break), and \code{dfl_empty_caches()} frees the prepared designs and the
+a design (a regressor is left-continuous at a break), \code{dfl_jumps(D)} the break fractions at which the design jumps
+(in increasing order, possibly none): the breaks whose \eqn{J(\lambda)}{J(lambda)} enters the limit, as against the
+kinks (Perron's model \code{"B"}) and the computational breaks of \code{dfl_fdesign()}, \code{dfl_ltrend()} and
+\code{dfl_design_from_matrix()}. The engine's own rule decides (\code{dfl_design_jumps} of the C engine): a break jumps where
+the polynomials of the two pieces differ at it by more than \code{1e-12} in absolute value for some regressor, whatever
+the statistic. \code{dfl_empty_caches()} frees the prepared designs and the
 paths of the inversion that the general engine keeps between calls (up to 64 of each, reused when the same design
 is evaluated again).
 
@@ -134,6 +142,8 @@ dfl_trend(2)                               # a quadratic trend
 dfl_fdesign(function(r) c(1, sin(2 * pi * r), cos(2 * pi * r)))
 X <- dfl_regmat(dfl_perron("A", 0.4), 200) # the regressors of a sample of 200
 dfl_design_from_matrix(X)                  # the break is found at t = 80
+dfl_jumps(dfl_perron("C", 0.3))            # 0.3: a jump in the level there
+dfl_jumps(dfl_perron("B", 0.3))            # none: a kink in the slope only
 }
 \seealso{
 \code{\link[=ltratio_cdf]{ltratio_cdf()}} (the router over the two engines), \code{\link[=dist_cdf]{dist_cdf()}} (the functions of the general engine).

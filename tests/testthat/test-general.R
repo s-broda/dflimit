@@ -161,6 +161,33 @@ test_that("the constructors make the designs of the Julia engine", {
   expect_identical(dfl_fdesign(function(r) c(1, r), name = "line")$name, "line")
 })
 
+test_that("dfl_jumps: the breaks at which a design jumps, by the engine's rule (as in C, MATLAB and Python)", {
+  lev_slope <- dfl_fdesign(function(r) c(1, r, r > 0.3, max(r - 0.7, 0)), breaks = c(0.3, 0.7))
+  trig <- dfl_fdesign(function(r) c(1, sin(2 * pi * r), cos(2 * pi * r)))
+  expect_gt(length(trig$br), 2L)                              # (computational breaks)
+  none <- numeric(0)
+  expect_identical(dfl_jumps(dfl_trend(1)), none)
+  expect_identical(dfl_jumps(dfl_trend(-1)), none)
+  expect_identical(dfl_jumps(dfl_perron("A", 0.3)), 0.3)
+  expect_identical(dfl_jumps(dfl_perron("B", 0.3)), none)
+  expect_identical(dfl_jumps(dfl_perron("C", 0.3)), 0.3)
+  expect_identical(dfl_jumps(lev_slope), 0.3)
+  expect_identical(dfl_jumps(trig), none)
+  expect_identical(dfl_jumps(dfl_detrend_first(dfl_perron("C", 0.3))), 0.3)
+  expect_identical(dfl_jumps(dfl_detrend_first(dfl_perron("B", 0.3))), none)
+  expect_identical(dfl_jumps(dfl_perron("A", c(0.25, 0.5, 0.75))), c(0.25, 0.5, 0.75))
+  expect_error(dfl_jumps(1), "must be a design")
+})
+
+test_that("the distribution function stays in [0, 1] far in the tails", {
+  # (the C engine sets the rounding's up to 1e-10 outside to 0 or 1; before, case DT with g0 = 1.5 at c = -50 gave
+  # F(-20) = -1.9e-12 and F(20) = 1 + 1.4e-12)
+  x <- c(-100, -50, -20, -10, 10, 20, 50, 100)
+  F <- c(ltratio_cdf(x, "DT", -50, g0 = 1.5), ltratio_cdf(x, "DG", 5, c0 = 2), dist_cdf(x, dfl_perron("A", 0.3), 5, c0 = 2))
+  expect_true(all(F >= 0 & F <= 1))
+  expect_identical(dist_cdf(c(-Inf, Inf, NaN), dfl_trend(1)), c(0, 1, NaN))
+})
+
 test_that("the constructors check their arguments; errors of the engine and of the function become R errors", {
   expect_error(dfl_trend(-2), "p >= -1")
   expect_error(dfl_trend(0.5), "single integer")
