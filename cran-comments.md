@@ -13,6 +13,11 @@ All three concern arguments at or above the unit root with a local null value or
 are those of 0.4.0. In 0.6.0 the three calls return 0.990824, 0.547491 and 0.960992 (checked with both versions
 installed side by side, 13 December 2026).
 
+Version 0.4.0 also fails CRAN's additional check under musl (Alpine Linux): `dfl_gen.c:191: error: the call requires
+'ifunc', which is not supported by this target`. One function of the C engine is compiled with and without AVX2 by
+the attribute `target_clones`, which needs indirect functions. In 0.6.0 the attribute is used with glibc only
+(`defined(__GLIBC__)` in the guard); with musl the version without AVX2 is compiled.
+
 The version is not a patch release: it also contains the development since November (NEWS.md has the details; 0.5.0
 was not released on CRAN):
 
@@ -28,24 +33,23 @@ was not released on CRAN):
 ## Test environments
 
 * local macOS Tahoe 26.5 (aarch64-apple-darwin20), R 4.5.2 (CRAN binary), Apple clang 21.0.0: `R CMD check
-  --as-cran` on the tarball of 0.6.0 built by `R CMD build` (13 December 2026).
+  --as-cran` on the tarball of 0.6.0 built by `R CMD build` (14 December 2026).
 * GitHub Actions, R-release on windows-latest, macos-latest and ubuntu-latest, `R CMD check --as-cran --no-manual`:
-  Status OK on all three for the sources of this version (6 December 2026).
+  Status OK on all three (13 December 2026; the change for musl came after it and alters nothing on these three).
 * the same machine, R 4.5.2: the shared library built with clang 23.1.2 and `-fsanitize=address,undefined`; the
   full test suite (the blocks skipped on CRAN included) and all examples ran without a report of the address, the
   undefined-behaviour or the leak sanitizer (13 December 2026).
 * the same machine: the package installed with strict compiler warnings (`-Wall -pedantic -Wstrict-prototypes` for
   C, `-Wall -pedantic` for C++) with Apple clang 21 and with clang 23.1.2: seven unused static functions or
   constants, nothing else.
-* TO BE FILLED IN BEFORE SUBMISSION: win-builder (R-devel and R-release).
+* win-builder, R-devel and R-release, the same tarball (uploaded 14 December 2026): RESULT TO BE FILLED IN.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note, apart from two messages of the local installation (below)
+0 errors | 0 warnings | 0 notes, apart from two messages of the local installation (below).
 
-* checking CRAN incoming feasibility ... NOTE
-  Maintainer: 'Simon A. Broda <simon.broda@hslu.ch>'
-  Days since last update: N    (TO BE FILLED IN; see "Submission" above for the reason)
+The local check of 14 December also had the note of the incoming check, "Days since last update: 1". This submission
+comes seven days or more after 0.4.0 was published; "Submission" above has the reason for the early update.
 
 Of the local installation only:
 
@@ -61,7 +65,7 @@ Of the local installation only:
   Windows). Under `R CMD check` the package uses two threads: the thread count is set to 2 when the package is
   loaded with `_R_CHECK_LIMIT_CORES_` or `_R_CHECK_PACKAGE_NAME_` set, and the tests set it to 2 explicitly. In the
   check above the tests took 113 s of CPU time in 64 s elapsed.
-* Run time: no example takes more than 0.8 s (user time; the longest, `lm_cdf`, 0.72 s user and 0.71 s elapsed).
+* Run time: no example takes more than 0.8 s (user time; the longest, `mza_cdf` and `lm_cdf`, 0.73 s and 0.71 s user).
   Nine test blocks are skipped on CRAN.
 * The method is that of two working papers by Bao, Broda and Kan (2026), "Exact Limiting Distributions of Unit Root
   t-Ratios", <https://doi.org/10.2139/ssrn.7745921>, and its companion, "Low-Rank Representations of
