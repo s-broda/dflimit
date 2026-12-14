@@ -44,8 +44,8 @@ was not released on CRAN):
 * the same machine: the package installed with strict compiler warnings (`-Wall -pedantic -Wstrict-prototypes` for
   C, `-Wall -pedantic` for C++) with Apple clang 21 and with clang 23.1.2: seven unused static functions or
   constants, nothing else.
-* win-builder (14 December 2026): R-devel (2026-12-12 r91071 ucrt) and R-release (R 4.6.2), Status: 1 NOTE on each,
-  the note of the incoming check (below). The tests took 307 s and 311 s there.
+* win-builder (14 December 2026): R-devel (2026-12-12 r91071 ucrt) and R-release (R 4.6.2). RESULT FOR THE TARBALL
+  SUBMITTED (STATUS, TIME OF THE TESTS AND OF THE CHECK) TO BE FILLED IN.
 
 ## R CMD check results
 
@@ -55,9 +55,9 @@ The checks of 14 December, local and on win-builder, also had the note of the in
 update: 1". This submission comes seven days or more after 0.4.0 was published; "Submission" above has the reason
 for the early update.
 
-On R-devel that note also listed four words of the DESCRIPTION as possibly misspelled: Engle, Granger, Hylleberg and
-Yoo, the authors of an article it cites. The package now has a dictionary with these four names
-(`.aspell/defaults.R`, `.aspell/dflimit.rds`). RESULT OF THE SECOND RUN ON R-DEVEL TO BE FILLED IN.
+On R-devel the note of a first build also listed four words of the DESCRIPTION as possibly misspelled: Engle,
+Granger, Hylleberg and Yoo, the authors of an article it cites. The package now has a dictionary with these four
+names (`.aspell/defaults.R`, `.aspell/dflimit.rds`), and on R-devel the note lists them no more.
 
 Of the local installation only:
 
@@ -72,9 +72,10 @@ Of the local installation only:
 * Threads: the C engine evaluates its quadrature rules on a pool of worker threads (POSIX threads; Windows threads on
   Windows). Under `R CMD check` the package uses two threads: the thread count is set to 2 when the package is
   loaded with `_R_CHECK_LIMIT_CORES_` or `_R_CHECK_PACKAGE_NAME_` set, and the tests set it to 2 explicitly. In the
-  check above the tests took 113 s of CPU time in 64 s elapsed.
+  check above the tests took 47 s of CPU time in 28 s elapsed.
 * Run time: no example takes more than 0.8 s (user time; the longest, `mza_cdf` and `lm_cdf`, 0.73 s and 0.71 s user).
-  Nine test blocks are skipped on CRAN.
+  Nineteen test blocks are skipped on CRAN (the whole suite takes 2.4 times as long); they run locally and on GitHub
+  Actions.
 * The method is that of two working papers by Bao, Broda and Kan (2026), "Exact Limiting Distributions of Unit Root
   t-Ratios", <https://doi.org/10.2139/ssrn.7745921>, and its companion, "Low-Rank Representations of
   the Classical Dickey-Fuller Limits, with an Extension to Predictive Regressions",
