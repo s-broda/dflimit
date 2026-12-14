@@ -44,8 +44,9 @@ was not released on CRAN):
 * the same machine: the package installed with strict compiler warnings (`-Wall -pedantic -Wstrict-prototypes` for
   C, `-Wall -pedantic` for C++) with Apple clang 21 and with clang 23.1.2: seven unused static functions or
   constants, nothing else.
-* win-builder (14 December 2026): R-devel (2026-12-12 r91071 ucrt) and R-release (R 4.6.2). RESULT FOR THE TARBALL
-  SUBMITTED (STATUS, TIME OF THE TESTS AND OF THE CHECK) TO BE FILLED IN.
+* win-builder (14 December 2026), the tarball submitted: R-release (R 4.6.2), Status: 1 NOTE, the note of the
+  incoming check (below); the tests took 129 s, the whole check 201 s. R-DEVEL (2026-12-12 r91071 ucrt): RESULT TO BE
+  FILLED IN.
 
 ## R CMD check results
 
