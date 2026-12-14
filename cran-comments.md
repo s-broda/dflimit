@@ -16,7 +16,9 @@ installed side by side, 13 December 2026).
 Version 0.4.0 also fails CRAN's additional check under musl (Alpine Linux): `dfl_gen.c:191: error: the call requires
 'ifunc', which is not supported by this target`. One function of the C engine is compiled with and without AVX2 by
 the attribute `target_clones`, which needs indirect functions. In 0.6.0 the attribute is used with glibc only
-(`defined(__GLIBC__)` in the guard); with musl the version without AVX2 is compiled.
+(`defined(__GLIBC__)` in the guard); with musl the version without AVX2 is compiled. The C engine with this change
+compiles on Alpine Linux (gcc, musl) and passes its own test programs there (GitHub Actions, container `alpine:3`,
+14 December 2026); the R package itself was not checked under musl.
 
 The version is not a patch release: it also contains the development since November (NEWS.md has the details; 0.5.0
 was not released on CRAN):
@@ -35,21 +37,27 @@ was not released on CRAN):
 * local macOS Tahoe 26.5 (aarch64-apple-darwin20), R 4.5.2 (CRAN binary), Apple clang 21.0.0: `R CMD check
   --as-cran` on the tarball of 0.6.0 built by `R CMD build` (14 December 2026).
 * GitHub Actions, R-release on windows-latest, macos-latest and ubuntu-latest, `R CMD check --as-cran --no-manual`:
-  Status OK on all three (13 December 2026; the change for musl came after it and alters nothing on these three).
+  Status OK on all three (14 December 2026).
 * the same machine, R 4.5.2: the shared library built with clang 23.1.2 and `-fsanitize=address,undefined`; the
   full test suite (the blocks skipped on CRAN included) and all examples ran without a report of the address, the
   undefined-behaviour or the leak sanitizer (13 December 2026).
 * the same machine: the package installed with strict compiler warnings (`-Wall -pedantic -Wstrict-prototypes` for
   C, `-Wall -pedantic` for C++) with Apple clang 21 and with clang 23.1.2: seven unused static functions or
   constants, nothing else.
-* win-builder, R-devel and R-release, the same tarball (uploaded 14 December 2026): RESULT TO BE FILLED IN.
+* win-builder (14 December 2026): R-devel (2026-12-12 r91071 ucrt) and R-release (R 4.6.2), Status: 1 NOTE on each,
+  the note of the incoming check (below). The tests took 307 s and 311 s there.
 
 ## R CMD check results
 
 0 errors | 0 warnings | 0 notes, apart from two messages of the local installation (below).
 
-The local check of 14 December also had the note of the incoming check, "Days since last update: 1". This submission
-comes seven days or more after 0.4.0 was published; "Submission" above has the reason for the early update.
+The checks of 14 December, local and on win-builder, also had the note of the incoming check, "Days since last
+update: 1". This submission comes seven days or more after 0.4.0 was published; "Submission" above has the reason
+for the early update.
+
+On R-devel that note also listed four words of the DESCRIPTION as possibly misspelled: Engle, Granger, Hylleberg and
+Yoo, the authors of an article it cites. The package now has a dictionary with these four names
+(`.aspell/defaults.R`, `.aspell/dflimit.rds`). RESULT OF THE SECOND RUN ON R-DEVEL TO BE FILLED IN.
 
 Of the local installation only:
 
