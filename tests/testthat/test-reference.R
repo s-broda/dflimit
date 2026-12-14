@@ -31,6 +31,9 @@ test_that("the line integral with a fixed start reproduces the Julia values", {
 })
 
 test_that("the conditional integral reproduces the Julia values", {
+  # (about 4 s of processor time on two threads: not on CRAN, where the whole check of the package has ten
+  # minutes; run in full locally and on GitHub Actions)
+  skip_on_cran()
   d <- read_ref("dbl_ref.txt", c("m", "c", "c0", "g0", "st", "x", "F", "f"))
   for (i in seq_len(nrow(d))) {
     r <- d[i, ]
@@ -66,6 +69,9 @@ test_that("the moments reproduce the Julia values", {
 })
 
 test_that("ADFmax, the regions, the linear form and the power envelope reproduce the Julia values", {
+  # (about 16 s of processor time on two threads: not on CRAN, where the whole check of the package has ten
+  # minutes; run in full locally and on GitHub Actions)
+  skip_on_cran()
   rows <- strsplit(grep("^#", readLines(test_path("ref", "app_ref.txt")), invert = TRUE, value = TRUE), " ")
   # the pairs (point, value) of a line from position 'from' on
   pairs <- function(v, from) matrix(v[from:length(v)], 2)
@@ -100,6 +106,9 @@ test_that("ADFmax, the regions, the linear form and the power envelope reproduce
 })
 
 test_that("the contour integral with a fixed start in cases DU, DT reproduces the Julia values", {
+  # (about 5 s of processor time on two threads: not on CRAN, where the whole check of the package has ten
+  # minutes; run in full locally and on GitHub Actions)
+  skip_on_cran()
   d <- read_ref("contour_ref.txt", c("m", "c", "c0", "g0", "x", "F", "f", "eF", "ef"))
   for (i in seq_len(nrow(d))) {
     r <- d[i, ]

@@ -82,6 +82,9 @@ test_that("the formula along parabolas reproduces the values of DFLimit.jl", {
 })
 
 test_that("a normal component by the shift of the argument reproduces the values of DFLimit.jl", {
+  # (about 11 s of processor time on two threads: not on CRAN, where the whole check of the package has ten
+  # minutes; run in full locally and on GitHub Actions)
+  skip_on_cran()
   # (ref/shift_ref.txt: 30 laws of rho tau_c0 + sqrt(1 - rho^2) Z, F and f on 14 points and four quantiles; dist_* with
   # rho, whose method "auto" takes the shift of the argument on every one of them, and ltratio_* with the design;
   # F within 1e-10, f within 1e-10 max(1, |f|), the quantiles within 1e-9 max(1, |q|))
@@ -115,6 +118,9 @@ test_that("a normal component by the shift of the argument reproduces the values
 })
 
 test_that("the rule of a normal component and the parabola region on the formula", {
+  # (about 5 s of processor time on two threads: not on CRAN, where the whole check of the package has ten
+  # minutes; run in full locally and on GitHub Actions)
+  skip_on_cran()
   # method "auto" takes the shift of the argument (the same values as "shift" by name), a vector against the scalar
   # calls, the quantile, verified = TRUE the rule of before (the lines here), "shift" refused outside the formula's range
   D <- dfl_trend(1); c0 <- cadf_c0(-10, 0.7); xs <- seq(-5, 2, length.out = 40)

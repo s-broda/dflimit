@@ -9,6 +9,9 @@ test_that("large x above the unit root goes to the conditional integral (the eng
 })
 
 test_that("c0 < 0 near zero with x > 0 goes to the conditional integral (more than 2 GB before)", {
+  # (about 7 s of processor time on two threads: not on CRAN, where the whole check of the package has ten
+  # minutes; run in full locally and on GitHub Actions)
+  skip_on_cran()
   # (the classical engine: the default takes the general engine with a stationary start and c0 != 0 for c <= -3e-3)
   expect_warning(F <- ltratio_cdf_old(0.05, "SK", -1e-3, c0 = -1e-3, engine = "classical"), "flags some of them", fixed = TRUE)
   expect_equal(F, 0.54749158678338294, tolerance = 1e-10)
@@ -39,6 +42,9 @@ test_that("a fixed start with c0 near zero at x > 0 (6e74 before)", {
 # engine's line cut to the rate with c0; the final check of a distribution function. The values: an independent
 # computation (the law of V given J(1) by Girsanov's theorem, inverted and integrated over J(1), DFLimit.jl).
 test_that("the upper tail above the unit root, case DK", {
+  # (about 14 s of processor time on two threads: not on CRAN, where the whole check of the package has ten
+  # minutes; run in full locally and on GitHub Actions)
+  skip_on_cran()
   expect_equal(ltratio_cdf(1e4, "DK", 10, c0 = 2), 0.743623945123, tolerance = 1e-10)
   expect_equal(ltratio_cdf(3e4, "DK", 10, c0 = 2), 0.999338346257, tolerance = 1e-10)
   expect_equal(ltratio_cdf(3e3, "DK", 10, c0 = 9), 0.993550212928, tolerance = 1e-10)

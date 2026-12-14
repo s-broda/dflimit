@@ -37,6 +37,9 @@ test_that("the two representations agree", {
 })
 
 test_that("the linear form near a = 0 and outside its support", {
+  # (about 5 s of processor time on two threads: not on CRAN, where the whole check of the package has ten
+  # minutes; run in full locally and on GitHub Actions)
+  skip_on_cran()
   # a = 0: P(U <= b) = P(chi^2_1 <= 2 kappa (b + 1/2)), kappa = 2c/(e^{2c} - 1) (1 at c = 0), zero below the support
   for (c in c(-50, -5, 0, 2)) {
     kap <- if (c == 0) 1 else 2 * c / expm1(2 * c)

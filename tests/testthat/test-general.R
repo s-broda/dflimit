@@ -317,6 +317,9 @@ test_that("the companions agree with each other", {
 })
 
 test_that("ADFmax with a fixed start takes the general engine; the classical engine refuses it", {
+  # (about 3 s of processor time on two threads: not on CRAN, where the whole check of the package has ten
+  # minutes; run in full locally and on GitHub Actions)
+  skip_on_cran()
   x <- c(-3, -2.4, -1.5)
   F <- adfmax_cdf(x, "DU", -5, g0 = 1.5)
   expect_equal(F, adfmax_cdf(x, dfl_trend(0), -5, g0 = 1.5, engine = "general"), tolerance = 1e-14)
@@ -466,6 +469,9 @@ test_that("above the unit root: the coefficient statistic, the moments, Gil-Pela
 })
 
 test_that("the LM statistic needs the constant in the span of the design", {
+  # (about 7 s of processor time on two threads: not on CRAN, where the whole check of the package has ten
+  # minutes; run in full locally and on GitHub Actions)
+  skip_on_cran()
   # (November 26, 2026, as DFLimit.jl: the limit -1/(2 sqrt V) holds only for trend functions whose span contains the
   # constant; r alone, r with e^r, a level dummy with r gave the limit of the linear trend) each function refuses e^r
   # alone, r with e^r, r alone, a level dummy with r, no deterministic terms and e^r with e^-r, with the design's name
