@@ -37,7 +37,7 @@
 #' (in increasing order, possibly none): the breaks whose \eqn{J(\lambda)}{J(lambda)} enters the limit, as against the
 #' kinks (Perron's model `"B"`) and the computational breaks of `dfl_fdesign()`, `dfl_ltrend()` and
 #' `dfl_design_from_matrix()`. The engine's own rule decides (`dfl_design_jumps` of the C engine): a break jumps where
-#' the polynomials of the two pieces differ at it by more than `1e-12` in absolute value for some regressor, whatever
+#' the values of some regressor on its two sides differ by more than `1e-6` of the range of that regressor, whatever
 #' the statistic. `dfl_empty_caches()` frees the prepared designs and the
 #' paths of the inversion that the general engine keeps between calls (up to 64 of each, reused when the same design
 #' is evaluated again).

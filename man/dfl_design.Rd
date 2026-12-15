@@ -125,7 +125,7 @@ a design (a regressor is left-continuous at a break), \code{dfl_jumps(D)} the br
 (in increasing order, possibly none): the breaks whose \eqn{J(\lambda)}{J(lambda)} enters the limit, as against the
 kinks (Perron's model \code{"B"}) and the computational breaks of \code{dfl_fdesign()}, \code{dfl_ltrend()} and
 \code{dfl_design_from_matrix()}. The engine's own rule decides (\code{dfl_design_jumps} of the C engine): a break jumps where
-the polynomials of the two pieces differ at it by more than \code{1e-12} in absolute value for some regressor, whatever
+the values of some regressor on its two sides differ by more than \code{1e-6} of the range of that regressor, whatever
 the statistic. \code{dfl_empty_caches()} frees the prepared designs and the
 paths of the inversion that the general engine keeps between calls (up to 64 of each, reused when the same design
 is evaluated again).

@@ -176,6 +176,11 @@ test_that("dfl_jumps: the breaks at which a design jumps, by the engine's rule (
   expect_identical(dfl_jumps(dfl_detrend_first(dfl_perron("C", 0.3))), 0.3)
   expect_identical(dfl_jumps(dfl_detrend_first(dfl_perron("B", 0.3))), none)
   expect_identical(dfl_jumps(dfl_perron("A", c(0.25, 0.5, 0.75))), c(0.25, 0.5, 0.75))
+  # (the computational breaks of a Legendre basis of high degree and of a regressor with large values are no jumps)
+  expect_gt(length(dfl_ltrend(8)$br), 2L)
+  for (p in c(8, 20, 30)) expect_identical(dfl_jumps(dfl_ltrend(p)), none)
+  expect_identical(dfl_jumps(dfl_fdesign(function(r) c(1, exp(20 * r)))), none)
+  expect_identical(dfl_jumps(dfl_fdesign(function(r) c(1, 1e8 + (r > 0.5)), breaks = 0.5)), 0.5)
   expect_error(dfl_jumps(1), "must be a design")
 })
 
