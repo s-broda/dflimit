@@ -35,7 +35,7 @@ was not released on CRAN):
 ## Test environments
 
 * local macOS Tahoe 26.5 (aarch64-apple-darwin20), R 4.5.2 (CRAN binary), Apple clang 21.0.0: `R CMD check
-  --as-cran` on the tarball of 0.6.0 built by `R CMD build` (14 December 2026).
+  --as-cran` on the tarball of 0.6.0 built by `R CMD build` (15 December 2026).
 * GitHub Actions, R-release on windows-latest, macos-latest and ubuntu-latest, `R CMD check --as-cran --no-manual`:
   Status OK on all three (14 December 2026).
 * the same machine, R 4.5.2: the shared library built with clang 23.1.2 and `-fsanitize=address,undefined`; the
@@ -44,7 +44,8 @@ was not released on CRAN):
 * the same machine: the package installed with strict compiler warnings (`-Wall -pedantic -Wstrict-prototypes` for
   C, `-Wall -pedantic` for C++) with Apple clang 21 and with clang 23.1.2: seven unused static functions or
   constants, nothing else.
-* win-builder (14 December 2026), the tarball submitted: R-devel (2026-12-12 r91071 ucrt) and R-release (R 4.6.2),
+* win-builder (14 December 2026), a build one change earlier (the rule by which a break of a design counts as a jump):
+  R-devel (2026-12-12 r91071 ucrt) and R-release (R 4.6.2),
   Status: 1 NOTE on each, the note of the incoming check (below). The tests took 119 s and 129 s there, the whole
   check 232 s and 201 s.
 
@@ -52,8 +53,8 @@ was not released on CRAN):
 
 0 errors | 0 warnings | 0 notes, apart from two messages of the local installation (below).
 
-The checks of 14 December, local and on win-builder, also had the note of the incoming check, "Days since last
-update: 1". This submission comes seven days or more after 0.4.0 was published; "Submission" above has the reason
+The checks of 14 and 15 December, local and on win-builder, also had the note of the incoming check, "Days since last
+update: 1" (or 2). This submission comes seven days or more after 0.4.0 was published; "Submission" above has the reason
 for the early update.
 
 On R-devel the note of a first build also listed four words of the DESCRIPTION as possibly misspelled: Engle,
@@ -73,7 +74,7 @@ Of the local installation only:
 * Threads: the C engine evaluates its quadrature rules on a pool of worker threads (POSIX threads; Windows threads on
   Windows). Under `R CMD check` the package uses two threads: the thread count is set to 2 when the package is
   loaded with `_R_CHECK_LIMIT_CORES_` or `_R_CHECK_PACKAGE_NAME_` set, and the tests set it to 2 explicitly. In the
-  check above the tests took 47 s of CPU time in 28 s elapsed.
+  check above the tests took 54 s of CPU time in 34 s elapsed.
 * Run time: no example takes more than 0.8 s (user time; the longest, `mza_cdf` and `lm_cdf`, 0.73 s and 0.71 s user).
   Nineteen test blocks are skipped on CRAN (the whole suite takes 2.4 times as long); they run locally and on GitHub
   Actions.
