@@ -37,17 +37,16 @@ was not released on CRAN):
 * local macOS Tahoe 26.5 (aarch64-apple-darwin20), R 4.5.2 (CRAN binary), Apple clang 21.0.0: `R CMD check
   --as-cran` on the tarball of 0.6.0 built by `R CMD build` (15 December 2026).
 * GitHub Actions, R-release on windows-latest, macos-latest and ubuntu-latest, `R CMD check --as-cran --no-manual`:
-  Status OK on all three (14 December 2026).
+  Status OK on all three (15 December 2026).
 * the same machine, R 4.5.2: the shared library built with clang 23.1.2 and `-fsanitize=address,undefined`; the
   full test suite (the blocks skipped on CRAN included) and all examples ran without a report of the address, the
   undefined-behaviour or the leak sanitizer (13 December 2026).
 * the same machine: the package installed with strict compiler warnings (`-Wall -pedantic -Wstrict-prototypes` for
   C, `-Wall -pedantic` for C++) with Apple clang 21 and with clang 23.1.2: seven unused static functions or
   constants, nothing else.
-* win-builder (14 December 2026), a build one change earlier (the rule by which a break of a design counts as a jump):
-  R-devel (2026-12-12 r91071 ucrt) and R-release (R 4.6.2),
-  Status: 1 NOTE on each, the note of the incoming check (below). The tests took 119 s and 129 s there, the whole
-  check 232 s and 201 s.
+* win-builder (15 December 2026), the tarball submitted: R-devel (2026-12-14 r91093 ucrt) and R-release (R 4.6.2),
+  Status: 1 NOTE on each, the note of the incoming check (below). The tests took 161 s and 165 s there, the whole
+  check 325 s and 264 s.
 
 ## R CMD check results
 
