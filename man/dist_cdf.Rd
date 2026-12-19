@@ -149,7 +149,7 @@ double precision, and the functions raise an error. With a fixed start (\code{ga
 up to 0.5.0 was removed and gives an error (except with a normal component, \code{rho != 1}, computed by the old general
 engine as before). \code{verified = TRUE} computes every value a second time by the old checked engines (the classical
 engine for a classical case, the general engine's checked inversion on paths with the rule \code{rule} otherwise) and
-warns where the two differ by more than 1e-9 (see \code{\link[=ltratio_cdf]{ltratio_cdf()}}). The laws built are kept in a cache
+warns and returns \code{NaN} where the two differ by more than 1e-9 (see \code{\link[=ltratio_cdf]{ltratio_cdf()}}). The laws built are kept in a cache
 (\code{\link[=dfl_empty_caches]{dfl_empty_caches()}}), and a vector of points is spread over the threads.
 
 \code{dist_quantile()} finds each quantile by a bracket of doubling steps from \code{x0} and Newton's method safeguarded by

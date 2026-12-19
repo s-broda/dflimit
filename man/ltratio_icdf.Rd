@@ -39,7 +39,7 @@ with a fixed start (\code{g0 != 0}).}
 \code{conv} (\code{NA}: the search does not report them).}
 
 \item{verified}{\code{TRUE}: the distribution function at each quantile a second time by the old checked engines, with a
-warning where it differs from \code{p} by more than 1e-9 (see \code{\link[=ltratio_cdf]{ltratio_cdf()}}).}
+warning and \code{NaN} for the quantile where it differs from \code{p} by more than 1e-9 (see \code{\link[=ltratio_cdf]{ltratio_cdf()}}).}
 
 \item{start}{With a design: the start, \code{"zero"}, \code{"fixed"} (with \code{g0}) or \code{"stationary"}; \code{NULL} (the default) is
 \code{"fixed"} where \code{g0} is not 0 and \code{"zero"} otherwise. With a case code it must be \code{NULL} (the code names the

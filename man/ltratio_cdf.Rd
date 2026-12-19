@@ -47,7 +47,7 @@ with a fixed start (\code{g0 != 0}).}
 \item{g0}{The fixed start, \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)} (cases DK, DU, DT, or a design).}
 
 \item{verified}{\code{FALSE} (the default): the formula's values; \code{TRUE}: also a second evaluation by the old checked
-engines, with a warning where the two differ (see the section Method).}
+engines, with a warning and \code{NaN} where the two differ (see the section Method).}
 
 \item{start}{With a design: the start, \code{"zero"}, \code{"fixed"} (with \code{g0}) or \code{"stationary"}; \code{NULL} (the default) is
 \code{"fixed"} where \code{g0} is not 0 and \code{"zero"} otherwise. With a case code it must be \code{NULL} (the code names the
@@ -72,7 +72,8 @@ component they were removed, and giving either is an error.}
 }
 \value{
 A numeric vector with the attributes (\code{dim}, \code{dimnames}, \code{names}) of \code{x}. A warning is given where the
-guard hands values to the old engines and, with \code{verified = TRUE}, where the second evaluation differs.
+guard hands values to the old engines and, with \code{verified = TRUE}, where the second evaluation differs (\code{NaN} is
+returned there).
 }
 \description{
 \code{ltratio_cdf()} and \code{ltratio_pdf()} give the distribution function and the density of the limit, as the sample
@@ -126,11 +127,13 @@ only there and refuse some of the cases, so an error is raised. A fixed start wi
 
 \code{verified = TRUE} computes every value a second time by the old checked engines (the classical engine's checked
 computation for the cases DK, DU, DT, SK, SU, ST, DG without \code{vol}, the general engine's checked inversion on paths
-otherwise), warns where the two differ by more than 1e-9 (the density relative to \eqn{\max(1, f)}{max(1, f)}) and
-returns the formula's values; where the old engines refuse the case (a fixed start outside the region in which they
-are checked, for instance), it raises an error. Where the formula leaves its table unresolved (a few fixed starts with
-a large \eqn{|c g_0|}{|c g0|}), the value is taken from the old engines by a fixed rule (the classical engine for a
-classical case, the general engine's inversion on paths otherwise), with a warning that names the case.
+otherwise); where the two differ by more than 1e-9 (the density relative to \eqn{\max(1, f)}{max(1, f)}) it warns,
+naming both values, and returns \code{NaN} there, since neither is then the checked value; where the old engines refuse
+the case (a fixed start outside the region in which they are checked, for instance), it raises an error. Where the
+formula leaves its table unresolved (a few fixed starts with a large \eqn{|c g_0|}{|c g0|}), or where with a fixed
+start the coefficients stored at a node of its grid do not reproduce the transform there (a check made when the law
+is set up), the value is taken from the old engines by a fixed rule (the classical engine for a classical case, the
+general engine's inversion on paths otherwise), with a warning that names the case and the reason.
 
 With a numerator of rank one (case DK, a design without deterministic terms, GLS detrending) and \code{c0 > 0} the
 density is infinite at \eqn{x^* = -2\sqrt{\lambda c_0}}{x* = -2 sqrt(lam c0)}, \eqn{\lambda = 1/2}{lam = 1/2} (or

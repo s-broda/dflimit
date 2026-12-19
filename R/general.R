@@ -26,7 +26,7 @@
 #' up to 0.5.0 was removed and gives an error (except with a normal component, `rho != 1`, computed by the old general
 #' engine as before). `verified = TRUE` computes every value a second time by the old checked engines (the classical
 #' engine for a classical case, the general engine's checked inversion on paths with the rule `rule` otherwise) and
-#' warns where the two differ by more than 1e-9 (see [ltratio_cdf()]). The laws built are kept in a cache
+#' warns and returns `NaN` where the two differ by more than 1e-9 (see [ltratio_cdf()]). The laws built are kept in a cache
 #' ([dfl_empty_caches()]), and a vector of points is spread over the threads.
 #'
 #' `dist_quantile()` finds each quantile by a bracket of doubling steps from `x0` and Newton's method safeguarded by

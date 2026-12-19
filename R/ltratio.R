@@ -47,11 +47,13 @@
 #'
 #' `verified = TRUE` computes every value a second time by the old checked engines (the classical engine's checked
 #' computation for the cases DK, DU, DT, SK, SU, ST, DG without `vol`, the general engine's checked inversion on paths
-#' otherwise), warns where the two differ by more than 1e-9 (the density relative to \eqn{\max(1, f)}{max(1, f)}) and
-#' returns the formula's values; where the old engines refuse the case (a fixed start outside the region in which they
-#' are checked, for instance), it raises an error. Where the formula leaves its table unresolved (a few fixed starts with
-#' a large \eqn{|c g_0|}{|c g0|}), the value is taken from the old engines by a fixed rule (the classical engine for a
-#' classical case, the general engine's inversion on paths otherwise), with a warning that names the case.
+#' otherwise); where the two differ by more than 1e-9 (the density relative to \eqn{\max(1, f)}{max(1, f)}) it warns,
+#' naming both values, and returns `NaN` there, since neither is then the checked value; where the old engines refuse
+#' the case (a fixed start outside the region in which they are checked, for instance), it raises an error. Where the
+#' formula leaves its table unresolved (a few fixed starts with a large \eqn{|c g_0|}{|c g0|}), or where with a fixed
+#' start the coefficients stored at a node of its grid do not reproduce the transform there (a check made when the law
+#' is set up), the value is taken from the old engines by a fixed rule (the classical engine for a classical case, the
+#' general engine's inversion on paths otherwise), with a warning that names the case and the reason.
 #'
 #' With a numerator of rank one (case DK, a design without deterministic terms, GLS detrending) and `c0 > 0` the
 #' density is infinite at \eqn{x^* = -2\sqrt{\lambda c_0}}{x* = -2 sqrt(lam c0)}, \eqn{\lambda = 1/2}{lam = 1/2} (or
@@ -73,7 +75,7 @@
 #' @param c0 The local null value \eqn{c_0}{c0}, \eqn{\phi_0 = 1 + c_0/n}{phi0 = 1 + c0/n}.
 #' @param g0 The fixed start, \eqn{y_0 = g_0 \sigma \sqrt{n}}{y_0 = g0 sigma sqrt(n)} (cases DK, DU, DT, or a design).
 #' @param verified `FALSE` (the default): the formula's values; `TRUE`: also a second evaluation by the old checked
-#'   engines, with a warning where the two differ (see the section Method).
+#'   engines, with a warning and `NaN` where the two differ (see the section Method).
 #' @param start With a design: the start, `"zero"`, `"fixed"` (with `g0`) or `"stationary"`; `NULL` (the default) is
 #'   `"fixed"` where `g0` is not 0 and `"zero"` otherwise. With a case code it must be `NULL` (the code names the
 #'   start).
@@ -91,7 +93,8 @@
 #' @param ... With `rho != 1` only: `method` and `engine` of the old engines (see [dfl_volpath()]). Without a normal
 #'   component they were removed, and giving either is an error.
 #' @return A numeric vector with the attributes (`dim`, `dimnames`, `names`) of `x`. A warning is given where the
-#'   guard hands values to the old engines and, with `verified = TRUE`, where the second evaluation differs.
+#'   guard hands values to the old engines and, with `verified = TRUE`, where the second evaluation differs (`NaN` is
+#'   returned there).
 #' @references Bao, Y., Broda, S. A. and Kan, R., "Exact Limiting Distributions of Unit Root t-Ratios", working paper,
 #'   2026, \doi{10.2139/ssrn.7745921}.
 #'
@@ -166,7 +169,7 @@ dfl_par_dist <- function(kind, fn, x, cas, c, c0, g0, verified, start, gls, vol,
 #' @param info If `TRUE`, return a list with the quantiles `q`, the distribution function `F` at `q`, and `iter` and
 #'   `conv` (`NA`: the search does not report them).
 #' @param verified `TRUE`: the distribution function at each quantile a second time by the old checked engines, with a
-#'   warning where it differs from `p` by more than 1e-9 (see [ltratio_cdf()]).
+#'   warning and `NaN` for the quantile where it differs from `p` by more than 1e-9 (see [ltratio_cdf()]).
 #' @return The quantiles, with the attributes of `p` (or the list described under `info`).
 #' @inheritSection ltratio_cdf Cases
 #' @inheritSection ltratio_cdf Designs
