@@ -35,25 +35,25 @@ was not released on CRAN):
 ## Test environments
 
 * local macOS Tahoe 26.5 (aarch64-apple-darwin20), R 4.5.2 (CRAN binary), Apple clang 21.0.0: `R CMD check
-  --as-cran` on the tarball of 0.6.0 built by `R CMD build` (15 December 2026).
+  --as-cran` on the tarball of 0.6.0 built by `R CMD build` (19 December 2026).
 * GitHub Actions, R-release on windows-latest, macos-latest and ubuntu-latest, `R CMD check --as-cran --no-manual`:
-  Status OK on all three (15 December 2026).
+  Status OK on all three (19 December 2026).
 * the same machine, R 4.5.2: the shared library built with clang 23.1.2 and `-fsanitize=address,undefined`; the
   full test suite (the blocks skipped on CRAN included) and all examples ran without a report of the address, the
   undefined-behaviour or the leak sanitizer (13 December 2026).
 * the same machine: the package installed with strict compiler warnings (`-Wall -pedantic -Wstrict-prototypes` for
   C, `-Wall -pedantic` for C++) with Apple clang 21 and with clang 23.1.2: seven unused static functions or
   constants, nothing else.
-* win-builder (15 December 2026), the tarball submitted: R-devel (2026-12-14 r91093 ucrt) and R-release (R 4.6.2),
-  Status: 1 NOTE on each, the note of the incoming check (below). The tests took 161 s and 165 s there, the whole
-  check 325 s and 264 s.
+* win-builder (19 December 2026), the tarball submitted: R-devel (2026-12-18 r91115 ucrt) and R-release (R 4.6.2),
+  Status: 1 NOTE on each, the note of the incoming check (below). The tests took 162 s on each, the whole check
+  323 s and 272 s.
 
 ## R CMD check results
 
 0 errors | 0 warnings | 0 notes, apart from two messages of the local installation (below).
 
-The checks of 14 and 15 December, local and on win-builder, also had the note of the incoming check, "Days since last
-update: 1" (or 2). This submission comes seven days or more after 0.4.0 was published; "Submission" above has the reason
+The checks of 19 December, local and on win-builder, also had the note of the incoming check, "Days since last
+update: 6". This submission comes seven days or more after 0.4.0 was published; "Submission" above has the reason
 for the early update.
 
 On R-devel the note of a first build also listed four words of the DESCRIPTION as possibly misspelled: Engle,
