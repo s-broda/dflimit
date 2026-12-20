@@ -1,5 +1,7 @@
 # dflimit
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25462531.svg)](https://doi.org/10.5281/zenodo.25462531)
+
 The exact limiting distributions of the Dickey-Fuller unit root statistics in R.
 
 `dflimit` computes the distribution function, density, quantiles and moments of the limits of the Dickey-Fuller
