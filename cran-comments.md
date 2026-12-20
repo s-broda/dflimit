@@ -35,7 +35,7 @@ was not released on CRAN):
 ## Test environments
 
 * local macOS Tahoe 26.5 (aarch64-apple-darwin20), R 4.5.2 (CRAN binary), Apple clang 21.0.0: `R CMD check
-  --as-cran` on the tarball of 0.6.0 built by `R CMD build` (19 December 2026).
+  --as-cran` on the tarball of 0.6.0 built by `R CMD build` (19 December 2026, and again on 20 December).
 * GitHub Actions, R-release on windows-latest, macos-latest and ubuntu-latest, `R CMD check --as-cran --no-manual`:
   Status OK on all three (19 December 2026).
 * the same machine, R 4.5.2: the shared library built with clang 23.1.2 and `-fsanitize=address,undefined`; the
@@ -53,8 +53,8 @@ was not released on CRAN):
 0 errors | 0 warnings | 0 notes, apart from two messages of the local installation (below).
 
 The checks of 19 December, local and on win-builder, also had the note of the incoming check, "Days since last
-update: 6". This submission comes seven days or more after 0.4.0 was published; "Submission" above has the reason
-for the early update.
+update: 6". The local check of 20 December, on the same tarball, has it no more (incoming feasibility: OK): this
+submission comes seven days after 0.4.0 was published; "Submission" above has the reason for the early update.
 
 On R-devel the note of a first build also listed four words of the DESCRIPTION as possibly misspelled: Engle,
 Granger, Hylleberg and Yoo, the authors of an article it cites. The package now has a dictionary with these four
