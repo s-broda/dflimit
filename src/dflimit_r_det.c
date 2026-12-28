@@ -3,7 +3,9 @@
  * registers these entry points too.
  *
  * A design crosses the gateway as a list of numeric arrays, the fields of dfl_design (br: the np + 1 break points;
- * C: the (deg + 1) x (K np) matrix of the coefficient matrices of the pieces side by side; K; loc; first), which R owns:
+ * C: the (deg + 1) x (K np) matrix of the coefficient matrices of the pieces side by side; K; and the flags loc,
+ * first (detrending first) and weighted (GLS detrending with the first observation weighted; without it, as in the designs of
+ * versions up to 0.6.0, FALSE), the last two for the engine's first = 0, 1, 2), which R owns:
  * the engine only reads a design given to it (it copies what it caches).  A design made by a constructor of the engine
  * is copied into such a list and freed at once; until then it is held by an external pointer whose finalizer frees it,
  * so that an R error raised in between (an allocation that fails) does not leak it.
@@ -42,6 +44,15 @@ static int flag1(SEXP a, const char *name)
     if (!Rf_isLogical(a) || XLENGTH(a) != 1 || LOGICAL(a)[0] == NA_LOGICAL) Rf_error("the design's %s must be TRUE or FALSE", name);
     return LOGICAL(a)[0] != 0;
 }
+/* the design's statistic, dfl_design.first, from the two flags of the list: 1 with first, 2 with weighted (NULL, FALSE: a
+ * design of a version up to 0.6.0 has no such element), 0 with neither */
+static int stat1(SEXP L)
+{
+    SEXP w = getel(L, "weighted");
+    int first = flag1(getel(L, "first"), "first"), weighted = Rf_isNull(w) ? 0 : flag1(w, "weighted");
+    if (first && weighted) Rf_error("the design's first and weighted cannot both be TRUE");
+    return first ? 1 : weighted ? 2 : 0;
+}
 static double ZERO1[1] = {0};
 static void design_in(SEXP L, dfl_design *D)
 {
@@ -59,7 +70,7 @@ static void design_in(SEXP L, dfl_design *D)
     for (R_xlen_t i = 0; i < XLENGTH(C); i++) if (!R_FINITE(REAL(C)[i])) Rf_error("the design's coefficients must be finite");
     D->K = k; D->np = np; D->deg = rows - 1; D->br = REAL(br);
     D->C = XLENGTH(C) > 0 ? REAL(C) : ZERO1;
-    D->loc = flag1(getel(L, "loc"), "loc"); D->first = flag1(getel(L, "first"), "first");
+    D->loc = flag1(getel(L, "loc"), "loc"); D->first = stat1(L);
 }
 /* ---- a design made by the engine ---- */
 static void design_fin(SEXP p)
@@ -81,7 +92,7 @@ static dfl_design *design_new(SEXP *h)
 /* the list of a design and the warning of its constructor ("" if none; the caller frees the design afterwards) */
 static SEXP design_out(const dfl_design *D, const char *warning)
 {
-    SEXP res = PROTECT(Rf_allocVector(VECSXP, 6)), nm = PROTECT(Rf_allocVector(STRSXP, 6));
+    SEXP res = PROTECT(Rf_allocVector(VECSXP, 7)), nm = PROTECT(Rf_allocVector(STRSXP, 7));
     SEXP br = Rf_allocVector(REALSXP, D->np + 1);
     SET_VECTOR_ELT(res, 0, br);
     memcpy(REAL(br), D->br, (size_t) (D->np + 1) * sizeof(double));
@@ -90,10 +101,11 @@ static SEXP design_out(const dfl_design *D, const char *warning)
     if (D->K > 0) memcpy(REAL(C), D->C, (size_t) (D->deg + 1) * D->K * D->np * sizeof(double));
     SET_VECTOR_ELT(res, 2, Rf_ScalarInteger(D->K));
     SET_VECTOR_ELT(res, 3, Rf_ScalarLogical(D->loc != 0));
-    SET_VECTOR_ELT(res, 4, Rf_ScalarLogical(D->first != 0));
-    SET_VECTOR_ELT(res, 5, mkstr(warning));
-    const char *names[6] = {"br", "C", "K", "loc", "first", "warning"};
-    for (int i = 0; i < 6; i++) SET_STRING_ELT(nm, i, Rf_mkChar(names[i]));
+    SET_VECTOR_ELT(res, 4, Rf_ScalarLogical(D->first == 1));
+    SET_VECTOR_ELT(res, 5, Rf_ScalarLogical(D->first == 2));
+    SET_VECTOR_ELT(res, 6, mkstr(warning));
+    const char *names[7] = {"br", "C", "K", "loc", "first", "weighted", "warning"};
+    for (int i = 0; i < 7; i++) SET_STRING_ELT(nm, i, Rf_mkChar(names[i]));
     Rf_setAttrib(res, R_NamesSymbol, nm);
     UNPROTECT(2);
     return res;
@@ -116,8 +128,8 @@ static void rfun(double r, double *out, void *v)
 }
 
 /* .Call("dfl_r_design", kind, a1, ..., a5): a design of the general engine as a list (see the top of this file) with a
- * sixth element, the constructor's warning ("" if none: dependent columns dropped by design_from_matrix):
- *   "trend" p | "ltrend" p | "perron" model ("A", "B", "C") lambda | "first" D |
+ * seventh element, the constructor's warning ("" if none: dependent columns dropped by design_from_matrix):
+ *   "trend" p | "ltrend" p | "perron" model ("A", "B", "C") lambda | "first" D | "weight" D |
  *   "fdesign" g rho K breaks c(tol, maxdeg, sub) (NULL where g failed) |
  *   "matrix" X TB (integer, or NULL: the breaks detected) c(tol, maxdeg, minlen) */
 SEXP dfl_r_design(SEXP kind, SEXP a1, SEXP a2, SEXP a3, SEXP a4, SEXP a5)
@@ -139,6 +151,9 @@ SEXP dfl_r_design(SEXP kind, SEXP a1, SEXP a2, SEXP a3, SEXP a4, SEXP a5)
     } else if (!strcmp(k, "first")) {
         dfl_design B; design_in(a1, &B);
         rc = dfl_design_detrend_first(&B, D, err, sizeof err);
+    } else if (!strcmp(k, "weight")) {
+        dfl_design B; design_in(a1, &B);
+        rc = dfl_design_weight_first(&B, D, err, sizeof err);
     } else if (!strcmp(k, "fdesign")) {
         rfun_ctx m = {a1, a2, int1(a3, "K"), 0};
         int nb = len(a4, "breaks");
@@ -245,6 +260,7 @@ static dfl_det_opts opts_in(SEXP o)
  *   "mzacdf" y | c gls      "mzaquantile" p | c gls y0 tol      "msbcdf" x | c gls      "msbquantile" p | c gls
  *   "t3cdf" "t3pdf" x | c      "t3quantile" p | c x0 tol (the first seasonal t-ratio: c0, verified and the volatility path
  *   from opts)
+ * (the start and gamma0 of the point-optimal functions, MZ_alpha and MSB from opts as well)
  * opts = c(c0, start, gamma0, gls, verified) where the function takes the options; the probabilities are checked by the
  * R functions. */
 SEXP dfl_r_det(SEXP what, SEXP Ds, SEXP x, SEXP args, SEXP opts)
@@ -285,14 +301,14 @@ SEXP dfl_r_det(SEXP what, SEXP Ds, SEXP x, SEXP args, SEXP opts)
         NEED(4); double par[2] = {a[1], a[2]};
         if (nout != 1) Rf_error("region: one value");
         rc = dfl_det_region(&D, (int) a[0], par, a[3], &o, v, err, sizeof err);
-    } else if (!strcmp(w, "ptcdf") || !strcmp(w, "ptpdf")) { NEED(6); rc = dfl_det_pt_x(w[2] == 'c' ? 2 : 1, &D, n, xv, a[0], a[1], (int) a[4], (int) a[2], a[3], a[5], v, e, err, sizeof err); }
+    } else if (!strcmp(w, "ptcdf") || !strcmp(w, "ptpdf")) { NEED(6); rc = dfl_det_pt_start(w[2] == 'c' ? 2 : 1, &D, n, xv, a[0], a[1], o.start, o.gamma0, (int) a[4], (int) a[2], a[3], a[5], v, e, err, sizeof err); }
     else if (!strcmp(w, "ptquantile")) {
         NEED(5); rc = 0;
-        for (int k = 0; k < n && !rc; k++) rc = dfl_det_pt_quantile_x(&D, xv[k], a[0], (int) a[3], (int) a[1], a[2], a[4], &v[k], &e[k], err, sizeof err);
+        for (int k = 0; k < n && !rc; k++) rc = dfl_det_pt_quantile_start(&D, xv[k], a[0], o.start, o.gamma0, (int) a[3], (int) a[1], a[2], a[4], &v[k], &e[k], err, sizeof err);
     } else if (!strcmp(w, "ptpower")) {
         NEED(6); rc = 0;
-        for (int k = 0; k < n && !rc; k++) rc = dfl_det_pt_power_x(&D, a[0], xv[k], a[1], (int) a[4], (int) a[2], a[3], a[5], &e[k], &v[k], err, sizeof err);
-    } else if (!strcmp(w, "ptenvelope")) { NEED(5); rc = dfl_det_pt_envelope_x(&D, n, xv, a[0], (int) a[3], (int) a[1], a[2], a[4], v, err, sizeof err); }
+        for (int k = 0; k < n && !rc; k++) rc = dfl_det_pt_power_start(&D, a[0], xv[k], a[1], o.start, o.gamma0, (int) a[4], (int) a[2], a[3], a[5], &e[k], &v[k], err, sizeof err);
+    } else if (!strcmp(w, "ptenvelope")) { NEED(5); rc = dfl_det_pt_envelope_start(&D, n, xv, a[0], o.start, o.gamma0, (int) a[3], (int) a[1], a[2], a[4], v, err, sizeof err); }
     else if (!strcmp(w, "t3cdf") || !strcmp(w, "t3pdf")) { NEED(1); rc = dfl_hegy_t3(w[2] == 'c' ? 2 : 1, &D, n, xv, a[0], &o, v, err, sizeof err); }
     else if (!strcmp(w, "t3quantile")) { NEED(3); rc = dfl_hegy_t3_quantile(&D, n, xv, a[0], a[1], a[2], &o, v, err, sizeof err); }
     else if (!strcmp(w, "lmcdf")) { NEED(1); rc = dfl_det_lm_cdf(&D, n, xv, a[0], v, err, sizeof err); }
@@ -304,10 +320,10 @@ SEXP dfl_r_det(SEXP what, SEXP Ds, SEXP x, SEXP args, SEXP opts)
     else if (!strcmp(w, "mzaquantile")) {
         NEED(4); rc = 0;
         for (int k = 0; k < n && !rc; k++) rc = dfl_det_mza_quantile(&D, xv[k], a[0], a[1], a[2], a[3], &o, &v[k], err, sizeof err);
-    } else if (!strcmp(w, "msbcdf")) { NEED(2); rc = dfl_det_msb_cdf(&D, n, xv, a[0], a[1], v, err, sizeof err); }
+    } else if (!strcmp(w, "msbcdf")) { NEED(2); rc = dfl_det_msb_cdf_start(&D, n, xv, a[0], a[1], o.start, o.gamma0, v, err, sizeof err); }
     else if (!strcmp(w, "msbquantile")) {
         NEED(2); rc = 0;
-        for (int k = 0; k < n && !rc; k++) rc = dfl_det_msb_quantile(&D, xv[k], a[0], a[1], &v[k], err, sizeof err);
+        for (int k = 0; k < n && !rc; k++) rc = dfl_det_msb_quantile_start(&D, xv[k], a[0], a[1], o.start, o.gamma0, &v[k], err, sizeof err);
     } else Rf_error("unknown function %s of the general engine", w);
 #undef NEED
     engine_error(rc, err);

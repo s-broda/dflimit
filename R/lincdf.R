@@ -125,7 +125,8 @@ ltratio_lincdf <- function(b, a, cas, c = 0, cbar = -13.5, engine = c("auto", "c
 #'
 #' In place of the case a design of the general engine ([dfl_design]) may be given: `dfl_trend(-1)` and
 #' `dfl_trend(0)` are case DK, `dfl_trend(1)` case DG, and every other design has the envelope of the point-optimal
-#' statistic of the design ([pt_envelope()]). `engine` chooses between the two engines as in [ltratio_cdf()]; by default
+#' statistic of the design ([pt_envelope()]); with [dfl_weight_first()] of a design and `start = "stationary"` the envelope
+#' under a stationary start (Elliott, 1999). `engine` chooses between the two engines as in [ltratio_cdf()]; by default
 #' (`engine = "auto"`) the rule of the C router keeps the classical engine for the cases DK and DG (1.6 to 11 times
 #' faster; its critical value is bisected to 1e-9).
 #'
@@ -146,30 +147,41 @@ ltratio_lincdf <- function(b, a, cas, c = 0, cbar = -13.5, engine = c("auto", "c
 #' @param tol The absolute tolerance of each single inversion.
 #' @param verified `TRUE`: the values whose error estimate exceeds `tol` are recomputed by the engines.
 #' @param err `TRUE`: a list of the values (`value`) and their error estimates (`err`; `NaN` where the engines computed).
+#' @param start,gamma0 With a design: the start, as in [pt_envelope()] (`"stationary"` with [dfl_weight_first()] only, where it
+#'   has to be named; a zero start otherwise). With a case code they must be left out.
 #' @return The envelope, with the attributes of `c` (with `err = TRUE` a list, `value` and `err`).
 #' @references Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit
 #'   Root", Econometrica 64, 813-836.
-#' @seealso [ltratio_lincdf()], [ltratio_cdf()].
+#'
+#'   Elliott, G. (1999), "Efficient Tests for a Unit Root When the Initial Observation is Drawn from its Unconditional
+#'   Distribution", International Economic Review 40, 767-783.
+#' @seealso [pt_envelope()], [ltratio_lincdf()], [ltratio_cdf()].
 #' @examples
 #' power_envelope(-7, "DK")                   # 0.4994: at c = -7 the envelope has power one half
 #' power_envelope(c(-5, -13.5), "DG")
 #' power_envelope(-10, dfl_perron("C", 0.5))
+#' power_envelope(-10, dfl_weight_first(dfl_trend(0)), start = "stationary")   # 0.5147
 #' @export
 power_envelope <- function(c, cas = "DK", alpha = 0.05, engine = c("auto", "classical", "general"), method = "auto",
-                           tol = 1e-12, verified = FALSE, err = FALSE) {
+                           tol = 1e-12, verified = FALSE, err = FALSE, start = NULL, gamma0 = 0) {
   engine <- dfl_engine(engine)
   im <- dfl_imethod(method, "power_envelope")
   ve <- dfl_flag(verified, "verified")
   if (dfl_is_design(cas)) {
     # (dfl_trend(-1) and dfl_trend(0): case DK; dfl_trend(1): case DG; the other designs: the envelope of the
     # point-optimal statistic of the design, pt_envelope())
-    cas <- if (dfl_is_trend(cas, -1L) || dfl_is_trend(cas, 0L)) "DK" else if (dfl_is_trend(cas, 1L)) "DG" else cas
+    # (a start that is not zero: pt_envelope(), which takes it with the first observation weighted and refuses it otherwise)
+    if (dfl_start(start, dfl_num(gamma0, "gamma0")) == 0L) {
+      cas <- if (dfl_is_trend(cas, -1L) || dfl_is_trend(cas, 0L)) "DK" else if (dfl_is_trend(cas, 1L)) "DG" else cas
+    }
     if (dfl_is_design(cas)) {
       if (engine == "classical") dfl_no_classical("the envelope of the classical engine has the cases DK (DU) and DG only")
       if (im != 0L) stop("power_envelope: method applies to the cases DK (DU) and DG; the envelope of a design is pt_envelope()", call. = FALSE)
-      v <- pt_envelope(c, cas, alpha)
+      v <- pt_envelope(c, cas, alpha, start = start, gamma0 = gamma0)
       return(dfl_with_err(v, rep(NaN, length(v)), c, err))
     }
+  } else if (!is.null(start) || dfl_num(gamma0, "gamma0") != 0) {
+    stop("power_envelope: start and gamma0 apply to a design; the envelope of the cases DK, DU and DG has a zero start", call. = FALSE)
   }
   k <- dfl_case(cas, c("DK", "DU", "DG"))
   model <- if (k$model == 4L) 4L else 1L

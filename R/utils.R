@@ -99,16 +99,21 @@ dfl_rtext <- function(m) {
   for (r in list(c("method 5", "method = \"inversion\""), c("method 6", "method = \"engine\""), c("method 7", "method = \"grid\""),
                  c("with engine general", "with engine = \"general\""),
                  c("engine auto or classical", "engine = \"auto\" or \"classical\""),
-                 c("; verified recomputes", "; verified = TRUE recomputes"))) {
+                 c("; verified recomputes", "; verified = TRUE recomputes"), c("without verified = 1", "without verified = TRUE"),
+                 c("give start = stationary (2)", "give start = \"stationary\""),
+                 c("weight_first", "dfl_weight_first"), c("detrend_first", "dfl_detrend_first"))) {
     m <- gsub(r[1], r[2], m, fixed = TRUE)
   }
   m
 }
 # the name of the design in the engine's messages that refer to it (the engine has no names: "the design does not contain
-# it" of the LM statistic's refusal becomes "the design <name> does not contain it", as in DFLimit.jl)
+# it" of the LM statistic's refusal becomes "the design <name> does not contain it", as in DFLimit.jl; likewise the refusals
+# of GLS detrending with a start, of a level present only before a break, and of the weighted point-optimal statistic)
 dfl_dname <- function(m, D) {
   if (!is.null(D$name)) {
     m <- gsub("; the design does not contain it", paste0("; the design ", D$name, " does not contain it"), m, fixed = TRUE)
+    m <- gsub("; the design is such a design", paste0("; the design ", D$name, " is such a design"), m, fixed = TRUE)
+    m <- gsub("; the design has no intercept", paste0("; the design ", D$name, " has no intercept"), m, fixed = TRUE)
   }
   m
 }
@@ -240,7 +245,7 @@ dfl_ptmethod <- function(method) {
 dfl_is_trend <- function(D, p) {
   K <- p + 1L
   deg <- max(p, 0L)
-  !D$first && !D$loc && D$K == K && length(D$br) == 2L && D$br[1] == 0 && D$br[2] == 1 && nrow(D$C) == deg + 1L &&
+  !dfl_weighted(D) && !D$first && !D$loc && D$K == K && length(D$br) == 2L && D$br[1] == 0 && D$br[2] == 1 && nrow(D$C) == deg + 1L &&
     (K == 0L || isTRUE(all(D$C == diag(1, deg + 1L, K))))
 }
 dfl_design_case <- function(D, start, gls) {
@@ -323,13 +328,17 @@ dfl_no_classical <- function(what = "the classical engine has the cases DK, DU, 
 
 # a function of the router (dfl_r_route): the value, with the warnings of the engines given (dfl_route_call2: the value
 # and the error estimates of the single inversion of Bao and Kan, NaN where the engines computed)
+dfl_route_ <- function(what, x, plan, args) {
+  tryCatch(dfl_call(C_dfl_r_route, what, as.double(x), plan$spec, as.double(args), plan$engine),
+           error = function(e) stop(dfl_dname(conditionMessage(e), plan$spec[[1L]]), call. = FALSE))
+}
 dfl_route_call <- function(what, x, plan, args) {
-  r <- dfl_call(C_dfl_r_route, what, as.double(x), plan$spec, as.double(args), plan$engine)
+  r <- dfl_route_(what, x, plan, args)
   dfl_warn(r[[2]])
   r[[1]]
 }
 dfl_route_call2 <- function(what, x, plan, args) {
-  r <- dfl_call(C_dfl_r_route, what, as.double(x), plan$spec, as.double(args), plan$engine)
+  r <- dfl_route_(what, x, plan, args)
   dfl_warn(r[[2]])
   list(v = r[[1]], e = r[[3]])
 }

@@ -4,7 +4,8 @@
 #' coefficient statistics, under the unit root and under local alternatives, for any piecewise smooth deterministic
 #' terms: none, an intercept, polynomial trends of any order, trigonometric terms, and breaks in level and slope at known
 #' dates. The initial observation may be zero, fixed or stationary, the statistic may be centred at a local null value,
-#' the data may be detrended by least squares or by generalized least squares, and the variance and the persistence of
+#' the data may be detrended by least squares or by generalized least squares (also with the first observation weighted, as
+#' Elliott, 1999, does), and the variance and the persistence of
 #' the innovations may change over the sample, at known dates or along a path estimated from the data.
 #'
 #' The values come from the exact representations of Bao, Broda and Kan: the t-ratio's distribution function, density

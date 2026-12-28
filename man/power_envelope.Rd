@@ -12,7 +12,9 @@ power_envelope(
   method = "auto",
   tol = 1e-12,
   verified = FALSE,
-  err = FALSE
+  err = FALSE,
+  start = NULL,
+  gamma0 = 0
 )
 }
 \arguments{
@@ -32,6 +34,9 @@ engines' computation of before).}
 \item{verified}{\code{TRUE}: the values whose error estimate exceeds \code{tol} are recomputed by the engines.}
 
 \item{err}{\code{TRUE}: a list of the values (\code{value}) and their error estimates (\code{err}; \code{NaN} where the engines computed).}
+
+\item{start, gamma0}{With a design: the start, as in \code{\link[=pt_envelope]{pt_envelope()}} (\code{"stationary"} with \code{\link[=dfl_weight_first]{dfl_weight_first()}} only, where it
+has to be named; a zero start otherwise). With a case code they must be left out.}
 }
 \value{
 The envelope, with the attributes of \code{c} (with \code{err = TRUE} a list, \code{value} and \code{err}).
@@ -54,7 +59,8 @@ from the conditional integral of \code{\link[=ltratio_lincdf]{ltratio_lincdf()}}
 
 In place of the case a design of the general engine (\link{dfl_design}) may be given: \code{dfl_trend(-1)} and
 \code{dfl_trend(0)} are case DK, \code{dfl_trend(1)} case DG, and every other design has the envelope of the point-optimal
-statistic of the design (\code{\link[=pt_envelope]{pt_envelope()}}). \code{engine} chooses between the two engines as in \code{\link[=ltratio_cdf]{ltratio_cdf()}}; by default
+statistic of the design (\code{\link[=pt_envelope]{pt_envelope()}}); with \code{\link[=dfl_weight_first]{dfl_weight_first()}} of a design and \code{start = "stationary"} the envelope
+under a stationary start (Elliott, 1999). \code{engine} chooses between the two engines as in \code{\link[=ltratio_cdf]{ltratio_cdf()}}; by default
 (\code{engine = "auto"}) the rule of the C router keeps the classical engine for the cases DK and DG (1.6 to 11 times
 faster; its critical value is bisected to 1e-9).
 
@@ -70,11 +76,15 @@ earlier versions.
 power_envelope(-7, "DK")                   # 0.4994: at c = -7 the envelope has power one half
 power_envelope(c(-5, -13.5), "DG")
 power_envelope(-10, dfl_perron("C", 0.5))
+power_envelope(-10, dfl_weight_first(dfl_trend(0)), start = "stationary")   # 0.5147
 }
 \references{
 Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit
 Root", Econometrica 64, 813-836.
+
+Elliott, G. (1999), "Efficient Tests for a Unit Root When the Initial Observation is Drawn from its Unconditional
+Distribution", International Economic Review 40, 767-783.
 }
 \seealso{
-\code{\link[=ltratio_lincdf]{ltratio_lincdf()}}, \code{\link[=ltratio_cdf]{ltratio_cdf()}}.
+\code{\link[=pt_envelope]{pt_envelope()}}, \code{\link[=ltratio_lincdf]{ltratio_lincdf()}}, \code{\link[=ltratio_cdf]{ltratio_cdf()}}.
 }

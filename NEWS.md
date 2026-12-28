@@ -1,3 +1,63 @@
+# dflimit 0.7.0
+
+GLS detrending, the statistic that detrends first and the regression in one step take a zero, a stationary and a fixed
+start, each with and without volatility and persistence regimes. The C engine is that of dflimit-matlab with these
+additions.
+
+## GLS detrending with a stationary start (27 December 2026)
+
+* `gls = cbar` together with `start = "stationary"` (`c < 0`): the limit of the DF-GLS t-ratio when the initial
+  observation is drawn from the stationary law, in the two cases of the proposition on GLS detrending of the lead paper.
+  If the span of the trend functions contains a continuous function delta_0 that is one at the origin (an intercept is
+  the main instance), the limit is that of the zero start at the path J - J(0) delta_0. For trend functions that vanish
+  at the origin the path is J itself. The functions of the t-ratio take it (`ltratio_cdf()`, `ltratio_pdf()`,
+  `ltratio_icdf()`, `ltratio_mom()`, `dist_cdf()`, `dist_pdf()`, `dist_quantile()`, `dist_moments()`, `local_power()`),
+  and so do those of the same pair: the coefficient statistic, the linear form and the law of the denominator, MZ_alpha
+  and MSB.
+* With an intercept critical values and p-values at the unit root do not change; the local power does. At the 5% point
+  with an intercept and cbar = -7 the power at c = -10 is 0.430 with a stationary start and 0.758 with a zero start.
+* Refused with `gls` and a start that is not zero: a design with a level that is present only before a break (not
+  derived).
+
+## The stationary start for every statistic, with and without regimes (27 December 2026)
+
+* `start = "stationary"` for the statistic that detrends first (`dfl_detrend_first()`), with and without a volatility
+  path, and for GLS detrending with a volatility path (`vol`), where it is the stationary start of the first regime.
+
+## The fixed start for every statistic, with and without regimes (27 December 2026)
+
+* `gamma0` (`g0`) for the statistic that detrends first and with GLS detrending. With an intercept the critical values of
+  GLS detrending at the unit root do not depend on the start.
+* GLS detrending with a fixed start and trend functions that do not vanish at the origin takes |c gamma0| (int
+  delta_0^2)^(1/2) (|c gamma0| for an intercept; with regimes over omega_1) up to 200, and up to 50 with `c0` not zero,
+  an error beyond, and returns `NaN` with a warning where a guard of the formula trips.
+* A fixed start under regimes (`vol`) for each of the three statistics, by the formula along parabolas (refused before).
+  There is no second evaluation: `verified = TRUE` is an error. The largest |c| times |gamma0|/omega_1 may be at most
+  500, and where a guard of the formula trips the value is `NaN`, with a warning.
+
+## GLS detrending with the first observation weighted (27 December 2026)
+
+* `dfl_weight_first(D)` in place of `D`, together with `gls = cbar`, weights the first observation of the regression of
+  GLS detrending by (1 - abar^2)^(1/2), as under a stationary start, instead of one: Elliott, G. (1999), "Efficient Tests
+  for a Unit Root When the Initial Observation is Drawn from its Unconditional Distribution", International Economic
+  Review 40, 767-783. It takes any design, also a level that is present only before a break, with a zero and with the
+  stationary start, and with regimes; a fixed start is refused, and so are `dfl_weight_first(dfl_detrend_first(D))` and
+  `dfl_detrend_first(dfl_weight_first(D))`. The GLS statistic with weight one is unchanged.
+* The point-optimal functions take `dfl_weight_first(D)` as well: the test of Elliott (1999), whose power at c = cbar,
+  `pt_envelope(c, dfl_weight_first(D), start = "stationary")`, is the Gaussian power envelope under a stationary start,
+  for every design with an intercept. Without an intercept it is refused (the law at the unit root would depend on the
+  first observation), as is a fixed start.
+
+## Arguments (27 December 2026)
+
+* New arguments `start` and `gamma0`, at the end of the argument lists and with a zero start as the default, of `pt_cdf()`,
+  `pt_pdf()`, `pt_quantile()`, `pt_power()`, `pt_envelope()`, `mza_cdf()`, `mza_quantile()`, `msb_cdf()`,
+  `msb_quantile()` and, for a design, `power_envelope()`; and `vol` of `local_power()`.
+* A design has a new component `weighted`, `TRUE` for `dfl_weight_first()` only. The component `first` is unchanged: `TRUE`
+  for `dfl_detrend_first()` only. Designs made by earlier versions, which have no `weighted`, still work and give the
+  same values.
+* No other value changes.
+
 # dflimit 0.6.0
 
 Version 0.5.0 was not released on CRAN, where this version follows 0.4.0: the changes of 0.5.0, among them the repairs

@@ -71,14 +71,14 @@ t-ratio's limit is that of the process \eqn{dJ = c(r) J\,dr + \omega(r)\,dW}{dJ 
 \code{c} may be a vector of one value per regime (changing persistence). Every \code{c} in [-480, 0]; GLS detrending
 (\code{gls}), the statistic that detrends first (\code{\link[=dfl_detrend_first]{dfl_detrend_first()}}) and the stationary start as without \code{vol},
 the stationary start being that of the first regime, \eqn{J(0) \sim N(0, \omega_1^2/(-2 c_1))}{J(0) ~ N(0,
-    omega_1^2/(-2 c_1))} (in the scale of \code{omega}), which needs \code{c < 0} on the first regime; GLS detrending and the
-statistic that detrends first take the zero start only, as without \code{vol}. A fixed start (\code{gamma0 != 0}) is
-refused with more than one regime. \code{method} \code{"auto"} or \code{"paths"} (the inversion on paths of the volatility
-transform). One regime with a scalar \code{c} is the engine itself. A path may have any number of regimes: from six
-on the engine computes the transform by two sweeps over the regimes, at a cost linear in their number (below six
-by the model with a functional per regime, whose cost grows with the cube of their number), the same values to
-rounding, so that a path with one regime per observation, as \code{\link[=dfl_variance_profile]{dfl_variance_profile()}} estimates it from a series,
-is practical.}
+    omega_1^2/(-2 c_1))} (in the scale of \code{omega}), which needs \code{c < 0} on the first regime. A fixed start (\code{gamma0 != 0}) is computed for each of the three statistics as well, by the formula along parabolas alone: there is no second
+evaluation, so that \code{verified = TRUE} is an error; the largest \eqn{|c|} times \eqn{|\gamma_0|/\omega_1}{|gamma0|/omega_1}
+may be at most 500 (\code{omega} scaled so that the mean of its square is one), an error beyond; and where a guard
+of the formula trips the value is \code{NaN}, with a warning. One regime with a scalar \code{c} is the engine itself. A
+path may have any number of regimes: from six on (but for a fixed start) the engine computes the transform by
+two sweeps over the regimes, at a cost linear in their number (below six by the model with a functional per
+regime, whose cost grows with the cube of their number), the same values to rounding, so that a path with one
+regime per observation, as \code{\link[=dfl_variance_profile]{dfl_variance_profile()}} estimates it from a series, is practical.}
 \item{A normal component}{\code{rho}: the limit \eqn{\rho \tau_{c_0} + \sqrt{1 - \rho^2} Z}{rho tau_c0 + sqrt(1 - rho^2) Z}
 with \eqn{Z} standard normal and independent of the t-ratio's limit \eqn{\tau_{c_0}}{tau_c0}: the limit of the
 covariate-augmented t-ratio of Hansen (1995) at \code{c0 = cadf_c0(c, rho, R)} and of the t-ratio of the slope in a
@@ -115,6 +115,10 @@ dist_cdf(-2.86, dfl_trend(0), c(0, -20), vol = dfl_volpath(0.5))   # changing pe
 dist_quantile(0.05, dfl_trend(1), 0, gls = -13.5, vol = V)   # DF-GLS: -2.9967, not -2.8456
 # the stationary start of the first regime (c = -10 up to mid-sample, -5 after it)
 dist_cdf(-2.86, dfl_trend(0), c(-10, -5), start = "stationary", vol = dfl_volpath(0.5))
+# a fixed start under regimes, and DF-GLS with a stationary start under regimes
+dist_cdf(-2.5, dfl_trend(1), c(-5, -10), gamma0 = 1.5, vol = dfl_volpath(0.35, c(3, 1)))   # 0.5268
+dist_cdf(-2.5, dfl_trend(1), c(-5, -10), start = "stationary", gls = -13.5,
+         vol = dfl_volpath(0.35, c(3, 1)))                                                 # 0.2334
 cadf_c0(-5, sqrt(0.5))                 # 5
 ltratio_cdf(1.645, "DU", 0, rho = -0.95, c0 = predictive_c0(0, -0.95))   # 0.5788
 hegy_t3_cdf(-3.3442, dfl_trend(0))     # 0.05, seasonal dummies

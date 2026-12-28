@@ -1,7 +1,7 @@
 Package: dflimit
 Type: Package
 Title: Exact Limiting Distribution of the Dickey-Fuller t-Ratio
-Version: 0.6.0
+Version: 0.7.0
 Authors@R: c(
     person("Yong", "Bao", role = c("aut", "cph")),
     person("Simon A.", "Broda", email = "simon.broda@hslu.ch", role = c("aut", "cre", "cph")),
@@ -18,7 +18,8 @@ Description: The distribution function, density, quantiles and moments of the
     initial observation may be zero, fixed or stationary, the statistic may be
     centred at a local null value, and the data may be detrended by generalized
     least squares (GLS) as in Elliott, Rothenberg and Stock (1996)
-    <doi:10.2307/2171846>. Also covered are a variance and a persistence of the
+    <doi:10.2307/2171846>, with every start, also with the first observation
+    weighted as under a stationary start, as Elliott (1999) does. Also covered are a variance and a persistence of the
     innovations that change over the sample, at known dates or along a path
     estimated from the data; the covariate-augmented t-ratio of Hansen (1995)
     <doi:10.1017/S0266466600009993>; the first seasonal t-ratio of Hylleberg,

@@ -51,7 +51,7 @@ detrending at \eqn{1 + \bar c/n}{1 + cbar/n}. With a case code it must be \code{
 \item{vol}{\code{NULL} (the default) or a volatility path (\code{\link[=dfl_volpath]{dfl_volpath()}}): volatility and persistence regimes (\code{c} may
 then be a vector of one value per regime, each at most 0), for the case or the design with its start and
 detrending (cases SU, ST: the stationary start of the first regime, which needs \code{c < 0} on it; case DG: GLS
-detrending at -13.5; a fixed start \code{g0 != 0} is refused with more than one regime). See \code{\link[=dfl_volpath]{dfl_volpath()}}.}
+detrending at -13.5; a fixed start \code{g0 != 0} by the formula alone, so without \code{verified = TRUE}). See \code{\link[=dfl_volpath]{dfl_volpath()}}.}
 
 \item{rho}{A normal component (1, the default: none): the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau +
   sqrt(1 - rho^2) Z} of the covariate-augmented t-ratio (\code{\link[=cadf_c0]{cadf_c0()}}) and of the predictive regression
@@ -91,9 +91,11 @@ too large for the quadrature, and the functions raise an error) followed by the 
 In place of the case code \code{cas} a design of deterministic terms may be given (\link{dfl_design}: polynomial trends of any
 order, breaks in level and slope at several dates, regressors given by a function or by the regressor matrix of a
 sample, the statistic that detrends first), with the start by \code{g0} (a fixed start) or \code{start = "stationary"}, and GLS
-detrending by \code{gls}. A design that is a classical case is that case and gives the same values: \code{dfl_trend(0)} is
-case DU, with \code{start = "stationary"} case SU, and \code{dfl_trend(1)} with \code{gls = -13.5} is case DG. \code{\link[=dist_cdf]{dist_cdf()}},
-\code{\link[=dist_pdf]{dist_pdf()}} and \code{\link[=dist_quantile]{dist_quantile()}} are the same computation with the options of the general engine's interface.
+detrending by \code{gls}, with every start (\code{\link[=dist_cdf]{dist_cdf()}} says how the start enters); \code{\link[=dfl_weight_first]{dfl_weight_first()}} weights the first
+observation of the GLS regression as under a stationary start (Elliott, 1999). A design that is a classical case is
+that case and gives the same values: \code{dfl_trend(0)} is case DU, with \code{start = "stationary"} case SU, and
+\code{dfl_trend(1)} with \code{gls = -13.5} is case DG. \code{\link[=dist_cdf]{dist_cdf()}}, \code{\link[=dist_pdf]{dist_pdf()}} and \code{\link[=dist_quantile]{dist_quantile()}} are the same
+computation with the options of the general engine's interface.
 }
 
 \examples{

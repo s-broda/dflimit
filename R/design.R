@@ -29,7 +29,16 @@
 #'     dummies) are refused with an error: they do not affect the limit and should be left out;}
 #'   \item{`dfl_detrend_first(D)`}{the statistic that detrends first: the data are detrended by least squares on the
 #'     design `D`, and the t-ratio is that of the regression of the detrended data on their lag without deterministic
-#'     terms.}
+#'     terms; with a zero, a stationary or a fixed start;}
+#'   \item{`dfl_weight_first(D)`}{GLS detrending with the first observation weighted as under a stationary start (Elliott,
+#'     1999), used together with `gls = cbar`: the regression of the quasi-differenced data on the quasi-differenced
+#'     regressors of `D` gives the first observation the weight \eqn{(1 - \bar\alpha^2)^{1/2}}{(1 - abar^2)^(1/2)},
+#'     \eqn{\bar\alpha = 1 + \bar c/n}{abar = 1 + cbar/n}, where `gls = cbar` with `D` itself gives it the weight one
+#'     (Elliott, Rothenberg and Stock, 1996). For any design, also with a level that is present only before a break, with
+#'     a zero and with the stationary start, and with regimes (`vol`); a fixed start that is not zero, the design without
+#'     `gls`, and a design that detrends first are refused, and so is `dfl_detrend_first()` of the weighted design. With
+#'     trend functions that vanish at the origin and a zero start the law is that of `D` itself. The point-optimal
+#'     functions ([pt_cdf()]) take it as well.}
 #' }
 #'
 #' `dfl_regmat(D, n)` gives the `n` x `K` matrix of the regressors \eqn{d(t/n)}, \eqn{t = 1, \dots, n}{t = 1..n}, of
@@ -44,8 +53,10 @@
 #'
 #' A design is a list of class `"dfl_design"` with the break points `br` (from 0 to 1), the coefficient matrix `C`
 #' (the matrices of the pieces side by side, one column per regressor and piece, one row per power of \eqn{r}, or of
-#' \eqn{r} less the left end of the piece when `loc` is `TRUE`), the number of regressors `K`, the flags `loc` and
-#' `first` (the statistic that detrends first) and a `name`.
+#' \eqn{r} less the left end of the piece when `loc` is `TRUE`), the number of regressors `K`, the flags `loc`,
+#' `first` (the statistic that detrends first, `TRUE` for `dfl_detrend_first()` only) and `weighted` (GLS detrending with
+#' the first observation weighted, `TRUE` for `dfl_weight_first()` only) and a `name`. A design without the component
+#' `weighted`, as versions up to 0.6.0 made them, is read as one with `weighted = FALSE`.
 #'
 #' @param p The order of the polynomial trend (`-1` or more in `dfl_trend()`, `0` or more in `dfl_ltrend()`).
 #' @param model Perron's model, `"A"`, `"B"` or `"C"`.
@@ -67,6 +78,11 @@
 #' @param ... Not used.
 #' @return The constructors return a design (a list of class `"dfl_design"`); `dfl_regmat()` a numeric matrix;
 #'   `dfl_jumps()` a numeric vector (of length zero without jumps); `dfl_empty_caches()` `NULL`, invisibly.
+#' @references Elliott, G. (1999), "Efficient Tests for a Unit Root When the Initial Observation is Drawn from its
+#'   Unconditional Distribution", International Economic Review 40, 767-783.
+#'
+#'   Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit Root",
+#'   Econometrica 64, 813-836.
 #' @seealso [ltratio_cdf()] (the router over the two engines), [dist_cdf()] (the functions of the general engine).
 #' @examples
 #' D <- dfl_perron("C", c(0.3, 0.7))          # breaks in level and slope at 0.3 and 0.7
@@ -77,10 +93,15 @@
 #' dfl_design_from_matrix(X)                  # the break is found at t = 80
 #' dfl_jumps(dfl_perron("C", 0.3))            # 0.3: a jump in the level there
 #' dfl_jumps(dfl_perron("B", 0.3))            # none: a kink in the slope only
+#' # GLS detrending with the first observation weighted: the 5% point, and the power at c = -10 under
+#' # a stationary start
+#' W <- dfl_weight_first(dfl_trend(0))
+#' dist_quantile(0.05, W, gls = -10)          # -2.7367
+#' dist_cdf(-2.7367, W, -10, gls = -10, start = "stationary")   # 0.3842
 #' @name dfl_design
 NULL
 
-# a design from the list of the C gateway (br, C, K, loc, first, warning)
+# a design from the list of the C gateway (br, C, K, loc, first, weighted, warning)
 dfl_new_design <- function(r, name) {
   if (nzchar(r$warning)) warning(r$warning, call. = FALSE)
   r$warning <- NULL
@@ -177,7 +198,16 @@ dfl_design_from_matrix <- function(X, breaks = NULL, tol = 1e-8, maxdeg = 40, mi
 #' @export
 dfl_detrend_first <- function(D) {
   dfl_check_design(D)
+  if (dfl_weighted(D)) stop("dfl_detrend_first(D): D is a design of dfl_weight_first(), whose weight belongs to the regression of GLS detrending; the statistic that detrends first has no such regression", call. = FALSE)
   dfl_new_design(.Call(C_dfl_r_design, "first", D, NULL, NULL, NULL, NULL), paste0(D$name, " (detrended first)"))
+}
+
+#' @rdname dfl_design
+#' @export
+dfl_weight_first <- function(D) {
+  dfl_check_design(D)
+  if (dfl_weighted(D)) return(D)
+  dfl_new_design(dfl_call(C_dfl_r_design, "weight", D, NULL, NULL, NULL, NULL), paste0(D$name, " (first observation weighted)"))
 }
 
 #' @rdname dfl_design
@@ -211,6 +241,7 @@ print.dfl_design <- function(x, ...) {
                    ")", sep = "")
   cat(sprintf(", degree %d%s\n", nrow(x$C) - 1L, if (x$loc) " (local coefficients)" else ""))
   if (x$first) cat("  the statistic that detrends first\n")
+  if (dfl_weighted(x)) cat("  GLS detrending with the first observation weighted (with gls = cbar)\n")
   invisible(x)
 }
 
@@ -220,6 +251,15 @@ dfl_name <- function(name) {
 }
 
 dfl_is_design <- function(D) inherits(D, "dfl_design")
+
+# whether the first observation is weighted (dfl_weight_first(); a design of a version up to 0.6.0 has no such component)
+dfl_weighted <- function(D) {
+  w <- D[["weighted"]]
+  if (is.null(w)) return(FALSE)
+  if (!isTRUE(w) && !isFALSE(w)) stop("the design's weighted must be TRUE or FALSE", call. = FALSE)
+  if (w && !isFALSE(D$first)) stop("the design's first and weighted cannot both be TRUE", call. = FALSE)
+  w
+}
 
 dfl_check_design <- function(D) {
   if (!dfl_is_design(D)) stop("D must be a design (dfl_trend(), dfl_perron(), dfl_fdesign(), ...)", call. = FALSE)

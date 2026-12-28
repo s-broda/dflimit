@@ -17,7 +17,9 @@ pt_cdf(
   umax = NULL,
   method = "auto",
   tol = 1e-12,
-  err = FALSE
+  err = FALSE,
+  start = NULL,
+  gamma0 = 0
 )
 
 pt_pdf(
@@ -29,10 +31,22 @@ pt_pdf(
   umax = NULL,
   method = "auto",
   tol = 1e-12,
-  err = FALSE
+  err = FALSE,
+  start = NULL,
+  gamma0 = 0
 )
 
-pt_quantile(p, D, cbar, N = NULL, umax = NULL, method = "auto", tol = 1e-12)
+pt_quantile(
+  p,
+  D,
+  cbar,
+  N = NULL,
+  umax = NULL,
+  method = "auto",
+  tol = 1e-12,
+  start = NULL,
+  gamma0 = 0
+)
 
 pt_power(
   c,
@@ -42,7 +56,9 @@ pt_power(
   N = NULL,
   umax = NULL,
   method = "auto",
-  tol = 1e-12
+  tol = 1e-12,
+  start = NULL,
+  gamma0 = 0
 )
 
 pt_envelope(
@@ -52,7 +68,9 @@ pt_envelope(
   N = NULL,
   umax = NULL,
   method = "auto",
-  tol = 1e-12
+  tol = 1e-12,
+  start = NULL,
+  gamma0 = 0
 )
 }
 \arguments{
@@ -76,6 +94,9 @@ array of them.}
 \item{err}{\code{pt_cdf()}, \code{pt_pdf()}: \code{TRUE} returns a list of the values (\code{value}) and their error estimates (\code{err};
 \code{NaN} on the fixed grid).}
 
+\item{start, gamma0}{The start of the process, as in \code{\link[=dist_cdf]{dist_cdf()}}: \code{NULL} (the default) or \code{"zero"}; \code{"stationary"}
+(\code{c < 0}) with \code{\link[=dfl_weight_first]{dfl_weight_first()}} only; a fixed start \code{gamma0} that is not zero is an error.}
+
 \item{p}{Numeric vector or array of probabilities in (0, 1).}
 
 \item{level}{The level of the test.}
@@ -97,6 +118,14 @@ power envelope of the design: the power at \code{c} of the point-optimal test ag
 Stock (\code{\link[=power_envelope]{power_envelope()}}).
 }
 \details{
+With \code{\link[=dfl_weight_first]{dfl_weight_first()}} of a design the statistic is that of Elliott (1999), whose GLS regression weights the first
+observation by \eqn{(1 - \bar\alpha^2)^{1/2}}{(1 - abar^2)^(1/2)}, for every design with an intercept: \code{start = "stationary"} (\code{c < 0}) is then the start \eqn{J(0) \sim N(0, -1/(2c))}{J(0) ~ N(0, -1/(2c))}, and at the unit root the
+law does not depend on the start. \code{pt_envelope(cs, dfl_weight_first(D), start = "stationary")} is the Gaussian power
+envelope under a stationary start; that start has to be named, since under another one the test is not the most
+powerful. Without an intercept in the span of the trend functions the weighted statistic is refused (the law at the unit
+root would depend on the first observation), as is a fixed start; the statistic of the design itself has the zero start
+only.
+
 By default (\code{method = "auto"}, up to \code{c = 4}) the inversion is the single inversion of Yong Bao and Raymond Kan,
 "Exact Finite-Sample Distribution and Moments of the Least Squares Estimator in First-Order Autoregressions: O(1)
 Algorithms": adaptive quadrature over decades along the real axis, with the branch of the square root of the
@@ -119,11 +148,18 @@ D <- dfl_trend(1)
 pt_quantile(0.05, D, -13.5)          # 5.7045: the 5\% critical value of the limit of P_T, trend case
 pt_cdf(c(4, 7), dfl_perron("C", 0.5), -10, -10)
 pt_envelope(-10, dfl_perron("A", 0.5))
+# the test of Elliott (1999) and the envelope under a stationary start
+W <- dfl_weight_first(dfl_trend(0))
+pt_quantile(0.05, W, -10)            # 4.6452
+pt_envelope(-10, W, start = "stationary")   # 0.5147
 }
 \references{
 Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit
 Root", Econometrica 64, 813-836.
+
+Elliott, G. (1999), "Efficient Tests for a Unit Root When the Initial Observation is Drawn from its Unconditional
+Distribution", International Economic Review 40, 767-783.
 }
 \seealso{
-\code{\link[=power_envelope]{power_envelope()}}, \code{\link[=lm_cdf]{lm_cdf()}}, \code{\link[=mza_cdf]{mza_cdf()}}, \code{\link[=dist_cdf]{dist_cdf()}}.
+\code{\link[=dfl_weight_first]{dfl_weight_first()}}, \code{\link[=power_envelope]{power_envelope()}}, \code{\link[=lm_cdf]{lm_cdf()}}, \code{\link[=mza_cdf]{mza_cdf()}}, \code{\link[=dist_cdf]{dist_cdf()}}.
 }

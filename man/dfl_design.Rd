@@ -8,6 +8,7 @@
 \alias{dfl_ltrend}
 \alias{dfl_design_from_matrix}
 \alias{dfl_detrend_first}
+\alias{dfl_weight_first}
 \alias{dfl_regmat}
 \alias{dfl_jumps}
 \alias{dfl_empty_caches}
@@ -39,6 +40,8 @@ dfl_design_from_matrix(
 )
 
 dfl_detrend_first(D)
+
+dfl_weight_first(D)
 
 dfl_regmat(D, n)
 
@@ -117,7 +120,16 @@ the sample's resolution (a piece shorter than \code{minlen} observations, as a p
 dummies) are refused with an error: they do not affect the limit and should be left out;}
 \item{\code{dfl_detrend_first(D)}}{the statistic that detrends first: the data are detrended by least squares on the
 design \code{D}, and the t-ratio is that of the regression of the detrended data on their lag without deterministic
-terms.}
+terms; with a zero, a stationary or a fixed start;}
+\item{\code{dfl_weight_first(D)}}{GLS detrending with the first observation weighted as under a stationary start (Elliott,
+1999), used together with \code{gls = cbar}: the regression of the quasi-differenced data on the quasi-differenced
+regressors of \code{D} gives the first observation the weight \eqn{(1 - \bar\alpha^2)^{1/2}}{(1 - abar^2)^(1/2)},
+\eqn{\bar\alpha = 1 + \bar c/n}{abar = 1 + cbar/n}, where \code{gls = cbar} with \code{D} itself gives it the weight one
+(Elliott, Rothenberg and Stock, 1996). For any design, also with a level that is present only before a break, with
+a zero and with the stationary start, and with regimes (\code{vol}); a fixed start that is not zero, the design without
+\code{gls}, and a design that detrends first are refused, and so is \code{dfl_detrend_first()} of the weighted design. With
+trend functions that vanish at the origin and a zero start the law is that of \code{D} itself. The point-optimal
+functions (\code{\link[=pt_cdf]{pt_cdf()}}) take it as well.}
 }
 
 \code{dfl_regmat(D, n)} gives the \code{n} x \code{K} matrix of the regressors \eqn{d(t/n)}, \eqn{t = 1, \dots, n}{t = 1..n}, of
@@ -132,8 +144,10 @@ is evaluated again).
 
 A design is a list of class \code{"dfl_design"} with the break points \code{br} (from 0 to 1), the coefficient matrix \code{C}
 (the matrices of the pieces side by side, one column per regressor and piece, one row per power of \eqn{r}, or of
-\eqn{r} less the left end of the piece when \code{loc} is \code{TRUE}), the number of regressors \code{K}, the flags \code{loc} and
-\code{first} (the statistic that detrends first) and a \code{name}.
+\eqn{r} less the left end of the piece when \code{loc} is \code{TRUE}), the number of regressors \code{K}, the flags \code{loc},
+\code{first} (the statistic that detrends first, \code{TRUE} for \code{dfl_detrend_first()} only) and \code{weighted} (GLS detrending with
+the first observation weighted, \code{TRUE} for \code{dfl_weight_first()} only) and a \code{name}. A design without the component
+\code{weighted}, as versions up to 0.6.0 made them, is read as one with \code{weighted = FALSE}.
 }
 \examples{
 D <- dfl_perron("C", c(0.3, 0.7))          # breaks in level and slope at 0.3 and 0.7
@@ -144,6 +158,18 @@ X <- dfl_regmat(dfl_perron("A", 0.4), 200) # the regressors of a sample of 200
 dfl_design_from_matrix(X)                  # the break is found at t = 80
 dfl_jumps(dfl_perron("C", 0.3))            # 0.3: a jump in the level there
 dfl_jumps(dfl_perron("B", 0.3))            # none: a kink in the slope only
+# GLS detrending with the first observation weighted: the 5\% point, and the power at c = -10 under
+# a stationary start
+W <- dfl_weight_first(dfl_trend(0))
+dist_quantile(0.05, W, gls = -10)          # -2.7367
+dist_cdf(-2.7367, W, -10, gls = -10, start = "stationary")   # 0.3842
+}
+\references{
+Elliott, G. (1999), "Efficient Tests for a Unit Root When the Initial Observation is Drawn from its
+Unconditional Distribution", International Economic Review 40, 767-783.
+
+Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit Root",
+Econometrica 64, 813-836.
 }
 \seealso{
 \code{\link[=ltratio_cdf]{ltratio_cdf()}} (the router over the two engines), \code{\link[=dist_cdf]{dist_cdf()}} (the functions of the general engine).

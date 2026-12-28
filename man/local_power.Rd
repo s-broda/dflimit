@@ -13,7 +13,8 @@ local_power(
   start = NULL,
   gamma0 = 0,
   gls = NULL,
-  verified = FALSE
+  verified = FALSE,
+  vol = NULL
 )
 }
 \arguments{
@@ -40,6 +41,9 @@ local_power(
 Details); for the general engine's other functions its checked computation (a second evaluation by other rules on a
 steeper path, and a third with doubled rules where the two differ by more than 1e-9, with a warning where the last
 two still differ).}
+
+\item{vol}{\code{NULL} (the default) or a volatility path (\code{\link[=dfl_volpath]{dfl_volpath()}}), with \code{statistic = "tratio"}: \code{c} and \code{c0} are then
+constant over the regimes, each \code{c} in [-480, 0].}
 }
 \value{
 The power, with the attributes of \code{c}.

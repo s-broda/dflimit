@@ -19,6 +19,18 @@
 #' computation where the classical engine does not take it (see its section Engines); the functions here always use
 #' the general engine.
 #'
+#' With `gls` and a start that is not zero, the start enters in the two cases of the proposition on GLS detrending in the
+#' lead paper. If the span of the trend functions contains a continuous function \eqn{\delta_0}{delta_0} that is one at the
+#' origin (an intercept is the main instance), the limit with a stationary start is that of the zero start at the path
+#' \eqn{J - J(0)\delta_0}{J - J(0) delta_0}; with an intercept the critical values, those at `c = 0`, do not depend on the
+#' start, and the local power does. For trend functions that vanish at the origin the start remains in the limit. A design
+#' with a level that is present only before a break raises an error with `gls` and a start that is not zero (that limit is
+#' not derived). A fixed start with trend functions that do not vanish at the origin takes \eqn{|c \gamma_0| (\int
+#' \delta_0^2)^{1/2}}{|c gamma0| (int delta_0^2)^(1/2)} (\eqn{|c \gamma_0|}{|c gamma0|} for an intercept; with regimes over
+#' \eqn{\omega_1}{omega_1}) up to 200, and up to 50 with `c0` not zero; an error is raised beyond, and `NaN` returned with
+#' a warning where a guard of the formula trips. With [dfl_weight_first()] in place of the design the first observation of
+#' the GLS regression is weighted as under a stationary start (Elliott, 1999).
+#'
 #' `c` must be at most 12 (every `c` of a volatility path) and at least -550; beyond 12 the transform is not resolved in
 #' double precision, and the functions raise an error. With a fixed start (`gamma0 != 0`) every `c` must be at most 4
 #' (beyond, the tables of some designs fail and the old engines are not reliable there; see
@@ -53,9 +65,10 @@
 #' @param rule With `verified = TRUE` only (an error otherwise): the rule of the old general engine's checked inversion on
 #'   paths, `"auto"` (the default), `"present"`, `"thin"`, `"inner"`, `"outer"`, `"fine"` or `"finestep"`.
 #' @param vol `NULL` (the default) or a volatility path ([dfl_volpath()]): volatility and persistence regimes (with
-#'   `c` a vector of one value per regime); every `c` in \[-480, 0\], with `gls`, the statistic that detrends first and
-#'   the stationary start (that of the first regime, which needs `c < 0` on it) as without it, a fixed start refused
-#'   with more than one regime; any number of regimes (a variance profile, [dfl_variance_profile()], has one per
+#'   `c` a vector of one value per regime); every `c` in \[-480, 0\], with `gls`, the statistic that detrends first, the
+#'   stationary start (that of the first regime, which needs `c < 0` on it) and a fixed start as without it (a fixed start
+#'   without `verified = TRUE`, and with the largest \eqn{|c|} times \eqn{|\gamma_0|/\omega_1}{|gamma0|/omega_1} up to
+#'   500); any number of regimes (a variance profile, [dfl_variance_profile()], has one per
 #'   observation). See [dfl_volpath()].
 #' @param rho A normal component: the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau + sqrt(1 - rho^2) Z} with
 #'   \eqn{Z} standard normal and independent (the covariate-augmented t-ratio at `c0 = cadf_c0(c, rho, R)`, the
@@ -73,12 +86,19 @@
 #'   `dist_moments()`: a numeric vector of length `p` (or the list described under `info`).
 #' @references Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit
 #'   Root", Econometrica 64, 813-836.
+#'
+#'   Elliott, G. (1999), "Efficient Tests for a Unit Root When the Initial Observation is Drawn from its Unconditional
+#'   Distribution", International Economic Review 40, 767-783.
 #' @seealso [dfl_design], [ltratio_cdf()], [coef_pdf()], [lin_cdf()], [local_power()], [pt_cdf()].
 #' @examples
 #' D <- dfl_perron("C", 0.5)               # a break in level and slope at mid-sample
 #' dist_cdf(c(-5, -4.5, -4), D)            # the left tail at the unit root
 #' dist_quantile(0.05, D)                 # the 5% critical value
 #' dist_cdf(-4, D, -10, start = "stationary")
+#' # the DF-GLS test with an intercept: its power at c = -10 with a zero and with a stationary start
+#' q <- dist_quantile(0.05, dfl_trend(0), gls = -7)
+#' dist_cdf(q, dfl_trend(0), -10, gls = -7)                         # 0.758
+#' dist_cdf(q, dfl_trend(0), -10, gls = -7, start = "stationary")   # 0.430
 #' dist_moments(2, dfl_trend(1), -5)
 #' @export
 dist_cdf <- function(x, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, verified = FALSE, rule = "auto", vol = NULL,
@@ -225,6 +245,8 @@ coef_cdf_gp <- function(y, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NUL
 #' @param c Numeric vector or array of the local-to-unity parameters at which the power is computed.
 #' @param level The level of the test.
 #' @param statistic `"tratio"` (the default) or `"coef"`.
+#' @param vol `NULL` (the default) or a volatility path ([dfl_volpath()]), with `statistic = "tratio"`: `c` and `c0` are then
+#'   constant over the regimes, each `c` in \[-480, 0\].
 #' @return The power, with the attributes of `c`.
 #' @seealso [dist_cdf()], [pt_envelope()], [power_envelope()].
 #' @examples
@@ -232,12 +254,15 @@ coef_cdf_gp <- function(y, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NUL
 #' local_power(-10, dfl_trend(1), statistic = "coef")
 #' @export
 local_power <- function(c, D, level = 0.05, statistic = c("tratio", "coef"), c0 = 0, start = NULL, gamma0 = 0,
-                        gls = NULL, verified = FALSE) {
+                        gls = NULL, verified = FALSE, vol = NULL) {
   statistic <- match.arg(statistic)
+  if (!is.null(vol) && statistic == "coef") {
+    stop("local_power: vol applies to the t-ratio (the coefficient statistic is not computed under regimes)", call. = FALSE)
+  }
   cv <- dfl_real(c, "c")
   if (!all(is.finite(cv))) stop("c must be finite", call. = FALSE)
   dfl_shape(dfl_det_call("power", D, cv, c(dfl_num(level, "level"), if (statistic == "coef") 1 else 0),
-                         dfl_opts(c0, start, gamma0, gls, verified))[[1]], c)
+                         dfl_opts(c0, start, gamma0, gls, verified, ext = dfl_ext(vol, 1, 0)$v))[[1]], c)
 }
 
 #' The linear form U - aV by the general engine

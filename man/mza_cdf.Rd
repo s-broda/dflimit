@@ -7,13 +7,22 @@
 \alias{msb_quantile}
 \title{MZ-alpha and MSB for any design}
 \usage{
-mza_cdf(y, D, c = 0, gls = -13.5)
+mza_cdf(y, D, c = 0, gls = -13.5, start = NULL, gamma0 = 0)
 
-mza_quantile(p, D, c = 0, gls = -13.5, y0 = -20, tol = 1e-09)
+mza_quantile(
+  p,
+  D,
+  c = 0,
+  gls = -13.5,
+  y0 = -20,
+  tol = 1e-09,
+  start = NULL,
+  gamma0 = 0
+)
 
-msb_cdf(x, D, c = 0, gls = -13.5)
+msb_cdf(x, D, c = 0, gls = -13.5, start = NULL, gamma0 = 0)
 
-msb_quantile(p, D, c = 0, gls = -13.5)
+msb_quantile(p, D, c = 0, gls = -13.5, start = NULL, gamma0 = 0)
 }
 \arguments{
 \item{y, x}{Numeric vectors or arrays of points. \code{-Inf}, \code{Inf} and \code{NaN} give 0, 1 and \code{NaN}.}
@@ -23,6 +32,8 @@ msb_quantile(p, D, c = 0, gls = -13.5)
 \item{c}{The local-to-unity parameter.}
 
 \item{gls}{The GLS detrending parameter \eqn{\bar c < 0}{cbar < 0}.}
+
+\item{start, gamma0}{The start and the fixed start, as in \code{\link[=dist_cdf]{dist_cdf()}}.}
 
 \item{p}{Numeric vector or array of probabilities in (0, 1).}
 
@@ -35,16 +46,18 @@ A numeric vector with the attributes of \code{y}, \code{x} or \code{p}.
 }
 \description{
 The companions of the GLS-detrended t-ratio among the modified tests of Ng and Perron (2001), for any design
-(\link{dfl_design}) with the data GLS-detrended at \eqn{1 + \bar c/n}{1 + cbar/n} (\code{gls}, by default -13.5), zero start,
-under \eqn{\phi = 1 + c/n}{phi = 1 + c/n}: \eqn{MZ_\alpha}{MZ_alpha}, whose limit is that of the coefficient
+(\link{dfl_design}) with the data GLS-detrended at \eqn{1 + \bar c/n}{1 + cbar/n} (\code{gls}, by default -13.5), under
+\eqn{\phi = 1 + c/n}{phi = 1 + c/n}: \eqn{MZ_\alpha}{MZ_alpha}, whose limit is that of the coefficient
 statistic with GLS detrending (\code{\link[=coef_cdf]{coef_cdf()}}), and MSB, whose limit is \eqn{\sqrt{V}}{sqrt(V)} with GLS detrending.
 \code{mza_cdf()} and \code{msb_cdf()} give the distribution functions, \code{mza_quantile()} (Newton's method from \code{y0}) and
-\code{msb_quantile()} the quantiles.
+\code{msb_quantile()} the quantiles. The start is zero, stationary or fixed, as in \code{\link[=dist_cdf]{dist_cdf()}}, and the design may be one with
+the first observation weighted (\code{\link[=dfl_weight_first]{dfl_weight_first()}}).
 }
 \examples{
 D <- dfl_trend(1)
 mza_quantile(0.05, D)                 # -16.591: the 5\% critical value of MZ_alpha, trend case
 msb_cdf(c(0.15, 0.25), dfl_perron("A", 0.5))
+mza_cdf(-16.591, D, -10, start = "stationary")   # its power at c = -10 with a stationary start
 }
 \references{
 Ng, S. and Perron, P. (2001), "Lag Length Selection and the Construction of Unit Root Tests with Good

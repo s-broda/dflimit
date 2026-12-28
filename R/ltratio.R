@@ -53,19 +53,25 @@
 #' formula leaves its table unresolved (a few fixed starts with a large \eqn{|c g_0|}{|c g0|}), or where with a fixed
 #' start the coefficients stored at a node of its grid do not reproduce the transform there (a check made when the law
 #' is set up), the value is taken from the old engines by a fixed rule (the classical engine for a classical case, the
-#' general engine's inversion on paths otherwise), with a warning that names the case and the reason.
+#' general engine's inversion on paths otherwise), with a warning that names the case and the reason. A fixed start under
+#' regimes, and one under GLS detrending with trend functions that do not vanish at the origin, have no second method: where
+#' a guard trips the value is `NaN`, with a warning, and under regimes `verified = TRUE` is an error.
 #'
-#' With a numerator of rank one (case DK, a design without deterministic terms, GLS detrending) and `c0 > 0` the
+#' With a numerator of rank one (case DK, a design without deterministic terms, GLS detrending except with a stationary
+#' start and trend functions that vanish at the origin or with [dfl_weight_first()]) and `c0 > 0` the
 #' density is infinite at \eqn{x^* = -2\sqrt{\lambda c_0}}{x* = -2 sqrt(lam c0)}, \eqn{\lambda = 1/2}{lam = 1/2} (or
-#' \eqn{(1 + g_0^2)/2}{(1 + g0^2)/2} with a fixed start), and `Inf` is returned there.
+#' \eqn{(1 + g_0^2)/2}{(1 + g0^2)/2} with a fixed start, but under GLS detrending with trend functions that do not vanish at
+#' the origin), and `Inf` is returned there.
 #'
 #' @section Designs:
 #' In place of the case code `cas` a design of deterministic terms may be given ([dfl_design]: polynomial trends of any
 #' order, breaks in level and slope at several dates, regressors given by a function or by the regressor matrix of a
 #' sample, the statistic that detrends first), with the start by `g0` (a fixed start) or `start = "stationary"`, and GLS
-#' detrending by `gls`. A design that is a classical case is that case and gives the same values: `dfl_trend(0)` is
-#' case DU, with `start = "stationary"` case SU, and `dfl_trend(1)` with `gls = -13.5` is case DG. [dist_cdf()],
-#' [dist_pdf()] and [dist_quantile()] are the same computation with the options of the general engine's interface.
+#' detrending by `gls`, with every start ([dist_cdf()] says how the start enters); [dfl_weight_first()] weights the first
+#' observation of the GLS regression as under a stationary start (Elliott, 1999). A design that is a classical case is
+#' that case and gives the same values: `dfl_trend(0)` is case DU, with `start = "stationary"` case SU, and
+#' `dfl_trend(1)` with `gls = -13.5` is case DG. [dist_cdf()], [dist_pdf()] and [dist_quantile()] are the same
+#' computation with the options of the general engine's interface.
 #'
 #' @param x Numeric vector or array of points. `-Inf`, `Inf` and `NaN` give 0, 1 (density 0) and `NaN`.
 #' @param cas The case, one of `"DK"`, `"DU"`, `"DT"`, `"SK"`, `"SU"`, `"ST"`, `"DG"` (see the section Cases), or a
@@ -84,7 +90,7 @@
 #' @param vol `NULL` (the default) or a volatility path ([dfl_volpath()]): volatility and persistence regimes (`c` may
 #'   then be a vector of one value per regime, each at most 0), for the case or the design with its start and
 #'   detrending (cases SU, ST: the stationary start of the first regime, which needs `c < 0` on it; case DG: GLS
-#'   detrending at -13.5; a fixed start `g0 != 0` is refused with more than one regime). See [dfl_volpath()].
+#'   detrending at -13.5; a fixed start `g0 != 0` by the formula alone, so without `verified = TRUE`). See [dfl_volpath()].
 #' @param rho A normal component (1, the default: none): the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau +
 #'   sqrt(1 - rho^2) Z} of the covariate-augmented t-ratio ([cadf_c0()]) and of the predictive regression
 #'   ([predictive_c0()]), through the old general engine's functions, whose `method` `"auto"` (in `...`) takes the

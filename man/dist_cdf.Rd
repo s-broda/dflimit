@@ -92,9 +92,10 @@ two still differ).}
 paths, \code{"auto"} (the default), \code{"present"}, \code{"thin"}, \code{"inner"}, \code{"outer"}, \code{"fine"} or \code{"finestep"}.}
 
 \item{vol}{\code{NULL} (the default) or a volatility path (\code{\link[=dfl_volpath]{dfl_volpath()}}): volatility and persistence regimes (with
-\code{c} a vector of one value per regime); every \code{c} in [-480, 0], with \code{gls}, the statistic that detrends first and
-the stationary start (that of the first regime, which needs \code{c < 0} on it) as without it, a fixed start refused
-with more than one regime; any number of regimes (a variance profile, \code{\link[=dfl_variance_profile]{dfl_variance_profile()}}, has one per
+\code{c} a vector of one value per regime); every \code{c} in [-480, 0], with \code{gls}, the statistic that detrends first, the
+stationary start (that of the first regime, which needs \code{c < 0} on it) and a fixed start as without it (a fixed start
+without \code{verified = TRUE}, and with the largest \eqn{|c|} times \eqn{|\gamma_0|/\omega_1}{|gamma0|/omega_1} up to
+500); any number of regimes (a variance profile, \code{\link[=dfl_variance_profile]{dfl_variance_profile()}}, has one per
 observation). See \code{\link[=dfl_volpath]{dfl_volpath()}}.}
 
 \item{rho}{A normal component: the limit \eqn{\rho \tau + \sqrt{1 - \rho^2} Z}{rho tau + sqrt(1 - rho^2) Z} with
@@ -142,6 +143,18 @@ stationary law \eqn{N(0, -1/(2c))} (\code{"stationary"}, \code{c < 0}). \code{\l
 computation where the classical engine does not take it (see its section Engines); the functions here always use
 the general engine.
 
+With \code{gls} and a start that is not zero, the start enters in the two cases of the proposition on GLS detrending in the
+lead paper. If the span of the trend functions contains a continuous function \eqn{\delta_0}{delta_0} that is one at the
+origin (an intercept is the main instance), the limit with a stationary start is that of the zero start at the path
+\eqn{J - J(0)\delta_0}{J - J(0) delta_0}; with an intercept the critical values, those at \code{c = 0}, do not depend on the
+start, and the local power does. For trend functions that vanish at the origin the start remains in the limit. A design
+with a level that is present only before a break raises an error with \code{gls} and a start that is not zero (that limit is
+not derived). A fixed start with trend functions that do not vanish at the origin takes \eqn{|c \gamma_0| (\int
+\delta_0^2)^{1/2}}{|c gamma0| (int delta_0^2)^(1/2)} (\eqn{|c \gamma_0|}{|c gamma0|} for an intercept; with regimes over
+\eqn{\omega_1}{omega_1}) up to 200, and up to 50 with \code{c0} not zero; an error is raised beyond, and \code{NaN} returned with
+a warning where a guard of the formula trips. With \code{\link[=dfl_weight_first]{dfl_weight_first()}} in place of the design the first observation of
+the GLS regression is weighted as under a stationary start (Elliott, 1999).
+
 \code{c} must be at most 12 (every \code{c} of a volatility path) and at least -550; beyond 12 the transform is not resolved in
 double precision, and the functions raise an error. With a fixed start (\code{gamma0 != 0}) every \code{c} must be at most 4
 (beyond, the tables of some designs fail and the old engines are not reliable there; see
@@ -162,11 +175,18 @@ D <- dfl_perron("C", 0.5)               # a break in level and slope at mid-samp
 dist_cdf(c(-5, -4.5, -4), D)            # the left tail at the unit root
 dist_quantile(0.05, D)                 # the 5\% critical value
 dist_cdf(-4, D, -10, start = "stationary")
+# the DF-GLS test with an intercept: its power at c = -10 with a zero and with a stationary start
+q <- dist_quantile(0.05, dfl_trend(0), gls = -7)
+dist_cdf(q, dfl_trend(0), -10, gls = -7)                         # 0.758
+dist_cdf(q, dfl_trend(0), -10, gls = -7, start = "stationary")   # 0.430
 dist_moments(2, dfl_trend(1), -5)
 }
 \references{
 Elliott, G., Rothenberg, T. J. and Stock, J. H. (1996), "Efficient Tests for an Autoregressive Unit
 Root", Econometrica 64, 813-836.
+
+Elliott, G. (1999), "Efficient Tests for a Unit Root When the Initial Observation is Drawn from its Unconditional
+Distribution", International Economic Review 40, 767-783.
 }
 \seealso{
 \link{dfl_design}, \code{\link[=ltratio_cdf]{ltratio_cdf()}}, \code{\link[=coef_pdf]{coef_pdf()}}, \code{\link[=lin_cdf]{lin_cdf()}}, \code{\link[=local_power]{local_power()}}, \code{\link[=pt_cdf]{pt_cdf()}}.

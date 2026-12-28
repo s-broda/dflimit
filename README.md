@@ -106,12 +106,13 @@ package is loaded) changes that.
 ## One method for the t-ratio's distribution
 
 `ltratio_cdf()`, `ltratio_pdf()`, `ltratio_icdf()` (case codes and designs), `dist_cdf()`, `dist_pdf()`,
-`dist_quantile()` and, through them, `local_power()` compute by one method, the form along parabolas of the inversion formula of the lead paper (the C engine's
-`dfl_par.c`, a port of `src/DFPar.jl` of DFLimit.jl): for every case code and every design, a local null value c0 on
-both sides, a zero, a fixed and a stationary start, GLS detrending, the statistic that detrends first, and variance
-paths with one c or one c for each regime. For a law (a design with its c, c0, start and so on) the characteristic
-function integrated along parabolas is tabulated once, and a value of the distribution function or of the density is
-then one integral of a fixed kernel. These functions take no `method` or `engine`: passing one is an error that names it.
+`dist_quantile()` and, through them, `local_power()` compute by one method, the form along parabolas of the inversion
+formula of the lead paper (the C engine's `dfl_par.c`, a port of `src/DFPar.jl` of DFLimit.jl): for every case code and
+every design, a local null value c0 on both sides, a zero, a fixed and a stationary start, GLS detrending (also with the
+first observation weighted), the statistic that detrends first, and variance paths with one c or one c for each regime,
+in every combination of these. For a law (a design with its c, c0, start and so on) the characteristic function
+integrated along parabolas is tabulated once, and a value of the distribution function or of the density is then one
+integral of a fixed kernel. These functions take no `method` or `engine`: passing one is an error that names it.
 
 The distribution function at 1,000 arguments takes 12 to 17 ms from scratch on one thread and 4 to 9 ms on four (cases
 DK, DU, DT and a break in level and slope; an Apple M4 on mains power, 2 December 2026); a single value from scratch 2
@@ -122,17 +123,21 @@ with the smooth window of the first version). The last eight laws are kept, so t
 does not rebuild the table (`dfl_empty_caches()` frees them). The quantiles are found by a safeguarded Newton search from
 `x0 = -1.5` to `tol = 1e-11`.
 
-Values come from the previous engines in three situations only. The other functions of the package (the moments,
-the coefficient statistic, the ADFmax statistic, the regions except the parabola, which is the t-ratio's, the linear
-form, the power envelope, the point-optimal, LM and M statistics) are computed as before, and for them the sections
-below still apply; a normal component (`rho != 1`) is computed by the same formula with the shift of the argument (see
-"A normal component" below), and by the previous engines only with `method` `"lines"` or `"mixture"`,
-`verified = TRUE`, `rho = -1`, or c outside the formula's range. `verified = TRUE` adds a second evaluation by the previous checked engines; where the two differ by more
-than 1e-9 it warns and returns `NaN`; it is an error where those engines refuse the case. And where the guard of a law trips (with a fixed start, the exponent of the transform not reproduced at a node of its grid; or its table not resolved, in a sweep of the package's range only at
-arguments within 1e-7 of zero for a fixed start with c0 = 0 and |c g0| of 750 and more), the
-value is taken from those engines with a warning that names the case. Above c = 12 the six functions stop with an
-error: the transform is not resolved in double precision there. With a fixed start (`g0`, `gamma0` not zero) they stop above c = 4: beyond, the tables of some designs fail,
-and the previous engines are documented to 3e-6 only and refuse some of the cases. The previous functions remain, unexported, as `dflimit:::ltratio_cdf_old()`, `ltratio_pdf_old()`,
+Values come from the previous engines in three situations only. The other functions of the package (the moments, the
+coefficient statistic, the ADFmax statistic, the regions except the parabola, which is the t-ratio's, the linear form,
+the power envelope, the point-optimal, LM and M statistics) are computed as before, and for them the sections below
+still apply; a normal component (`rho != 1`) is computed by the same formula with the shift of the argument (see "A
+normal component" below), and by the previous engines only with `method` `"lines"` or `"mixture"`, `verified = TRUE`,
+`rho = -1`, or c outside the formula's range. `verified = TRUE` adds a second evaluation by the previous checked
+engines; where the two differ by more than 1e-9 it warns and returns `NaN`; it is an error where those engines refuse
+the case. And where the guard of a law trips (with a fixed start, the exponent of the transform not reproduced at a node
+of its grid; or its table not resolved, in a sweep of the package's range only at arguments within 1e-7 of zero for a
+fixed start with c0 = 0 and |c g0| of 750 and more), the value is taken from those engines with a warning that names the
+case; a fixed start under regimes, and one under GLS detrending with trend functions that do not vanish at the origin,
+have no second method, and the value is `NaN` there, with a warning. Above c = 12 the six functions stop with an error:
+the transform is not resolved in double precision there. With a fixed start (`g0`, `gamma0` not zero) they stop above c
+= 4: beyond, the tables of some designs fail, and the previous engines are documented to 3e-6 only and refuse some of
+the cases. The previous functions remain, unexported, as `dflimit:::ltratio_cdf_old()`, `ltratio_pdf_old()`,
 `ltratio_icdf_old()`, `dist_cdf_old()`, `dist_pdf_old()` and `dist_quantile_old()`.
 
 ## The general engine: any deterministic terms
@@ -157,6 +162,7 @@ design is made by a constructor and passed in place of the case code:
 | `dfl_ltrend(p)` | the polynomial trend of order p in the orthonormal Legendre basis |
 | `dfl_design_from_matrix(X, breaks)` | the regressor matrix of a sample (breaks given as indices, or detected) |
 | `dfl_detrend_first(D)` | the statistic that detrends first, for the design D |
+| `dfl_weight_first(D)` | GLS detrending (`gls = cbar`) with the first observation weighted as under a stationary start (Elliott, 1999) |
 
 `ltratio_cdf`, `ltratio_pdf`, `ltratio_icdf`, `ltratio_mom`, `coef_cdf`, `coef_icdf`, `adfmax_cdf`, `adfmax_pdf`,
 `adfmax_icdf`, `ltratio_lincdf`, `power_envelope` and `ltratio_region` take a design where they take the case code,
@@ -168,6 +174,24 @@ t-ratio point by point) and the general engine for every other design; `"classic
 them. **`"auto"` is the default, for a case code as for a design**: where it takes the general engine for a case code
 the two engines agree to about 1e-9, so that values can move in the tenth digit against the versions before 0.5.0;
 `engine = "classical"` gives the values of the classical engine, those of the earlier versions.
+
+GLS detrending takes every start. With a start that is not zero there are two cases. If the span of the trend functions
+contains a continuous function that is one at the origin (an intercept is the main instance), critical values at the unit
+root do not depend on the start, and the local power does; for trend functions that vanish at the origin the start remains
+in the limit. A level that is present only before a break is refused there (that limit is not derived). With a fixed start
+and trend functions that do not vanish at the origin, |c gamma0| (for an intercept; with regimes over omega_1) may be up to
+200, and up to 50 with c0 not zero. With `dfl_weight_first(D)` in place of `D` the first observation of the GLS regression
+has the weight (1 - abar^2)^(1/2), abar = 1 + cbar/n, of a stationary start (Elliott, 1999) in place of one, for any design,
+with a zero or a stationary start and with regimes:
+
+```r
+W <- dfl_weight_first(dfl_trend(0))                                # an intercept
+q <- dist_quantile(0.05, W, gls = -10)                             # -2.7367
+dist_cdf(q, W, -10, gls = -10, start = "stationary")               # 0.3842, its power at c = -10
+q <- dist_quantile(0.05, dfl_trend(0), gls = -7)
+dist_cdf(q, dfl_trend(0), -10, gls = -7, start = "stationary")     # 0.4301, the usual DF-GLS test
+pt_envelope(-10, W, start = "stationary")                          # 0.5147, the envelope under a stationary start
+```
 
 For the designs whose numerator has rank one or two (polynomial trends of any order, an intercept with sines and
 cosines, `dfl_detrend_first()` of a continuous design that does not vanish at the origin; a zero or a stationary start
@@ -185,14 +209,15 @@ classical case, `"line"` is the classical line integral). The classical engine's
 integrals on fixed node layouts at `c <= 0`, `c0 = 0` (15 to 20 times faster than the adaptive rules in case DK on one
 thread, 8 to 13 on four, 1.9 to 3.2 times in the other cases, 1.7 to 2.9 on four; November 27, 2026).
 
-The general engine's own functions, with all its options (`c`, `c0`, `start`, `gamma0`, `gls`, `verified`, `method`), are
-`dist_cdf`, `dist_pdf`, `dist_quantile`, `dist_moments` (the t-ratio), `coef_pdf`, `coef_quantile`, `coef_cdf_gp`
-(the coefficient statistic), `local_power`, `lin_cdf`, `lin_pdf`, `lin_quantile`, `v_cdf`, `v_pdf` (the linear form
-U - aV and the law of V), `adfmax_quantile` and `region_prob`. The companions of the t-ratio for any design are the
+The general engine's own functions, with all its options (`c`, `c0`, `start`, `gamma0`, `gls`, `verified`, `method`),
+are `dist_cdf`, `dist_pdf`, `dist_quantile`, `dist_moments` (the t-ratio), `coef_pdf`, `coef_quantile`, `coef_cdf_gp`
+(the coefficient statistic), `local_power`, `lin_cdf`, `lin_pdf`, `lin_quantile`, `v_cdf`, `v_pdf` (the linear form U -
+aV and the law of V), `adfmax_quantile` and `region_prob`. The companions of the t-ratio for any design are the
 point-optimal statistic of Elliott, Rothenberg and Stock and the Gaussian power envelope (`pt_cdf`, `pt_pdf`,
-`pt_quantile`, `pt_power`, `pt_envelope`), the LM statistic of Schmidt and Phillips with breaks (`lm_cdf`,
-`lm_quantile`, `lm_power`; for trend functions whose span contains the constant and a linear trend, an error otherwise)
-and MZ_alpha and MSB with GLS detrending (`mza_cdf`, `mza_quantile`, `msb_cdf`,
+`pt_quantile`, `pt_power`, `pt_envelope`; with `dfl_weight_first(D)` and `start = "stationary"` the test and the
+envelope of Elliott, 1999, for every design with an intercept), the LM statistic of Schmidt and Phillips with breaks
+(`lm_cdf`, `lm_quantile`, `lm_power`; for trend functions whose span contains the constant and a linear trend, an error
+otherwise) and MZ_alpha and MSB with GLS detrending and every start (`mza_cdf`, `mza_quantile`, `msb_cdf`,
 `msb_quantile`).
 
 ```r
@@ -250,13 +275,14 @@ MATLAB and Python (the help pages `?dfl_volpath` and `?dfl_variance_profile`):
   regime, the local-to-unity parameter piecewise constant between known dates (every `c` in \[-480, 0\]; the inversion
   on paths of the volatility transform), with GLS detrending (`gls`), the statistic that detrends first
   (`dfl_detrend_first()`) and the stationary start, that of the first regime, J(0) ~ N(0, omega_1^2/(-2 c_1)), which
-  needs `c < 0` on the first regime; GLS detrending and the statistic that detrends first take the zero start, as
-  without `vol`, and a fixed start (`gamma0 != 0`) is refused with more than one regime. A path may have any number of
-  regimes: from six on the engine computes the transform by two sweeps over the regimes, the linear system of the lead
-  paper's section on the joint moment generating function (its differential equation) solved backward and forward by
-  the 2 x 2 transfer matrix of each regime, at a cost linear in their number and with the same values to rounding (the
-  C engine's `dfl_det_step.c`; the model `StepModel` of DFLimit.jl), so that a path with one regime per observation is
-  practical.
+  needs `c < 0` on the first regime, or a fixed start (`gamma0`), each with any of the three statistics. A fixed start
+  under regimes is computed by the formula along parabolas alone: `verified = TRUE` is an error, the largest |c| times
+  |gamma0|/omega_1 may be at most 500, and where a guard of the formula trips the value is `NaN`, with a warning. A path
+  may have any number of regimes: from six on the engine computes the transform by two sweeps over the regimes, the
+  linear system of the lead paper's section on the joint moment generating function (its differential equation) solved
+  backward and forward by the 2 x 2 transfer matrix of each regime, at a cost linear in their number and with the same
+  values to rounding (the C engine's `dfl_det_step.c`; the model `StepModel` of DFLimit.jl), so that a path with one
+  regime per observation is practical.
 - **The variance profile of a series**: `dfl_variance_profile(y, D, lags, residuals)` (`variance_profile` of
   DFLimit.jl, with the prefix of the package's constructors) estimates the variance path of the series `y` for the
   design `D` with one regime per observation, the estimator of the lead paper's proposition "An estimated variance
