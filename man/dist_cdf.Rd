@@ -143,7 +143,7 @@ stationary law \eqn{N(0, -1/(2c))} (\code{"stationary"}, \code{c < 0}). \code{\l
 computation where the classical engine does not take it (see its section Engines); the functions here always use
 the general engine.
 
-With \code{gls} and a start that is not zero, the start enters in the two cases of the proposition on GLS detrending in the
+With \code{gls} and a start that is not zero, the start enters in the two cases of the lemma on GLS detrending in the
 lead paper. If the span of the trend functions contains a continuous function \eqn{\delta_0}{delta_0} that is one at the
 origin (an intercept is the main instance), the limit with a stationary start is that of the zero start at the path
 \eqn{J - J(0)\delta_0}{J - J(0) delta_0}; with an intercept the critical values, those at \code{c = 0}, do not depend on the
