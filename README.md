@@ -132,13 +132,11 @@ normal component" below), and by the previous engines only with `method` `"lines
 `rho = -1`, or c outside the formula's range. `verified = TRUE` adds a second evaluation by the previous checked
 engines; where the two differ by more than 1e-9 it warns and returns `NaN`; it is an error where those engines refuse
 the case. And where the guard of a law trips (with a fixed start, the exponent of the transform not reproduced at a node
-of its grid; or its table not resolved, in a sweep of the package's range only at arguments within 1e-7 of zero for a
-fixed start with c0 = 0 and |c g0| of 750 and more), the value is taken from those engines with a warning that names the
-case; a fixed start under regimes, and one under GLS detrending with trend functions that do not vanish at the origin,
-have no second method, and the value is `NaN` there, with a warning. Above c = 12 the six functions stop with an error:
+of its grid; or its table not resolved), the value is taken from those engines with a warning that names the case; with a
+fixed start or under regimes it is `NaN` instead, with the same warning (above the unit root with gamma0 from about 20, and
+for some laws with c0 not zero and gamma0 from about 45 or |c gamma0| from about 300). Above c = 12 the six functions stop with an error:
 the transform is not resolved in double precision there. With a fixed start (`g0`, `gamma0` not zero) they stop above c
-= 4: beyond, the tables of some designs fail, and the previous engines are documented to 3e-6 only and refuse some of
-the cases. The previous functions remain, unexported, as `dflimit:::ltratio_cdf_old()`, `ltratio_pdf_old()`,
+= 4: beyond, the tables of some designs fail. The previous functions remain, unexported, as `dflimit:::ltratio_cdf_old()`, `ltratio_pdf_old()`,
 `ltratio_icdf_old()`, `dist_cdf_old()`, `dist_pdf_old()` and `dist_quantile_old()`.
 
 ## The general engine: any deterministic terms

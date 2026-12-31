@@ -35,8 +35,8 @@ They agree with the method to about 1e-12 in the distribution function and 1e-11
 uses depends on its arguments alone, not on the calls before it. The value at a point may differ in the last digits
 between a call with many points and a call with one; with \code{shortcuts = FALSE} the two are the same number.
 
-The method is used in any case with \code{verified = TRUE}, for quantiles with \code{x0} or \code{tol} other than the default, and for a
-fixed start far out (\eqn{|c \gamma_0|}{|c gamma0|} above 100). A normal component (\code{rho != 1}) has no shortcuts.
+The method is used in any case with \code{verified = TRUE}, and for quantiles with \code{x0} or \code{tol} other than the
+default. A normal component (\code{rho != 1}) has no shortcuts.
 }
 \examples{
 dfl_shortcuts()

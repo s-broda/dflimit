@@ -44,21 +44,21 @@
 #' `c` must be at most 12 (every `c` of a volatility path): beyond, the transform is no longer resolved in double
 #' precision, and the functions raise an error that says so. `c` must be at least -550; with a stationary start
 #' `c <= -1e-4`; with a fixed start (`g0 != 0`) at most 4: beyond, the tables of some designs fail (from `c = 4.5` with breaks,
-#' from `c = 6` with an intercept), and the old engines, to which such values would be handed, are documented to 3e-6
-#' only there and refuse some of the cases, so an error is raised. A fixed start with
-#' `g0 = 0` is the zero start.
+#' from `c = 6` with an intercept), and an error is raised. A fixed start with `g0 = 0` is the zero start.
 #'
 #' `verified = TRUE` computes every value a second time by the old checked engines (the classical engine's checked
 #' computation for the cases DK, DU, DT, SK, SU, ST, DG without `vol`, the general engine's checked inversion on paths
 #' otherwise); where the two differ by more than 1e-9 (the density relative to \eqn{\max(1, f)}{max(1, f)}) it warns,
 #' naming both values, and returns `NaN` there, since neither is then the checked value; where the old engines refuse
 #' the case (a fixed start outside the region in which they are checked, for instance), it raises an error. Where the
-#' formula leaves its table unresolved (a few fixed starts with a large \eqn{|c g_0|}{|c g0|}), or where with a fixed
-#' start the coefficients stored at a node of its grid do not reproduce the transform there (a check made when the law
-#' is set up), the value is taken from the old engines by a fixed rule (the classical engine for a classical case, the
-#' general engine's inversion on paths otherwise), with a warning that names the case and the reason. A fixed start under
-#' regimes, and one under GLS detrending with trend functions that do not vanish at the origin, have no second method: where
-#' a guard trips the value is `NaN`, with a warning, and under regimes `verified = TRUE` is an error.
+#' formula leaves its table unresolved, or where with a fixed start the coefficients stored at a node of its grid do not
+#' reproduce the transform there (a check made when the law is set up), the value is taken from the old engines by a fixed
+#' rule (the classical engine for a classical case, the general engine's inversion on paths otherwise), with a warning that
+#' names the case and the reason. With a fixed start, and under regimes, no value is taken from the old engines: it is `NaN`,
+#' with the same warning. This happens above the unit root with a large `g0` (from 20 at `c = 2` to 4, from 40 at `c =
+#' 0.5`), with `c0 > 0` and an intercept or a trend from \eqn{|c g_0|}{|c g0|} of about 300, with no deterministic terms,
+#' `c0` not zero and `g0` from about 45, and in single cases with GLS detrending or regimes. With a fixed start under
+#' regimes `verified = TRUE` is an error.
 #'
 #' With a numerator of rank one (case DK, a design without deterministic terms, GLS detrending except with a stationary
 #' start and trend functions that vanish at the origin or with [dfl_weight_first()]) and `c0 > 0` the
@@ -106,7 +106,7 @@
 #' @param ... With `rho != 1` only: `method` and `engine` of the old engines (see [dfl_volpath()]). Without a normal
 #'   component they were removed, and giving either is an error.
 #' @return A numeric vector with the attributes (`dim`, `dimnames`, `names`) of `x`. A warning is given where the
-#'   guard hands values to the old engines and, with `verified = TRUE`, where the second evaluation differs (`NaN` is
+#'   guard trips (the value is then `NaN` with a fixed start or under regimes) and, with `verified = TRUE`, where the second evaluation differs (`NaN` is
 #'   returned there).
 #' @references Bao, Y., Broda, S. A. and Kan, R., "Exact Limiting Distributions of Unit Root t-Ratios", working paper,
 #'   2026, \doi{10.2139/ssrn.7745921}.

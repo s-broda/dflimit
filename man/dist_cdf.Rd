@@ -165,8 +165,8 @@ the GLS regression is weighted as under a stationary start (Elliott, 1999).
 
 \code{c} must be at most 12 (every \code{c} of a volatility path) and at least -550; beyond 12 the transform is not resolved in
 double precision, and the functions raise an error. With a fixed start (\code{gamma0 != 0}) every \code{c} must be at most 4
-(beyond, the tables of some designs fail and the old engines are not reliable there; see
-\code{\link[=ltratio_cdf]{ltratio_cdf()}}). There is no choice of method: the argument \code{method} of versions
+(beyond, the tables of some designs fail; see \code{\link[=ltratio_cdf]{ltratio_cdf()}}, also for the fixed starts far from zero at which the
+value is \code{NaN}, with a warning). There is no choice of method: the argument \code{method} of versions
 up to 0.5.0 was removed and gives an error (except with a normal component, \code{rho != 1}, computed by the old general
 engine as before). \code{verified = TRUE} computes every value a second time by the old checked engines (the classical
 engine for a classical case, the general engine's checked inversion on paths with the rule \code{rule} otherwise) and

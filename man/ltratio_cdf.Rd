@@ -79,7 +79,7 @@ component they were removed, and giving either is an error.}
 }
 \value{
 A numeric vector with the attributes (\code{dim}, \code{dimnames}, \code{names}) of \code{x}. A warning is given where the
-guard hands values to the old engines and, with \code{verified = TRUE}, where the second evaluation differs (\code{NaN} is
+guard trips (the value is then \code{NaN} with a fixed start or under regimes) and, with \code{verified = TRUE}, where the second evaluation differs (\code{NaN} is
 returned there).
 }
 \description{
@@ -131,21 +131,20 @@ parameter and calls with many arguments; \code{\link[=dfl_shortcuts]{dfl_shortcu
 \code{c} must be at most 12 (every \code{c} of a volatility path): beyond, the transform is no longer resolved in double
 precision, and the functions raise an error that says so. \code{c} must be at least -550; with a stationary start
 \code{c <= -1e-4}; with a fixed start (\code{g0 != 0}) at most 4: beyond, the tables of some designs fail (from \code{c = 4.5} with breaks,
-from \code{c = 6} with an intercept), and the old engines, to which such values would be handed, are documented to 3e-6
-only there and refuse some of the cases, so an error is raised. A fixed start with
-\code{g0 = 0} is the zero start.
+from \code{c = 6} with an intercept), and an error is raised. A fixed start with \code{g0 = 0} is the zero start.
 
 \code{verified = TRUE} computes every value a second time by the old checked engines (the classical engine's checked
 computation for the cases DK, DU, DT, SK, SU, ST, DG without \code{vol}, the general engine's checked inversion on paths
 otherwise); where the two differ by more than 1e-9 (the density relative to \eqn{\max(1, f)}{max(1, f)}) it warns,
 naming both values, and returns \code{NaN} there, since neither is then the checked value; where the old engines refuse
 the case (a fixed start outside the region in which they are checked, for instance), it raises an error. Where the
-formula leaves its table unresolved (a few fixed starts with a large \eqn{|c g_0|}{|c g0|}), or where with a fixed
-start the coefficients stored at a node of its grid do not reproduce the transform there (a check made when the law
-is set up), the value is taken from the old engines by a fixed rule (the classical engine for a classical case, the
-general engine's inversion on paths otherwise), with a warning that names the case and the reason. A fixed start under
-regimes, and one under GLS detrending with trend functions that do not vanish at the origin, have no second method: where
-a guard trips the value is \code{NaN}, with a warning, and under regimes \code{verified = TRUE} is an error.
+formula leaves its table unresolved, or where with a fixed start the coefficients stored at a node of its grid do not
+reproduce the transform there (a check made when the law is set up), the value is taken from the old engines by a fixed
+rule (the classical engine for a classical case, the general engine's inversion on paths otherwise), with a warning that
+names the case and the reason. With a fixed start, and under regimes, no value is taken from the old engines: it is \code{NaN},
+with the same warning. This happens above the unit root with a large \code{g0} (from 20 at \code{c = 2} to 4, from 40 at \code{c = 0.5}), with \code{c0 > 0} and an intercept or a trend from \eqn{|c g_0|}{|c g0|} of about 300, with no deterministic terms,
+\code{c0} not zero and \code{g0} from about 45, and in single cases with GLS detrending or regimes. With a fixed start under
+regimes \code{verified = TRUE} is an error.
 
 With a numerator of rank one (case DK, a design without deterministic terms, GLS detrending except with a stationary
 start and trend functions that vanish at the origin or with \code{\link[=dfl_weight_first]{dfl_weight_first()}}) and \code{c0 > 0} the

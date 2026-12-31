@@ -4,6 +4,18 @@ GLS detrending, the statistic that detrends first and the regression in one step
 start, each with and without volatility and persistence regimes. The C engine is that of dflimit-matlab with these
 additions.
 
+## Fixed starts far from zero (31 December 2026)
+
+* The t-ratio's distribution with a fixed start far from zero (`g0` in `ltratio_cdf()`, `ltratio_pdf()` and `ltratio_icdf()`,
+  `gamma0` in `dist_cdf()`, `dist_pdf()` and `dist_quantile()`, with a large |c gamma0| or a large gamma0) was inaccurate in
+  0.6.0 and before, by up to about 1e-2 at and below the unit root and about 0.2 above it (c = c0 from 2, gamma0 from 10),
+  and is corrected.
+* With a fixed start no value is taken from the old engines any more: where a check of the formula fails, the value is
+  `NaN`, with a warning, as it was under regimes already. This happens above the unit root with a large gamma0 (from 20 at
+  c = 2 to 4, from 40 at c = 0.5), with c0 > 0 and an intercept or a trend from |c gamma0| of about 300, with no
+  deterministic terms, c0 not zero and gamma0 from about 45, and in single cases with GLS detrending or regimes (an
+  intercept, c = -40, gamma0 = 1, c0 = -1, standard deviations 3 and 1 with the break at 0.1).
+
 ## Many laws in one call, and a faster first value (30 December 2026)
 
 * `dist_cdf_each()` and `dist_quantile_each()`: `dist_cdf()` and `dist_quantile()` for many laws in one call, spread over

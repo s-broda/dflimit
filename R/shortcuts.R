@@ -21,8 +21,8 @@
 #' uses depends on its arguments alone, not on the calls before it. The value at a point may differ in the last digits
 #' between a call with many points and a call with one; with `shortcuts = FALSE` the two are the same number.
 #'
-#' The method is used in any case with `verified = TRUE`, for quantiles with `x0` or `tol` other than the default, and for a
-#' fixed start far out (\eqn{|c \gamma_0|}{|c gamma0|} above 100). A normal component (`rho != 1`) has no shortcuts.
+#' The method is used in any case with `verified = TRUE`, and for quantiles with `x0` or `tol` other than the
+#' default. A normal component (`rho != 1`) has no shortcuts.
 #'
 #' @param on `NULL` (the default) to query, or `TRUE` or `FALSE`.
 #' @return Whether the shortcuts are on; with `on`, invisibly, whether they were on before the call.

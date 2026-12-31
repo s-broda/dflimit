@@ -33,21 +33,21 @@ test_that("a value of a law does not depend on the evaluations before it", {
   }
 })
 
-test_that("with the shortcuts on, many values of a law do not depend on a value that was handed to the old engines", {
-  # (fixed starts of which the guard hands on part of the values, with a warning: one such point, and a stretch of two
+test_that("with the shortcuts on, many values of a law do not depend on a value that the guard refused", {
+  # (fixed starts of which the guard refuses part of the values, NaN with a warning: one such point, and a stretch of two
   # units without any)
   laws <- list(list(a = list(D = dfl_perron("A", 0.5), c = 3.2861705049872398, c0 = 13.299029264599085, gamma0 = -29.609855579017719),
-                    handed = -6, mid = 6),
-               list(a = list(D = dfl_trend(-1), c = 2.5612582126632333, gamma0 = -29.209922852556542), handed = 3, mid = -6),
-               list(a = list(D = dfl_perron("C", 0.3), c = 3.7227971302345395, gamma0 = 21.081842418814407), handed = 3, mid = -6))
+                    bad = -6, mid = 6),
+               list(a = list(D = dfl_trend(-1), c = 2.5612582126632333, gamma0 = -29.209922852556542), bad = 3, mid = -6),
+               list(a = list(D = dfl_perron("C", 0.3), c = 3.7227971302345395, gamma0 = 21.081842418814407), bad = 3, mid = -6))
   for (k in seq_along(laws)) {
     l <- laws[[k]]
     x <- l$mid + seq(-1, 1, length.out = 450)
     for (nm in c("dist_cdf", "dist_pdf")) {
       value <- function(x, on = TRUE) do.call(nm, c(list(x), l$a, shortcuts = on))
-      hand_on <- function() {                                          # (the number of warnings)
+      refused <- function() {                                          # (the number of warnings)
         w <- 0
-        withCallingHandlers(value(l$handed), warning = function(e) {
+        withCallingHandlers(value(l$bad), warning = function(e) {
           w <<- w + 1
           invokeRestart("muffleWarning")
         })
@@ -55,11 +55,11 @@ test_that("with the shortcuts on, many values of a law do not depend on a value 
       }
       dfl_empty_caches()
       expect_no_warning(fresh <- value(x))
-      if (nm == "dist_cdf") expect_false(identical(fresh, value(x, FALSE)), info = paste("law", k, "takes the shortcut"))
+      if (nm == "dist_pdf") expect_false(identical(fresh, value(x, FALSE)), info = paste("law", k, "takes the shortcut"))
       dfl_empty_caches()
-      expect_gt(hand_on(), 0)
-      expect_identical(value(x), fresh, info = paste(nm, "law", k, "after a value handed on"))
-      hand_on()
+      expect_gt(refused(), 0)
+      expect_identical(value(x), fresh, info = paste(nm, "law", k, "after a refused value"))
+      refused()
       expect_identical(value(x), fresh, info = paste(nm, "law", k, "after another"))
     }
   }
