@@ -4,6 +4,25 @@ GLS detrending, the statistic that detrends first and the regression in one step
 start, each with and without volatility and persistence regimes. The C engine is that of dflimit-matlab with these
 additions.
 
+## Many laws in one call, and a faster first value (30 December 2026)
+
+* `dist_cdf_each()` and `dist_quantile_each()`: `dist_cdf()` and `dist_quantile()` for many laws in one call, spread over
+  the threads, one thread a law. The points or probabilities, the design, `c`, `c0`, `gamma0`, `gls` and `vol` are each
+  one value for all laws or one value a law: the p-values of many series, each at its own variance profile, a power curve,
+  or critical values for many designs. The values are those of a loop over the calls.
+* The first value of a new law of the t-ratio is computed faster, most of all at a variance path with many regimes: the
+  transform under regimes from blocks of regimes that are merged once a law, and the parabolic transform for sixteen
+  arguments at a time. The values are unchanged to rounding, about 1e-11 in the distribution function.
+* Two shortcuts for the t-ratio, on by default. The three laws without a parameter (no deterministic terms, an intercept,
+  an intercept and a linear trend; `c = c0 = 0`, a zero start, least squares, no volatility path) come from fixed
+  coefficients that were computed in extended precision, and a call with 100 points or more on a stretch of two units takes
+  the distribution function and the density from polynomials fitted to the method's own values (a call with 40
+  probabilities or more the quantiles). They agree with the method to about 1e-12 in the distribution function and 1e-11 in
+  the density. The value at a point may therefore differ in the last digits between a long vector and a single point.
+* `dfl_shortcuts(FALSE)` turns both off for the session, and the argument `shortcuts = FALSE` of `ltratio_cdf()`,
+  `ltratio_pdf()`, `ltratio_icdf()`, `dist_cdf()`, `dist_pdf()`, `dist_quantile()`, `dist_cdf_each()` and
+  `dist_quantile_each()` for one call: every value then comes from the method. `verified = TRUE` always takes the method.
+
 ## GLS detrending with a stationary start (27 December 2026)
 
 * `gls = cbar` together with `start = "stationary"` (`c < 0`): the limit of the DF-GLS t-ratio when the initial

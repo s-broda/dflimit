@@ -220,6 +220,23 @@ envelope of Elliott, 1999, for every design with an intercept), the LM statistic
 otherwise) and MZ_alpha and MSB with GLS detrending and every start (`mza_cdf`, `mza_quantile`, `msb_cdf`,
 `msb_quantile`).
 
+`dist_cdf_each()` and `dist_quantile_each()` are `dist_cdf()` and `dist_quantile()` for many laws in one call, spread
+over the threads, one thread a law: each argument is one value for all laws or one value a law.
+
+``` r
+D <- dfl_trend(1)
+dist_cdf_each(dist_quantile(0.05, D), D, seq(-30, 0))                  # the power curve of the 5% test
+V <- lapply(series, dfl_variance_profile, D = D)                       # `series`: a list of time series
+dist_cdf_each(tau, D, vol = V)                                         # their p-values at t-ratios `tau`
+```
+
+Two shortcuts of the t-ratio's functions are on by default. The three laws without a parameter (no deterministic terms, an
+intercept, a trend, at `c = c0 = 0` with a zero start and a constant variance) come from fixed coefficients, and a call
+with many points, 100 or more on a stretch of two units, or with 40 probabilities or more, takes polynomials fitted to the
+method's own values. They agree with the method to about 1e-12 in the distribution function. `dfl_shortcuts(FALSE)` turns
+them off for the session, and `shortcuts = FALSE` in a call for that call: every value then comes from the method, the table
+of the law's transform and one integral a value.
+
 ```r
 D <- dfl_perron("C", c(0.3, 0.7))              # breaks in level and slope at 0.3 and 0.7
 ltratio_icdf(c(0.01, 0.05, 0.10), D)           # its critical values

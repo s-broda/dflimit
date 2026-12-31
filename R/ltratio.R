@@ -38,6 +38,9 @@
 #' eight ([dfl_empty_caches()] empties it), and a vector of 16 points or more is spread over the engine's threads
 #' ([ltratio_threads()]).
 #'
+#' Two shortcuts take the place of the table or of most of the integrals where they apply, the three laws without a
+#' parameter and calls with many arguments; [dfl_shortcuts()] describes them and turns them off.
+#'
 #' `c` must be at most 12 (every `c` of a volatility path): beyond, the transform is no longer resolved in double
 #' precision, and the functions raise an error that says so. `c` must be at least -550; with a stationary start
 #' `c <= -1e-4`; with a fixed start (`g0 != 0`) at most 4: beyond, the tables of some designs fail (from `c = 4.5` with breaks,
@@ -96,6 +99,10 @@
 #'   ([predictive_c0()]), through the old general engine's functions, whose `method` `"auto"` (in `...`) takes the
 #'   formula along parabolas with the shift of the argument wherever it covers the law (`"shift"`, `"lines"` or
 #'   `"mixture"` by name). See [dfl_volpath()].
+#' @param shortcuts `NULL` (the default), `TRUE` or `FALSE`: whether this call may take the two shortcuts, fixed coefficients
+#'   for the three laws without a parameter and polynomials in the argument in a call with many of them; `NULL` as set by
+#'   [dfl_shortcuts()] (on unless turned off), `FALSE` every value by the formula. Without effect with `verified = TRUE` or
+#'   `rho != 1`, which never take them.
 #' @param ... With `rho != 1` only: `method` and `engine` of the old engines (see [dfl_volpath()]). Without a normal
 #'   component they were removed, and giving either is an error.
 #' @return A numeric vector with the attributes (`dim`, `dimnames`, `names`) of `x`. A warning is given where the
@@ -118,14 +125,16 @@
 #' ltratio_pdf(c(-3, -2, -1), "DT", -5)       # density
 #' ltratio_cdf(c(-4.5, -4), dfl_perron("C", 0.5))       # a break in level and slope at mid-sample
 #' @export
-ltratio_cdf <- function(x, cas, c = 0, c0 = 0, g0 = 0, verified = FALSE, start = NULL, gls = NULL, vol = NULL, rho = 1, ...) {
-  dfl_par_dist(2L, "ltratio_cdf", x, cas, c, c0, g0, verified, start, gls, vol, rho, ...)
+ltratio_cdf <- function(x, cas, c = 0, c0 = 0, g0 = 0, verified = FALSE, start = NULL, gls = NULL, vol = NULL, rho = 1, shortcuts = NULL,
+                        ...) {
+  dfl_par_dist(2L, "ltratio_cdf", x, cas, c, c0, g0, verified, start, gls, vol, rho, shortcuts, ...)
 }
 
 #' @rdname ltratio_cdf
 #' @export
-ltratio_pdf <- function(x, cas, c = 0, c0 = 0, g0 = 0, verified = FALSE, start = NULL, gls = NULL, vol = NULL, rho = 1, ...) {
-  dfl_par_dist(1L, "ltratio_pdf", x, cas, c, c0, g0, verified, start, gls, vol, rho, ...)
+ltratio_pdf <- function(x, cas, c = 0, c0 = 0, g0 = 0, verified = FALSE, start = NULL, gls = NULL, vol = NULL, rho = 1, shortcuts = NULL,
+                        ...) {
+  dfl_par_dist(1L, "ltratio_pdf", x, cas, c, c0, g0, verified, start, gls, vol, rho, shortcuts, ...)
 }
 
 # the arguments in ... of the t-ratio's functions: with rho != 1 the method and engine of the old engines (returned),
@@ -150,8 +159,9 @@ dfl_removed <- function(fn, rho, ..., .with_engine = TRUE) {
        engine = if ("engine" %in% nm) a$engine else c("auto", "classical", "general"))
 }
 
-dfl_par_dist <- function(kind, fn, x, cas, c, c0, g0, verified, start, gls, vol, rho, ...) {
+dfl_par_dist <- function(kind, fn, x, cas, c, c0, g0, verified, start, gls, vol, rho, shortcuts, ...) {
   a <- dfl_removed(fn, rho, ...)
+  sh <- dfl_short(shortcuts)
   if (rho != 1) {
     # (a normal component: the old engines, with their method and engine)
     return(dfl_dist_old(kind, x, cas, c, c0, g0, a$method, verified, dfl_engine(a$engine), start, gls, vol, rho))
@@ -160,7 +170,7 @@ dfl_par_dist <- function(kind, fn, x, cas, c, c0, g0, verified, start, gls, vol,
   e <- dfl_ext(vol, 1, c)
   pl <- list(spec = dfl_spec(tg, is.null(tg$D)), engine = 0L)
   args <- c(e$c, dfl_num(c0, "c0"), 0, dfl_flag(verified, "verified"), e$v)
-  dfl_shape(dfl_route_call(if (kind == 2L) "cdfx" else "pdfx", dfl_real(x, "x"), pl, args), x)
+  dfl_shape(dfl_route_call(if (kind == 2L) "cdfx" else "pdfx", dfl_real(x, "x"), pl, args, sh), x)
 }
 
 #' Quantiles of the limiting Dickey-Fuller t-ratio
@@ -185,8 +195,9 @@ dfl_par_dist <- function(kind, fn, x, cas, c, c0, g0, verified, start, gls, vol,
 #' ltratio_icdf(0.05, dfl_trend(2))          # the quadratic trend
 #' @export
 ltratio_icdf <- function(p, cas, c = 0, c0 = 0, g0 = 0, tol = 1e-11, info = FALSE, verified = FALSE, start = NULL,
-                         gls = NULL, vol = NULL, rho = 1, ...) {
+                         gls = NULL, vol = NULL, rho = 1, shortcuts = NULL, ...) {
   a <- dfl_removed("ltratio_icdf", rho, ...)
+  sh <- dfl_short(shortcuts)
   if (rho != 1) {
     return(ltratio_icdf_old(p, cas, c, c0, g0, method = a$method, tol = if (missing(tol)) 1e-10 else tol, info = info, verified = verified,
                             engine = a$engine, start = start, gls = gls, vol = vol, rho = rho))
@@ -204,11 +215,11 @@ ltratio_icdf <- function(p, cas, c = 0, c0 = 0, g0 = 0, tol = 1e-11, info = FALS
     q <- dfl_det_call("quantile", gt$D, pv, c(e$c, NaN, tol), dfl_opts(c0, gt$start, gt$g0, gt$gls, TRUE, "auto", "auto", ext = e$v))[[1]]
   } else {
     pl <- list(spec = dfl_spec(tg, is.null(tg$D)), engine = 0L)
-    q <- dfl_route_call("icdfx", pv, pl, c(e$c, c0, tol, 0, e$v))
+    q <- dfl_route_call("icdfx", pv, pl, c(e$c, c0, tol, 0, e$v), sh)
   }
   if (!isTRUE(info)) return(dfl_shape(q, p))
   pl <- list(spec = dfl_spec(tg, is.null(tg$D)), engine = 0L)
-  F <- dfl_route_call("cdfx", q, pl, c(e$c, c0, 0, 0, e$v))
+  F <- dfl_route_call("cdfx", q, pl, c(e$c, c0, 0, 0, e$v), sh)
   na <- rep(NA_integer_, length(q))
   lapply(list(q = q, F = F, iter = na, conv = as.logical(na)), dfl_shape, x = p)
 }

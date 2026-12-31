@@ -16,6 +16,7 @@ ltratio_cdf(
   gls = NULL,
   vol = NULL,
   rho = 1,
+  shortcuts = NULL,
   ...
 )
 
@@ -30,6 +31,7 @@ ltratio_pdf(
   gls = NULL,
   vol = NULL,
   rho = 1,
+  shortcuts = NULL,
   ...
 )
 }
@@ -66,6 +68,11 @@ detrending at -13.5; a fixed start \code{g0 != 0} by the formula alone, so witho
 (\code{\link[=predictive_c0]{predictive_c0()}}), through the old general engine's functions, whose \code{method} \code{"auto"} (in \code{...}) takes the
 formula along parabolas with the shift of the argument wherever it covers the law (\code{"shift"}, \code{"lines"} or
 \code{"mixture"} by name). See \code{\link[=dfl_volpath]{dfl_volpath()}}.}
+
+\item{shortcuts}{\code{NULL} (the default), \code{TRUE} or \code{FALSE}: whether this call may take the two shortcuts, fixed coefficients
+for the three laws without a parameter and polynomials in the argument in a call with many of them; \code{NULL} as set by
+\code{\link[=dfl_shortcuts]{dfl_shortcuts()}} (on unless turned off), \code{FALSE} every value by the formula. Without effect with \code{verified = TRUE} or
+\code{rho != 1}, which never take them.}
 
 \item{...}{With \code{rho != 1} only: \code{method} and \code{engine} of the old engines (see \code{\link[=dfl_volpath]{dfl_volpath()}}). Without a normal
 component they were removed, and giving either is an error.}
@@ -117,6 +124,9 @@ arguments \code{method} and \code{engine} of versions up to 0.5.0 were removed a
 component, \code{rho != 1}, which the old engines compute as before, with them). The laws built are kept in a cache of
 eight (\code{\link[=dfl_empty_caches]{dfl_empty_caches()}} empties it), and a vector of 16 points or more is spread over the engine's threads
 (\code{\link[=ltratio_threads]{ltratio_threads()}}).
+
+Two shortcuts take the place of the table or of most of the integrals where they apply, the three laws without a
+parameter and calls with many arguments; \code{\link[=dfl_shortcuts]{dfl_shortcuts()}} describes them and turns them off.
 
 \code{c} must be at most 12 (every \code{c} of a volatility path): beyond, the transform is no longer resolved in double
 precision, and the functions raise an error that says so. \code{c} must be at least -550; with a stationary start

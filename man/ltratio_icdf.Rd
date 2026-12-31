@@ -17,6 +17,7 @@ ltratio_icdf(
   gls = NULL,
   vol = NULL,
   rho = 1,
+  shortcuts = NULL,
   ...
 )
 }
@@ -58,6 +59,11 @@ detrending at -13.5; a fixed start \code{g0 != 0} by the formula alone, so witho
 (\code{\link[=predictive_c0]{predictive_c0()}}), through the old general engine's functions, whose \code{method} \code{"auto"} (in \code{...}) takes the
 formula along parabolas with the shift of the argument wherever it covers the law (\code{"shift"}, \code{"lines"} or
 \code{"mixture"} by name). See \code{\link[=dfl_volpath]{dfl_volpath()}}.}
+
+\item{shortcuts}{\code{NULL} (the default), \code{TRUE} or \code{FALSE}: whether this call may take the two shortcuts, fixed coefficients
+for the three laws without a parameter and polynomials in the argument in a call with many of them; \code{NULL} as set by
+\code{\link[=dfl_shortcuts]{dfl_shortcuts()}} (on unless turned off), \code{FALSE} every value by the formula. Without effect with \code{verified = TRUE} or
+\code{rho != 1}, which never take them.}
 
 \item{...}{With \code{rho != 1} only: \code{method} and \code{engine} of the old engines (see \code{\link[=dfl_volpath]{dfl_volpath()}}). Without a normal
 component they were removed, and giving either is an error.}

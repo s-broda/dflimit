@@ -144,6 +144,15 @@ static SEXP dfl_r_threads(SEXP n)
     return Rf_ScalarInteger(dfl_nworkers());
 }
 
+/* .Call("dfl_r_shortcuts", on): whether the shortcuts of the t-ratio's functions are on (dfl_set_shortcuts), before setting
+ * them to on (0 or 1; NULL: unchanged) */
+static SEXP dfl_r_shortcuts(SEXP on)
+{
+    int old = dfl_shortcuts() != 0;
+    if (!Rf_isNull(on)) dfl_set_shortcuts(int1(on, "on") != 0);
+    return Rf_ScalarLogical(old);
+}
+
 static const R_CallMethodDef call_methods[] = {
     {"dfl_r_dist", (DL_FUNC) &dfl_r_dist, 9},
     {"dfl_r_icdf", (DL_FUNC) &dfl_r_icdf, 9},
@@ -154,11 +163,13 @@ static const R_CallMethodDef call_methods[] = {
     {"dfl_r_lincdf", (DL_FUNC) &dfl_r_lincdf, 5},
     {"dfl_r_envelope", (DL_FUNC) &dfl_r_envelope, 3},
     {"dfl_r_threads", (DL_FUNC) &dfl_r_threads, 1},
+    {"dfl_r_shortcuts", (DL_FUNC) &dfl_r_shortcuts, 1},
     {"dfl_r_design", (DL_FUNC) &dfl_r_design, 6},
     {"dfl_r_regmat", (DL_FUNC) &dfl_r_regmat, 2},
     {"dfl_r_jumps", (DL_FUNC) &dfl_r_jumps, 1},
-    {"dfl_r_det", (DL_FUNC) &dfl_r_det, 5},
-    {"dfl_r_route", (DL_FUNC) &dfl_r_route, 5},
+    {"dfl_r_det", (DL_FUNC) &dfl_r_det, 6},
+    {"dfl_r_each", (DL_FUNC) &dfl_r_each, 8},
+    {"dfl_r_route", (DL_FUNC) &dfl_r_route, 6},
     {"dfl_r_check", (DL_FUNC) &dfl_r_check, 5},
     {"dfl_r_profile", (DL_FUNC) &dfl_r_profile, 4},
     {"dfl_r_empty_caches", (DL_FUNC) &dfl_r_empty_caches, 0},

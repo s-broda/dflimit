@@ -33,10 +33,12 @@ start) and DG (GLS-detrended trend case);}
 \item{\code{\link[=ltratio_lincdf]{ltratio_lincdf()}}}{the distribution of the linear form \eqn{U - aV}, cases DK and DG;}
 \item{\code{\link[=power_envelope]{power_envelope()}}}{the asymptotic power envelope of Elliott, Rothenberg and Stock (1996);}
 \item{\code{\link[=ltratio_threads]{ltratio_threads()}}}{the number of worker threads;}
+\item{\code{\link[=dfl_shortcuts]{dfl_shortcuts()}}}{the shortcuts of the t-ratio's functions, on or off;}
 \item{\link{dfl_design}}{the designs of the general engine (any deterministic terms), which the functions above take in
 place of the case code (see the section Designs of \code{\link[=ltratio_cdf]{ltratio_cdf()}});}
 \item{\code{\link[=dist_cdf]{dist_cdf()}}, \code{\link[=coef_pdf]{coef_pdf()}}, \code{\link[=lin_cdf]{lin_cdf()}}, \code{\link[=local_power]{local_power()}}, \code{\link[=adfmax_quantile]{adfmax_quantile()}}}{the general engine's own
 functions;}
+\item{\code{\link[=dist_cdf_each]{dist_cdf_each()}}, \code{\link[=dist_quantile_each]{dist_quantile_each()}}}{the t-ratio of many laws in one call, spread over the threads;}
 \item{\code{\link[=pt_cdf]{pt_cdf()}}, \code{\link[=lm_cdf]{lm_cdf()}}, \code{\link[=mza_cdf]{mza_cdf()}}}{the companions for any design: the point-optimal statistic and the
 power envelope, the LM statistic, MZ_alpha and MSB;}
 \item{\code{\link[=dfl_volpath]{dfl_volpath()}}, \code{\link[=cadf_c0]{cadf_c0()}}, \code{\link[=predictive_c0]{predictive_c0()}}, \code{\link[=hegy_t3_cdf]{hegy_t3_cdf()}}}{the extensions of the limit: volatility and

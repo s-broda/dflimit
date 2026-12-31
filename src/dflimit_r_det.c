@@ -240,7 +240,7 @@ static dfl_det_opts opts_in(SEXP o)
     return d;
 }
 
-/* .Call("dfl_r_det", what, D, x, args, opts): a function of the general engine; list(value, extra, warning):
+/* .Call("dfl_r_det", what, D, x, args, opts, shortcuts): a function of the general engine; list(value, extra, warning):
  *   "cdf" "pdf" x | args c                       "quantile" p | c x0 tol      (the formula along parabolas, dfl_det_dist,
  *   dfl_det_quantile: x0 NaN -1.5, tol NaN 1e-11; "cdf_old" "pdf_old" "quantile_old" the old functions dfl_det_dist_old,
  *   dfl_det_quantile_old, for the tests of the old engines and the normal component)
@@ -261,16 +261,17 @@ static dfl_det_opts opts_in(SEXP o)
  *   "t3cdf" "t3pdf" x | c      "t3quantile" p | c x0 tol (the first seasonal t-ratio: c0, verified and the volatility path
  *   from opts)
  * (the start and gamma0 of the point-optimal functions, MZ_alpha and MSB from opts as well)
+ * shortcuts: the field of dfl_det_opts (1 on, 0 off, -1 as dfl_set_shortcuts says), for "cdf", "pdf" and "quantile".
  * opts = c(c0, start, gamma0, gls, verified) where the function takes the options; the probabilities are checked by the
  * R functions. */
-SEXP dfl_r_det(SEXP what, SEXP Ds, SEXP x, SEXP args, SEXP opts)
+SEXP dfl_r_det(SEXP what, SEXP Ds, SEXP x, SEXP args, SEXP opts, SEXP shortcuts)
 {
     if (!Rf_isString(what) || XLENGTH(what) != 1) Rf_error("what must be a string");
     const char *w = CHAR(STRING_ELT(what, 0));
     dfl_design D; design_in(Ds, &D);
     int n = len(x, "x"), na = len(args, "args");
     const double *a = REAL(args), *xv = REAL(x);
-    dfl_det_opts o = opts_in(opts);
+    dfl_det_opts o = opts_in(opts); o.shortcuts = int1(shortcuts, "shortcuts");
 #define NEED(k) do { if (na < (k)) Rf_error("%s needs %d arguments", w, (k)); } while (0)
     char err[ERRLEN] = "";
     int rc = 1, nout = n, nextra = 0;
@@ -333,6 +334,61 @@ SEXP dfl_r_det(SEXP what, SEXP Ds, SEXP x, SEXP args, SEXP opts)
     return res;
 }
 
+/* .Call("dfl_r_each", what, x, law, D, c, vol, opts, shortcuts): many laws in one call, one thread a law (dfl_det_dist_each,
+ * dfl_det_quantile_each): the distribution function ("cdf") or the quantile ("quantile") at x[i] of the law number law[i]
+ * (an integer, from 1) of the m laws; D, c and vol are lists of length 1 (the same for all laws) or m: the designs, the c
+ * (a double vector, one value or one per regime) and the volatility paths (NULL, or a list with the elements breaks and
+ * omega); opts the 4 x m matrix of c0, the start, gamma0 and gls (NaN: least squares); shortcuts as
+ * in dfl_r_det, one for all laws.  list(value, warning) */
+SEXP dfl_r_each(SEXP what, SEXP x, SEXP law, SEXP Ds, SEXP cs, SEXP vols, SEXP opts, SEXP shortcuts)
+{
+    if (!Rf_isString(what) || XLENGTH(what) != 1) Rf_error("what must be a string");
+    const char *w = CHAR(STRING_ELT(what, 0));
+    int quantile = !strcmp(w, "quantile");
+    if (!quantile && strcmp(w, "cdf")) Rf_error("unknown function %s of many laws", w);
+    int n = len(x, "x"), sh = int1(shortcuts, "shortcuts");
+    SEXP dm = Rf_getAttrib(opts, R_DimSymbol);
+    if (!Rf_isReal(opts) || !Rf_isInteger(dm) || XLENGTH(dm) != 2 || INTEGER(dm)[0] != 4) Rf_error("the options must be a double matrix of four rows");
+    int m = INTEGER(dm)[1];
+    if (!Rf_isInteger(law) || XLENGTH(law) != n) Rf_error("law must be an integer vector of the length of x");
+    for (int i = 0; i < n; i++) if (INTEGER(law)[i] < 1 || INTEGER(law)[i] > m) Rf_error("law must number the laws");
+    SEXP lists[3] = {Ds, cs, vols};
+    for (int j = 0; j < 3; j++) if (!Rf_isNewList(lists[j]) || !(XLENGTH(lists[j]) == 1 || XLENGTH(lists[j]) == m)) Rf_error("the designs, c and the volatility paths must be lists of length 1 or of one element a law");
+    int nD = (int) XLENGTH(Ds), nc = (int) XLENGTH(cs), nv = (int) XLENGTH(vols);
+    dfl_design *D = (dfl_design *) R_alloc(nD, sizeof(dfl_design));
+    for (int j = 0; j < nD; j++) design_in(VECTOR_ELT(Ds, j), &D[j]);
+    /* c, the options and the path of each law (the arrays are R's, held by the arguments) */
+    double *c1 = (double *) R_alloc(m, sizeof(double)); const double *op = REAL(opts);
+    dfl_vol *V = (dfl_vol *) R_alloc(m, sizeof(dfl_vol)); dfl_det_opts *ol = (dfl_det_opts *) R_alloc(m, sizeof(dfl_det_opts));
+    for (int j = 0; j < m; j++) {
+        SEXP c = VECTOR_ELT(cs, nc == 1 ? 0 : j), v = VECTOR_ELT(vols, nv == 1 ? 0 : j);
+        int k = len(c, "c");
+        if (k < 1) Rf_error("c must have a value");
+        dfl_det_defaults(&ol[j]); ol[j].shortcuts = sh;
+        c1[j] = REAL(c)[0]; ol[j].c0 = op[4 * j]; ol[j].start = (int) op[4 * j + 1]; ol[j].gamma0 = op[4 * j + 2]; ol[j].gls = op[4 * j + 3];
+        if (Rf_isNull(v)) { if (k != 1) Rf_error("c must be a number without a volatility path"); continue; }
+        if (!Rf_isNewList(v)) Rf_error("a volatility path must be a list");
+        SEXP br = getel(v, "breaks"), om = getel(v, "omega");
+        int nb = len(br, "the break dates"), no = len(om, "omega");
+        if (no < 1 || nb != no - 1 || !(k == 1 || k == no)) Rf_error("the volatility path: nreg - 1 break dates, nreg standard deviations and one c or nreg");
+        V[j].nreg = no; V[j].breaks = REAL(br); V[j].omega = REAL(om); V[j].c = k > 1 ? REAL(c) : NULL; ol[j].vol = &V[j];
+    }
+    /* the laws of the points */
+    const dfl_design **Dp = (const dfl_design **) R_alloc(n, sizeof(dfl_design *));
+    double *cc = (double *) R_alloc(n, sizeof(double)); dfl_det_opts *o = (dfl_det_opts *) R_alloc(n, sizeof(dfl_det_opts));
+    for (int i = 0; i < n; i++) { int j = INTEGER(law)[i] - 1; Dp[i] = &D[nD == 1 ? 0 : j]; cc[i] = c1[j]; o[i] = ol[j]; }
+    SEXP out = PROTECT(Rf_allocVector(REALSXP, n));
+    char err[ERRLEN] = "";
+    clear_warnings();
+    int rc = quantile ? dfl_det_quantile_each(n, Dp, REAL(x), cc, o, REAL(out), err, sizeof err)
+                      : dfl_det_dist_each(2, n, Dp, REAL(x), cc, o, REAL(out), err, sizeof err);
+    engine_error(rc, err);
+    SEXP res = PROTECT(Rf_allocVector(VECSXP, 2));
+    SET_VECTOR_ELT(res, 0, out); SET_VECTOR_ELT(res, 1, mkstr(dfl_det_warning()));
+    UNPROTECT(2);
+    return res;
+}
+
 /* the computation of the router: spec = list(D, model, start, g0, gls), D a design list or NULL (a classical case: the
  * model 1 to 4 with its start) */
 static void spec_in(SEXP s, dfl_spec *S, dfl_design *D)
@@ -344,7 +400,7 @@ static void spec_in(SEXP s, dfl_spec *S, dfl_design *D)
     S->g0 = num1(VECTOR_ELT(s, 3), "g0"); S->gls = num1(VECTOR_ELT(s, 4), "gls");
 }
 
-/* .Call("dfl_r_route", what, x, spec, args, engine): the router (engine 0 auto, 1 classical, 2 general; with a classical
+/* .Call("dfl_r_route", what, x, spec, args, engine, shortcuts): the router (engine 0 auto, 1 classical, 2 general; with a classical
  * case and engine auto the R functions take the classical engine's own entry points where a method other than 0 or the
  * checked computation is asked for); list(value, the warnings, a character vector):
  *   "cdf" "pdf" x | args c c0 method verified          "icdf" p | c c0 tol method
@@ -364,10 +420,12 @@ static void spec_in(SEXP s, dfl_spec *S, dfl_design *D)
  * NaN for the default; the error estimates of these functions are the third element of the list (NaN where the engines
  * computed)
  *   "adf" "adfpdf" x | c               "region" (x unused) | type par1 par2 c
+ * shortcuts: 1 on, 0 off, -1 as dfl_set_shortcuts says, for "cdfx", "pdfx", "icdfx" (the router's calls have no field for
+ * it: set for the calling thread around the engine's call only, which returns on every way out, before any error of R).
  * The warnings: where a computation of a classical case with engine auto takes the classical engine's one evaluation
  * in a regime in which it is known to be brittle, the message of dfl_brittle (as the classical entry points give it);
  * dfl_warning; dfl_det_warning. */
-SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine)
+SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine, SEXP shortcuts)
 {
     if (!Rf_isString(what) || XLENGTH(what) != 1) Rf_error("what must be a string");
     char wb[32]; snprintf(wb, sizeof wb, "%s", CHAR(STRING_ELT(what, 0)));
@@ -376,7 +434,7 @@ SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine)
     if (wl > 4 && !strcmp(wb + wl - 4, "_old")) { old = 1; wb[wl - 4] = 0; }
     const char *w = wb;
     dfl_spec S; dfl_design D; spec_in(spec, &S, &D);
-    int n = len(x, "x"), na = len(args, "args"), eng = int1(engine, "engine");
+    int n = len(x, "x"), na = len(args, "args"), eng = int1(engine, "engine"), sh = int1(shortcuts, "shortcuts");
     const double *a = REAL(args), *xv = REAL(x);
 #define NEED(k) do { if (na < (k)) Rf_error("%s needs %d arguments", w, (k)); } while (0)
     char err[ERRLEN] = "";
@@ -409,10 +467,14 @@ SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine)
         }
     } else if (!strcmp(w, "cdfx") || !strcmp(w, "pdfx")) {
         NEED(4); double rho; const dfl_vol *vol; ext_in(a + 4, na - 4, &rho, &vol);
+        dfl_shortcuts_thread(sh);
         rc = (old ? dfl_engine_dist_ext_old : dfl_engine_dist_ext)(w[0] == 'c' ? 2 : 1, n, xv, &S, a[0], a[1], eng, (int) a[2], a[3] != 0, vol, rho, v, err, sizeof err);
+        dfl_shortcuts_thread(-1);
     } else if (!strcmp(w, "icdfx")) {
         NEED(4); double rho; const dfl_vol *vol; ext_in(a + 4, na - 4, &rho, &vol);
+        dfl_shortcuts_thread(sh);
         rc = (old ? dfl_engine_icdf_ext_old : dfl_engine_icdf_ext)(n, xv, &S, a[0], a[1], eng, (int) a[3], a[2], vol, rho, v, err, sizeof err);
+        dfl_shortcuts_thread(-1);
     } else if (!strcmp(w, "icdf")) {
         NEED(4);
         rc = (old ? dfl_engine_icdf_old : dfl_engine_icdf)(n, xv, &S, a[0], a[1], eng, (int) a[3], a[2], v, err, sizeof err);

@@ -19,6 +19,7 @@ dist_cdf(
   rule = "auto",
   vol = NULL,
   rho = 1,
+  shortcuts = NULL,
   ...
 )
 
@@ -34,6 +35,7 @@ dist_pdf(
   rule = "auto",
   vol = NULL,
   rho = 1,
+  shortcuts = NULL,
   ...
 )
 
@@ -51,6 +53,7 @@ dist_quantile(
   rule = "auto",
   vol = NULL,
   rho = 1,
+  shortcuts = NULL,
   ...
 )
 
@@ -104,6 +107,11 @@ predictive regression at \code{c0 = predictive_c0(c, rho, b)}); \code{rho} in [-
 through the old general engine's functions, whose \code{method} \code{"auto"} (in \code{...}) takes the formula along parabolas
 with the shift of the argument wherever it covers the law (\code{"shift"}, \code{"lines"} or \code{"mixture"} by name). See
 \code{\link[=dfl_volpath]{dfl_volpath()}}.}
+
+\item{shortcuts}{\code{NULL} (the default), \code{TRUE} or \code{FALSE}: whether this call may take the two shortcuts, fixed coefficients
+for the three laws without a parameter and polynomials in the argument in a call with many of them; \code{NULL} as set by
+\code{\link[=dfl_shortcuts]{dfl_shortcuts()}} (on unless turned off), \code{FALSE} every value by the formula. Without effect with \code{verified = TRUE} or
+\code{rho != 1}, which never take them.}
 
 \item{...}{With \code{rho != 1} only: \code{method} of the old general engine. Without a normal component it was removed, and
 giving it is an error.}
@@ -189,5 +197,6 @@ Elliott, G. (1999), "Efficient Tests for a Unit Root When the Initial Observatio
 Distribution", International Economic Review 40, 767-783.
 }
 \seealso{
-\link{dfl_design}, \code{\link[=ltratio_cdf]{ltratio_cdf()}}, \code{\link[=coef_pdf]{coef_pdf()}}, \code{\link[=lin_cdf]{lin_cdf()}}, \code{\link[=local_power]{local_power()}}, \code{\link[=pt_cdf]{pt_cdf()}}.
+\code{\link[=dist_cdf_each]{dist_cdf_each()}} for many laws in one call, \link{dfl_design}, \code{\link[=ltratio_cdf]{ltratio_cdf()}}, \code{\link[=coef_pdf]{coef_pdf()}}, \code{\link[=lin_cdf]{lin_cdf()}},
+\code{\link[=local_power]{local_power()}}, \code{\link[=pt_cdf]{pt_cdf()}}.
 }

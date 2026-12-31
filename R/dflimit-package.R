@@ -26,10 +26,12 @@
 #'   \item{[ltratio_lincdf()]}{the distribution of the linear form \eqn{U - aV}, cases DK and DG;}
 #'   \item{[power_envelope()]}{the asymptotic power envelope of Elliott, Rothenberg and Stock (1996);}
 #'   \item{[ltratio_threads()]}{the number of worker threads;}
+#'   \item{[dfl_shortcuts()]}{the shortcuts of the t-ratio's functions, on or off;}
 #'   \item{[dfl_design]}{the designs of the general engine (any deterministic terms), which the functions above take in
 #'     place of the case code (see the section Designs of [ltratio_cdf()]);}
 #'   \item{[dist_cdf()], [coef_pdf()], [lin_cdf()], [local_power()], [adfmax_quantile()]}{the general engine's own
 #'     functions;}
+#'   \item{[dist_cdf_each()], [dist_quantile_each()]}{the t-ratio of many laws in one call, spread over the threads;}
 #'   \item{[pt_cdf()], [lm_cdf()], [mza_cdf()]}{the companions for any design: the point-optimal statistic and the
 #'     power envelope, the LM statistic, MZ_alpha and MSB;}
 #'   \item{[dfl_volpath()], [cadf_c0()], [predictive_c0()], [hegy_t3_cdf()]}{the extensions of the limit: volatility and

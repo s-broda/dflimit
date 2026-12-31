@@ -73,6 +73,12 @@ test_that("the formula along parabolas reproduces the values of DFLimit.jl", {
       # library, by up to 1.5e-9 with the compiler of Windows in the C and Python builds; the same tolerances)
       if (!r$K && r$start == "fixed" && abs(r$c[1] * r$gamma0) >= 750) tol[] <- if (kind == "Q") 1e-6 else 1e-8
       worst[kind] <- max(worst[kind], d[tol < 1e-9])
+      # (an error in a quantile is the error in F divided by the density, so in the far tails rounding in F alone moves q
+      # by more than 1e-9: such a quantile passes if |dq| f(q) is within F's tolerance, as in the C test)
+      if (kind == "Q" && any(far <- !(d <= tol))) {
+        fq <- suppressWarnings(par_eval(r, "f", v[far]))
+        d[far] <- ifelse(abs(out[far] - v[far]) * fq <= 1e-10, 0, d[far])
+      }
       bad <- which(!(d <= tol))
       expect(length(bad) == 0L, sprintf("case %s (c = %s, c0 = %g): %s at %s differs by %s", ids[k], paste(r$c, collapse = ","), r$c0,
                                        kind, paste(x[bad], collapse = ","), paste(signif(d[bad], 3), collapse = ",")))
@@ -232,4 +238,27 @@ test_that("a vector c, the point x*, a vector of points and the cache", {
   dfl_empty_caches()
   expect_identical(ltratio_cdf(-2, "DT", -7), a)
   expect_identical(ltratio_cdf(-2, dfl_trend(1), -7), a)
+})
+
+test_that("the quantiles beside the point at which the density is infinite", {
+  # (no terms, c0 > 0: at x* = -sqrt(2 c0), where a step of Newton's method is zero for every p; -1.5 is the default start)
+  D <- dfl_trend(-1)
+  for (c0 in c(2, 1.125)) {
+    xs <- -sqrt(2 * c0)
+    Fs <- dist_cdf(xs, D, 0, c0)
+    expect_identical(dist_pdf(xs, D, 0, c0), Inf)
+    h <- 10^-(1:12)
+    p <- sort(c(0.01, Fs - h, Fs, Fs + h, 0.9, 0.99))
+    p <- p[p > 0 & p < 1]
+    for (x0 in c(-1.5, xs, xs - 0.5, xs + 0.5)) {
+      q <- dist_quantile(p, D, 0, c0, x0 = x0)
+      f <- dist_pdf(q, D, 0, c0)
+      f[!is.finite(f)] <- 100
+      expect_lt(max(abs(dist_cdf(q, D, 0, c0) - p) - 2e-11 * pmax(1, abs(q)) * f), 1e-10)
+      expect_gt(min(diff(q)), -2e-11)                                  # (each to the tolerance 1e-11)
+    }
+    expect_identical(ltratio_icdf(p, "DK", 0, c0), dist_quantile(p, D, 0, c0))
+    p60 <- seq(0.01, 0.99, length.out = 60)                            # (enough of them for the shortcut)
+    expect_lt(max(abs(dist_cdf(dist_quantile(p60, D, 0, c0), D, 0, c0) - p60)), 1e-10)
+  }
 })

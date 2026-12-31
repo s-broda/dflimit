@@ -35,8 +35,9 @@ static inline void engine_error(int rc, const char *err) { if (rc) Rf_errorcall(
 SEXP dfl_r_design(SEXP kind, SEXP a1, SEXP a2, SEXP a3, SEXP a4, SEXP a5);
 SEXP dfl_r_regmat(SEXP D, SEXP n);
 SEXP dfl_r_jumps(SEXP D);
-SEXP dfl_r_det(SEXP what, SEXP D, SEXP x, SEXP args, SEXP opts);
-SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine);
+SEXP dfl_r_det(SEXP what, SEXP D, SEXP x, SEXP args, SEXP opts, SEXP shortcuts);
+SEXP dfl_r_each(SEXP what, SEXP x, SEXP law, SEXP D, SEXP c, SEXP vol, SEXP opts, SEXP shortcuts);
+SEXP dfl_r_route(SEXP what, SEXP x, SEXP spec, SEXP args, SEXP engine, SEXP shortcuts);
 SEXP dfl_r_check(SEXP model, SEXP c, SEXP c0, SEXP g0, SEXP stat);
 SEXP dfl_r_profile(SEXP y, SEXP D, SEXP lags, SEXP residuals);
 SEXP dfl_r_empty_caches(void);

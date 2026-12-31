@@ -18,6 +18,9 @@ dfl_flag <- function(v, name) {
   as.integer(v)
 }
 
+# the argument shortcuts, as the engine's code: NULL -1 (as dfl_shortcuts() says), TRUE 1, FALSE 0
+dfl_short <- function(v) if (is.null(v)) -1L else dfl_flag(v, "shortcuts")
+
 # a real scalar (finiteness and range are checked by the engine)
 dfl_num <- function(v, name) {
   if (!is.numeric(v) || length(v) != 1L || is.na(v)) stop(name, " must be a single number", call. = FALSE)
@@ -191,22 +194,22 @@ dfl_gmethod <- function(method) {
 }
 
 # a function of the general engine (dfl_r_det): the value, with the warnings of the engine given
-dfl_det_call <- function(what, D, x, args, opts = c(0, 0, 0, NaN, 0)) {
+dfl_det_call <- function(what, D, x, args, opts = c(0, 0, 0, NaN, 0), short = -1L) {
   dfl_check_design(D)
-  r <- tryCatch(dfl_call(C_dfl_r_det, what, D, as.double(x), as.double(args), as.double(opts)),
+  r <- tryCatch(dfl_call(C_dfl_r_det, what, D, as.double(x), as.double(args), as.double(opts), short),
                 error = function(e) stop(dfl_dname(conditionMessage(e), D), call. = FALSE))
   dfl_warn(r[[3]])
   r
 }
 # the same at the finite points of x only (the others get lo, hi and NaN at -Inf, Inf, NaN)
-dfl_det_finite <- function(what, D, x, args, opts = c(0, 0, 0, NaN, 0), lo = 0, hi = 1) {
+dfl_det_finite <- function(what, D, x, args, opts = c(0, 0, 0, NaN, 0), lo = 0, hi = 1, short = -1L) {
   dfl_check_design(D)
   xv <- dfl_real(x, "x")
   out <- rep(NaN, length(xv))
   out[!is.na(xv) & xv > 0] <- hi
   out[!is.na(xv) & xv < 0] <- lo
   ok <- is.finite(xv)
-  if (any(ok)) out[ok] <- dfl_det_call(what, D, xv[ok], args, opts)[[1]]
+  if (any(ok)) out[ok] <- dfl_det_call(what, D, xv[ok], args, opts, short)[[1]]
   dfl_shape(out, x)
 }
 
@@ -328,12 +331,12 @@ dfl_no_classical <- function(what = "the classical engine has the cases DK, DU, 
 
 # a function of the router (dfl_r_route): the value, with the warnings of the engines given (dfl_route_call2: the value
 # and the error estimates of the single inversion of Bao and Kan, NaN where the engines computed)
-dfl_route_ <- function(what, x, plan, args) {
-  tryCatch(dfl_call(C_dfl_r_route, what, as.double(x), plan$spec, as.double(args), plan$engine),
+dfl_route_ <- function(what, x, plan, args, short = -1L) {
+  tryCatch(dfl_call(C_dfl_r_route, what, as.double(x), plan$spec, as.double(args), plan$engine, short),
            error = function(e) stop(dfl_dname(conditionMessage(e), plan$spec[[1L]]), call. = FALSE))
 }
-dfl_route_call <- function(what, x, plan, args) {
-  r <- dfl_route_(what, x, plan, args)
+dfl_route_call <- function(what, x, plan, args, short = -1L) {
+  r <- dfl_route_(what, x, plan, args, short)
   dfl_warn(r[[2]])
   r[[1]]
 }

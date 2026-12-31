@@ -76,6 +76,10 @@
 #'   through the old general engine's functions, whose `method` `"auto"` (in `...`) takes the formula along parabolas
 #'   with the shift of the argument wherever it covers the law (`"shift"`, `"lines"` or `"mixture"` by name). See
 #'   [dfl_volpath()].
+#' @param shortcuts `NULL` (the default), `TRUE` or `FALSE`: whether this call may take the two shortcuts, fixed coefficients
+#'   for the three laws without a parameter and polynomials in the argument in a call with many of them; `NULL` as set by
+#'   [dfl_shortcuts()] (on unless turned off), `FALSE` every value by the formula. Without effect with `verified = TRUE` or
+#'   `rho != 1`, which never take them.
 #' @param ... With `rho != 1` only: `method` of the old general engine. Without a normal component it was removed, and
 #'   giving it is an error.
 #' @param x0 The starting point of the search (-1.5).
@@ -89,7 +93,8 @@
 #'
 #'   Elliott, G. (1999), "Efficient Tests for a Unit Root When the Initial Observation is Drawn from its Unconditional
 #'   Distribution", International Economic Review 40, 767-783.
-#' @seealso [dfl_design], [ltratio_cdf()], [coef_pdf()], [lin_cdf()], [local_power()], [pt_cdf()].
+#' @seealso [dist_cdf_each()] for many laws in one call, [dfl_design], [ltratio_cdf()], [coef_pdf()], [lin_cdf()],
+#'   [local_power()], [pt_cdf()].
 #' @examples
 #' D <- dfl_perron("C", 0.5)               # a break in level and slope at mid-sample
 #' dist_cdf(c(-5, -4.5, -4), D)            # the left tail at the unit root
@@ -102,35 +107,38 @@
 #' dist_moments(2, dfl_trend(1), -5)
 #' @export
 dist_cdf <- function(x, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, verified = FALSE, rule = "auto", vol = NULL,
-                     rho = 1, ...) {
+                     rho = 1, shortcuts = NULL, ...) {
   a <- dfl_removed("dist_cdf", rho, ..., .with_engine = FALSE)
+  sh <- dfl_short(shortcuts)
   if (rho != 1) return(dist_cdf_old(x, D, c, c0, start, gamma0, gls, verified, a$method, rule, vol, rho))
   e <- dfl_ext(vol, 1, c)
-  dfl_det_finite("cdf", D, x, e$c, dfl_opts(c0, start, gamma0, gls, verified, "auto", rule, ext = e$v))
+  dfl_det_finite("cdf", D, x, e$c, dfl_opts(c0, start, gamma0, gls, verified, "auto", rule, ext = e$v), short = sh)
 }
 
 #' @rdname dist_cdf
 #' @export
 dist_pdf <- function(x, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, verified = FALSE, rule = "auto", vol = NULL,
-                     rho = 1, ...) {
+                     rho = 1, shortcuts = NULL, ...) {
   a <- dfl_removed("dist_pdf", rho, ..., .with_engine = FALSE)
+  sh <- dfl_short(shortcuts)
   if (rho != 1) return(dist_pdf_old(x, D, c, c0, start, gamma0, gls, verified, a$method, rule, vol, rho))
   e <- dfl_ext(vol, 1, c)
-  dfl_det_finite("pdf", D, x, e$c, dfl_opts(c0, start, gamma0, gls, verified, "auto", rule, ext = e$v), hi = 0)
+  dfl_det_finite("pdf", D, x, e$c, dfl_opts(c0, start, gamma0, gls, verified, "auto", rule, ext = e$v), hi = 0, short = sh)
 }
 
 #' @rdname dist_cdf
 #' @export
 dist_quantile <- function(p, D, c = 0, c0 = 0, start = NULL, gamma0 = 0, gls = NULL, x0 = -1.5, tol = 1e-11, verified = FALSE,
-                          rule = "auto", vol = NULL, rho = 1, ...) {
+                          rule = "auto", vol = NULL, rho = 1, shortcuts = NULL, ...) {
   a <- dfl_removed("dist_quantile", rho, ..., .with_engine = FALSE)
+  sh <- dfl_short(shortcuts)
   # (a normal component: the old function with the arguments given, its own defaults otherwise)
   if (rho != 1) return(dist_quantile_old(p, D, c, c0, start, gamma0, gls, if (missing(x0)) -2 else x0, if (missing(tol)) 1e-9 else tol,
                                          a$method, rule, vol, rho))
   pv <- dfl_prob(p)
   e <- dfl_ext(vol, 1, c)
   dfl_shape(dfl_det_call("quantile", D, pv, c(e$c, dfl_num(x0, "x0"), dfl_num(tol, "tol")),
-                         dfl_opts(c0, start, gamma0, gls, verified, "auto", rule, ext = e$v))[[1]], p)
+                         dfl_opts(c0, start, gamma0, gls, verified, "auto", rule, ext = e$v), sh)[[1]], p)
 }
 
 #' @rdname dist_cdf
