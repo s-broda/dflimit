@@ -10,7 +10,8 @@
 #' \describe{
 #'   \item{`dfl_trend(p)`}{the polynomial trend \eqn{d(r) = (1, r, \dots, r^p)}{d(r) = (1, r, ..., r^p)}; `p = -1`
 #'     is the regression without deterministic terms (case DK), `p = 0` the intercept (DU), `p = 1` the linear trend
-#'     (DT), and any higher order is allowed;}
+#'     (DT), and any higher order is allowed (from `p = 14` the powers do not resolve their span in double precision,
+#'     with a warning: use `dfl_ltrend(p)`);}
 #'   \item{`dfl_perron(model, lambda)`}{Perron's models with breaks at the fractions `lambda` (one or several, inside
 #'     (0, 1)): model `"A"` a break in the level, \eqn{(1, r, 1\{r > \lambda_i\})}{(1, r, 1{r > lambda_i})}, `"B"` a
 #'     break in the slope, \eqn{(1, r, (r - \lambda_i)_+)}{(1, r, (r - lambda_i)+)}, `"C"` both at every break;}

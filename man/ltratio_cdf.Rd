@@ -142,7 +142,8 @@ formula leaves its table unresolved, or where with a fixed start the coefficient
 reproduce the transform there (a check made when the law is set up), the value is taken from the old engines by a fixed
 rule (the classical engine for a classical case, the general engine's inversion on paths otherwise), with a warning that
 names the case and the reason. With a fixed start, and under regimes, no value is taken from the old engines: it is \code{NaN},
-with the same warning. This happens above the unit root with a large \code{g0} (from 20 at \code{c = 2} to 4, from 40 at \code{c = 0.5}), with \code{c0 > 0} and an intercept or a trend from \eqn{|c g_0|}{|c g0|} of about 300, with no deterministic terms,
+with the same warning. This happens above the unit root with a large \code{g0} (from 15 at \code{c = 4}, 20 at \code{c = 3}; with no
+deterministic terms from 20 at \code{c = 2}, 40 at \code{c = 1} and 80 at \code{c = 0.5}), with \code{c0 > 0} and an intercept or a trend from \eqn{|c g_0|}{|c g0|} of about 300, with no deterministic terms,
 \code{c0} not zero and \code{g0} from about 45, and in single cases with GLS detrending or regimes. With a fixed start under
 regimes \code{verified = TRUE} is an error.
 

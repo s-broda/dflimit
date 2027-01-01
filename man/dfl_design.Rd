@@ -101,7 +101,8 @@ functions of the general engine (\code{\link[=dist_cdf]{dist_cdf()}} and the oth
 \describe{
 \item{\code{dfl_trend(p)}}{the polynomial trend \eqn{d(r) = (1, r, \dots, r^p)}{d(r) = (1, r, ..., r^p)}; \code{p = -1}
 is the regression without deterministic terms (case DK), \code{p = 0} the intercept (DU), \code{p = 1} the linear trend
-(DT), and any higher order is allowed;}
+(DT), and any higher order is allowed (from \code{p = 14} the powers do not resolve their span in double precision,
+with a warning: use \code{dfl_ltrend(p)});}
 \item{\code{dfl_perron(model, lambda)}}{Perron's models with breaks at the fractions \code{lambda} (one or several, inside
 (0, 1)): model \code{"A"} a break in the level, \eqn{(1, r, 1\{r > \lambda_i\})}{(1, r, 1{r > lambda_i})}, \code{"B"} a
 break in the slope, \eqn{(1, r, (r - \lambda_i)_+)}{(1, r, (r - lambda_i)+)}, \code{"C"} both at every break;}

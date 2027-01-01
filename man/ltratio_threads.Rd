@@ -21,7 +21,7 @@ When the package is loaded the number is taken, in this order, from the option \
 environment variable \code{DFL_NTHREADS}, as 2 when the environment variable \verb{_R_CHECK_LIMIT_CORES_} is set (as by
 \verb{R CMD check --as-cran}) or the package is loaded under \verb{R CMD check} (the environment variable
 \verb{_R_CHECK_PACKAGE_NAME_} is set), so that checks use at most two cores, and otherwise it is the number of
-processors, capped by the environment variable \code{OMP_THREAD_LIMIT} if that is set.
+processors (all of them; on Windows at most 64, the largest number the engine can wait for there), capped by the environment variable \code{OMP_THREAD_LIMIT} if that is set.
 }
 \examples{
 old <- ltratio_threads()

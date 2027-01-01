@@ -100,7 +100,7 @@ power_envelope(c(-5, -10), "DG")               # the power envelope of the trend
 #> [1] 0.1148460 0.3100516
 ```
 
-The engine uses all processors by default; `ltratio_threads(n)` or `options(dflimit.threads = n)` (before the
+The engine uses all processors by default (on Windows at most 64); `ltratio_threads(n)` or `options(dflimit.threads = n)` (before the
 package is loaded) changes that.
 
 ## One method for the t-ratio's distribution
@@ -119,8 +119,8 @@ With the shortcuts off, so that every value comes from the formula, the distribu
 Apple M4 on mains power, 31 December 2026); a single value from scratch 0.4 to 0.7 ms, and a further value of the same
 law about 20 microseconds, of which the C engine takes three. On the side on which the parabola turns back
 (c0 > 0 with x < 0, c0 < 0 with x > 0) the oscillating part of the tabulated function is separated by a ray from the
-turn of the parabola, and the first value takes 3 to 9 ms in the C engine on one thread (thirteen laws; about 115 ms
-with the smooth window of the first version). The last eight laws are kept, so that a loop of scalar calls
+turn of the parabola, and the first value takes 1.2 to 4 ms in the C engine on one thread (thirteen laws, 1 January
+2027; about 115 ms with the smooth window of the first version). The last eight laws are kept, so that a loop of scalar calls
 does not rebuild the table (`dfl_empty_caches()` frees them). The quantiles are found by a safeguarded Newton search from
 `x0 = -1.5` to `tol = 1e-11`.
 

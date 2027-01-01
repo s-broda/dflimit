@@ -30,7 +30,9 @@ test_that("a fixed start near zero and far from it against the joint transform o
 
 test_that("where the guard trips with a fixed start the value is NaN, with a warning", {
   dfl_empty_caches()
-  expect_warning(v <- dist_cdf(26, dfl_trend(-1), 0.5, gamma0 = 40), "NaN is returned"); expect_true(is.nan(v))
+  expect_warning(v <- dist_cdf(26, dfl_trend(-1), 1, gamma0 = 50), "NaN is returned"); expect_true(is.nan(v))
+  # (at c = 0.5 and gamma0 = 40 the start's factor overflowed, and no longer does)
+  expect_no_warning(v <- dist_cdf(26, dfl_trend(-1), 0.5, gamma0 = 40)); expect_lt(abs(v - 0.43734164136), 1e-10)
   expect_warning(v <- dist_pdf(9, dfl_trend(1), 3, 2, gamma0 = 20), "NaN is returned"); expect_true(is.nan(v))
   expect_warning(v <- ltratio_cdf(9, "DT", 3, 2, 20), "NaN is returned"); expect_true(is.nan(v))
   dfl_empty_caches()

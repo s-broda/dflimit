@@ -7,7 +7,7 @@
 #' environment variable `DFL_NTHREADS`, as 2 when the environment variable `_R_CHECK_LIMIT_CORES_` is set (as by
 #' `R CMD check --as-cran`) or the package is loaded under `R CMD check` (the environment variable
 #' `_R_CHECK_PACKAGE_NAME_` is set), so that checks use at most two cores, and otherwise it is the number of
-#' processors, capped by the environment variable `OMP_THREAD_LIMIT` if that is set.
+#' processors (all of them; on Windows at most 64, the largest number the engine can wait for there), capped by the environment variable `OMP_THREAD_LIMIT` if that is set.
 #'
 #' @param n `NULL` (the default) to query, or the number of worker threads, a positive integer (1: no threads).
 #' @return The number of worker threads in effect, invisibly when `n` is given.

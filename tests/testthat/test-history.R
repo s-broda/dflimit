@@ -36,7 +36,7 @@ test_that("a value of a law does not depend on the evaluations before it", {
 test_that("with the shortcuts on, many values of a law do not depend on a value that the guard refused", {
   # (fixed starts of which the guard refuses part of the values, NaN with a warning: one such point, and a stretch of two
   # units without any)
-  laws <- list(list(a = list(D = dfl_perron("A", 0.5), c = 3.2861705049872398, c0 = 13.299029264599085, gamma0 = -29.609855579017719),
+  laws <- list(list(a = list(D = dfl_perron("A", 0.5), c = 3.3, c0 = 4, gamma0 = 22),
                     bad = -6, mid = 6),
                list(a = list(D = dfl_trend(-1), c = 2.5612582126632333, gamma0 = -29.209922852556542), bad = 3, mid = -6),
                list(a = list(D = dfl_perron("C", 0.3), c = 3.7227971302345395, gamma0 = 21.081842418814407), bad = 3, mid = -6))
