@@ -39,7 +39,7 @@ test_that("values and refusals of the Julia engine (the CRAN subset)", {
 
 test_that("values and refusals of the Julia engine (every line)", {
   skip_on_cran()
-  expect_equal(start_check(FALSE), 166)
+  expect_equal(start_check(FALSE), 163)
 })
 
 test_that("GLS detrending with a stationary start: four-digit values", {

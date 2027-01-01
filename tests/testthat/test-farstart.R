@@ -30,11 +30,11 @@ test_that("a fixed start near zero and far from it against the joint transform o
 
 test_that("where the guard trips with a fixed start the value is NaN, with a warning", {
   dfl_empty_caches()
-  expect_warning(v <- dist_cdf(26, dfl_trend(-1), 1, gamma0 = 50), "NaN is returned"); expect_true(is.nan(v))
+  expect_warning(v <- dist_cdf(26, dfl_trend(-1), 2.26, 2.26, gamma0 = 34.9), "range of double precision.*NaN is returned"); expect_true(is.nan(v))
   # (at c = 0.5 and gamma0 = 40 the start's factor overflowed, and no longer does)
   expect_no_warning(v <- dist_cdf(26, dfl_trend(-1), 0.5, gamma0 = 40)); expect_lt(abs(v - 0.43734164136), 1e-10)
-  expect_warning(v <- dist_pdf(9, dfl_trend(1), 3, 2, gamma0 = 20), "NaN is returned"); expect_true(is.nan(v))
-  expect_warning(v <- ltratio_cdf(9, "DT", 3, 2, 20), "NaN is returned"); expect_true(is.nan(v))
+  expect_warning(v <- dist_pdf(9, dfl_perron("A", 0.3), 3.55, 3.1, gamma0 = 25.37), "NaN is returned"); expect_true(is.nan(v))
+  expect_warning(v <- ltratio_cdf(9, "DT", 3.9, 2, 25), "NaN is returned"); expect_true(is.nan(v))
   dfl_empty_caches()
 })
 
@@ -42,4 +42,25 @@ test_that("near and far starts in one call are the calls one at a time", {
   D <- dfl_trend(0); g <- c(0, 1, 5, 20, 60)
   x <- vapply(g, function(v) dist_quantile(0.3, D, -10, gamma0 = v), 0)
   expect_identical(dist_cdf_each(x, D, -10, gamma0 = g), vapply(seq_along(g), function(i) dist_cdf(x[i], D, -10, gamma0 = g[i]), 0))
+})
+
+test_that("fixed starts above the unit root, and the laws without a value, are those of DFLimit.jl", {
+  # (a line: tag, design, c, c0, gamma0, cbar, regimes, tolerance, n, n arguments and n values; I: c above the limit of the public
+  # functions; R: refused at once)
+  L <- readLines(test_path("ref", "startgrid_ref.txt")); L <- strsplit(L[!startsWith(L, "#")], " ", fixed = TRUE); nr <- 0
+  for (s in L) {
+    a <- as.numeric(s[3:9]); d <- s[2]; n <- a[7]; what <- paste(s[1:7], collapse = " ")
+    if (s[1] == "I") next
+    D <- if (startsWith(d, "t")) dfl_trend(as.integer(substring(d, 2))) else dfl_perron(substr(d, 1, 1), as.numeric(substring(d, 3)))
+    vol <- if (a[5] != 0) dfl_volpath(0.35, c(3, 1)); cc <- if (a[5] != 0) a[1] * 1:2 else a[1]
+    F <- function(x) dist_cdf(x, D, cc, a[2], gamma0 = a[3], gls = if (a[4] != 0) a[4], vol = vol, shortcuts = FALSE)
+    dfl_empty_caches()
+    if (s[1] == "R") {
+      nr <- nr + 1; expect_warning(v <- F(c(-1, 0, 2)), "range of double precision"); expect_true(all(is.nan(v)), label = what)
+    } else {
+      x <- as.numeric(s[9 + 1:n]); expect_no_warning(v <- F(x)); expect_lt(max(abs(v - as.numeric(s[9 + n + 1:n]))), a[6], label = what)
+      if (s[1] == "M") { v <- F(seq(-8, 8, 0.1)); expect_lt(max(cummax(v) - v), 1e-9, label = paste(what, "falls")) }
+    }
+  }
+  expect_gte(length(L), 24); expect_gte(nr, 4); dfl_empty_caches()
 })
