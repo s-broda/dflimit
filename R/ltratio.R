@@ -58,7 +58,7 @@
 #' with the same warning. Above the unit root this happens from a `g0` on at which the integrals need exponentials beyond
 #' double precision, whatever `c0` (about 13 at `c = 4`, 15 at `c = 3`, 20 to 25 at `c = 2.5`, 24 at `c = 2`, later with more
 #' trend functions), otherwise from `g0` of about 60 to 100 on part or all of the line, and with `c0` far above `c` in single
-#' laws from 13; at and below it from \eqn{|c g_0|}{|c g0|} of about 800 (a trend: 1,500) or `g0` of about 100, with no
+#' laws from 9; at and below it from \eqn{|c g_0|}{|c g0|} of about 800 (a trend: 1,500) or `g0` of about 100, with no
 #' deterministic terms and `c0 = c` near zero from `g0 = 30`; and in single laws with GLS detrending. With a fixed start under
 #' regimes `verified = TRUE` is an error.
 #'

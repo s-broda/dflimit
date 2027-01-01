@@ -145,7 +145,7 @@ names the case and the reason. With a fixed start, and under regimes, no value i
 with the same warning. Above the unit root this happens from a \code{g0} on at which the integrals need exponentials beyond
 double precision, whatever \code{c0} (about 13 at \code{c = 4}, 15 at \code{c = 3}, 20 to 25 at \code{c = 2.5}, 24 at \code{c = 2}, later with more
 trend functions), otherwise from \code{g0} of about 60 to 100 on part or all of the line, and with \code{c0} far above \code{c} in single
-laws from 13; at and below it from \eqn{|c g_0|}{|c g0|} of about 800 (a trend: 1,500) or \code{g0} of about 100, with no
+laws from 9; at and below it from \eqn{|c g_0|}{|c g0|} of about 800 (a trend: 1,500) or \code{g0} of about 100, with no
 deterministic terms and \code{c0 = c} near zero from \code{g0 = 30}; and in single laws with GLS detrending. With a fixed start under
 regimes \code{verified = TRUE} is an error.
 
